@@ -20,7 +20,7 @@ S1 = S0 + " clapper_lost"
 S2 = S1 + " cave_done"
 S3 = S2 + " bell_hung osk_taken"
 T4 = " stones_heard tune_1 tune_2 tune_3 tune_4"  # the stones of Bellfield, all played back
-STAGES = {"new": (0, ""), "morning": (0, S0), "lost": (0, S1), "evening": (1, S2), "taken": (1, S3), "act3": (3, S3 + T4), "act7": (7, S3 + T4 + " tidefork_found"),
+STAGES = {"new": (0, ""), "morning": (0, S0), "lost": (0, S1), "evening": (1, S2), "taken": (1, S3), "act3": (3, S3 + T4), "act4": (4, S3 + T4), "act5": (5, S3 + T4 + " galeworks_open"), "act7": (7, S3 + T4 + " tidefork_found"),
           "act9": (9, S3 + T4 + " tidefork_found"), "act10": (10, S3 + T4 + " tidefork_found"), "act14": (14, S3 + T4 + " tidefork_found osk_awake"), "hushed": (14, S3 + T4 + " tidefork_found osk_awake saltry_hushed"),
           "act16": (16, S3 + T4 + " tidefork_found osk_awake saltry_hushed pim_moved maud_moved"),
           "after": (20, S3 + T4 + " tidefork_found osk_awake pim_moved maud_moved")}

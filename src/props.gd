@@ -725,7 +725,10 @@ class Crate extends Thing:
 		go = d
 		togo = CELL
 		Snd.sfx("crate")
-		w.puff("fx", "puff", p - d * 6)
+		for q: int in ([-1, 1] if d.y else [0]):   # at its trailing edge, never over the crate
+			var f := Fx.Dust.new()
+			f.dir = Vector2(q, 0) if q else -d
+			w.add(f, p + (Vector2(q * 7, -1) if q else -d * 7))
 		return true
 	func on_push(d: Vector2) -> void:
 		if an == "iron" or togo: return

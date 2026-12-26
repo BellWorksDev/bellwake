@@ -16,6 +16,7 @@ var map: Maps.Map
 var grid: Grid
 var pl: Player
 var cob: Cob                            # while he is out the camera follows him
+var line: Moorline                      # while it is in her hands or hauls something
 var drift := Vector2.ZERO              # how far the camera still is from where it belongs: it glides there
 var scroll := false                   # open map: the camera runs over all rooms
 var acts: Array[Actor] = []

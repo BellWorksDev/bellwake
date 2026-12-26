@@ -348,6 +348,8 @@ again
 
 // The burrow in the south-east, two burrbacks beside it. The pin belongs to the small bell on the green.
 ## talk burrow_thornwick
+? act>=16 act<20 !pin_thornwick
+: A burrow, too deep for your arm. Something iron glints at the bottom. There's nobody to send down for it.
 ? mended_thornwick
 : The burrow. Somebody has already started on a new collection: one acorn, very round.
 ? pin_thornwick
@@ -420,6 +422,8 @@ cob: I am a *harbour* crab.
 : Below it, smaller: "TAM DOES NOT KNOW I COME HERE." And below that, in a neat hand: "Yes I do."
 
 ## talk camp_deep
+? act>=16 act<20
+: A trapper's fire, cold and swept. The kettle hangs over it with the lid on, ready for whoever gets back.
 ? rootbell_done
 : A trapper's fire, cold and swept. Her snares hang in a row, every one of them sprung shut.
 cob: She has put them away. All of them. Well.

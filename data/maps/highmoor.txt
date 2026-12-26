@@ -1,0 +1,125 @@
+// Highmoor, the top of the moor. East: Galewick. South: only cliffs, down to Thornwick (no way). North: only cliffs, up to the snow (no way).
+// One idea: three steps, each with more wind. The low road to the Galeworks; the tarns; the bare top with the ring and Ferdy's crag.
+//   act 4 on     the low road, the tarns, the ring of nine stones over the gorge (Moorline, post 16,13 and back by 16,20)
+//   act 5        Hesper's key opens the Galeworks (`galeworks_open`)
+//   seen early   the crag 48-52,6-9 with a box and a torn kite on it: two cells of drop, only the kick of the Bellows takes her over
+//   loop         the gully 25,24-34 leads from the tarns straight down to the Galeworks
+//   grey         act 16 to 19, and as long as Galewick is grey (up to act 13)
+// The cliff over the Galeworks door carries its mills: the wind goes in at the top and comes out at the door.
+@map highmoor unit=20x12 theme=moor music=moor title="Highmoor" grey="act>=16 act<20 | galewick_grey act<=13"
+@room moor at=0,0 size=3x4
+#########################ooooo##############################
+######.,.,###.....######oooooo#.....######..######.....#####
+#####..........,..,####.oooooo.....,..##......##,........,##
+###.......*.........www.ooooo..www...,...,.w..,.ooo.......##
+###..*..,..,........www..oooo..www......,.,ww.ooooooooo...##
+###..,.....,.........ww..oooo..www........wwwooooooooooo..##
+##.............,......,..oooo.....,::.....wwoooo,....oooo.##
+##...,........,.....,..,.oooo......::.......oooo.....oooo,##
+##...,.......*.,.,....,.ooooo..*...:::.....,oooo.....oooo###
+##..*,.........,........oooooo......::.,..*.,ooo.....oooo###
+##............,...,.....oooooo......:::.,*,...oooooooooo.###
+###,......,.,.....,......ooooo.,.*..:::..::::::oooooooo..###
+###......,,.,......,....,oooo,.####..:::::::###::::...,.####
+###...............,,.....oooo######..:::::########:.,.######
+#ooo.....ooo.............oooo##....,.,::..##...#########..##
+ooooooooooooooooooooooooooooo.........::..........####....##
+ooooooooooooooooooooooooooooowww......::....,.....,.,*,...##
+ooooooooooooooooooooooooooooowwww....,::.,.*..----------..##
+ooooooooooooooooooooooooooooowwww**,..::.....--~~~~~~~~~--##
+o#......,ooo.,.......o...........,....::....-~~~~...~~~~--##
+##.*..www..*..,.::::........,,....,...::...,~~~~~...~~~~-###
+##..wwwwwww.....:::::::::...,..:::::::::..www-~~~~~~~~~-.###
+###.,.ww.......,..:::::::::::::::::::::...www.--------...###
+###.....,......,........::::::::...::::,..www...--.....ww###
+########################..:.........:::..,.,.,...,....www###
+########################..:.###......:::.######......,...###
+#########################.:.#####,...:::.########..,..######
+#########################,:,########.,::*###################
+#########################.:..,######..::.....#.##########.##
+########################..:......###.:::.....,.*.#####,#..##
+########################..:....www.#.:::..,.......#.......##
+########################.::...wwwww..::,.......,.,.......###
+########################.:.,..wwwww..:::.....---...*.,.,.###
+#############cc#########.:.,....www..:::.--~~~~~-........###
+#############cc#########.:....,..,...,:::-~~~~~~~-....*,.###
+%%%.,........::.*........:.....--..,..:::--~~~~~--,.www..%%%
+%%%......ccccccccccc,....:.,...----.*..::...,---..wwwww..%%%
+%%....,..ccccccccccc....:.,.,.-----....::.*........www....%%
+%%........,...:::::,.*,.:..,....*......::......,..,.......%%
+%%............:::::::::::.....,........::.,::::::::...,...%%
+%%.....,......,..::::::::::........,.:::::::::::::::::::::::
+%%*....www....,.....,.:::::::::::::::::::::::....:::::::::::
+%%%.wwwwwww....,..,*.,...::::::::::::::...................%%
+%%%%%%%%.w.......,www.........www..,,,.....wwwwwwww...*.,%%%
+%%%..,............wwwww,.,..wwwwwww.....,*..wwwwwww.,....%%%
+%%%,.,...%%%%%%.......%%%%%%...www%%%%%%......,%%%%%%...,%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
++ 57,40 start
+// the other half waits in galewick.txt
++ 59,40 door galewick/west id=east dir=r how=edge size=1x2
+// THE RING: a Toll from the middle (14,8) reaches all nine; the tenth place is the hollow. Over the gorge by 16,13, back by 16,20
++ 16,13 post
++ 16,20 post
++ 16,5 sounding set=@stones time=60
++ 18,7 sounding set=@stones time=60
++ 18,9 sounding set=@stones time=60
++ 16,11 sounding set=@stones time=60
++ 14,12 sounding set=@stones time=60
++ 12,11 sounding set=@stones time=60
++ 10,9 sounding set=@stones time=60
++ 10,7 sounding set=@stones time=60
++ 12,5 sounding set=@stones time=60
++ 14,4 sign moor_stones look=none
++ 14,6 chest shard big=1 id=shard_6 if="@stones>=9" keep=1
++ 14,9 sign ring_middle look=flat_rock
+// FERDY'S CRAG: a box that the kite post lost; two cells of drop from 50,12, the kick of the Bellows
++ 50,7 chest watch id=crag_chest
++ 51,7 sign crag_kite look=kite:idle
++ 52,12 sign crag_rim
+// THE TARN: an islet, over by the post 49,19, back by 50,23 on the south shore
++ 49,19 post
++ 50,23 post
++ 51,19 chest brass:50 id=tarn_chest
+// THE GALEWORKS: its own great wheel over the door is none of Bodkin's six. Hesper's key opens the gate (galeworks_unlocked)
++ 14,31 prop windmill anim=stop solid=0 off=-8,0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 14,31 prop windmill anim=idle solid=0 off=-8,0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 13,34 gate open="galeworks_unlocked"
++ 13,34 sign galeworks_gate look=none size=2x1 if="!galeworks_unlocked"
++ 17,35 sign sign_works
+// waiting for its map: + 13,33 door galeworks/... id=works dir=u how=hole size=2x1
++ 10,36 pot drop=brass:10
++ 18,37 pot
++ 9,36 pot
+// THE FORK AND THE TOP
++ 42,38 sign sign_highmoor
++ 36,38 sign mile_highmoor look=milestone:bell
++ 36,5 sign view_highmoor look=milestone:vane
+// THE POCKET in the south-west, behind the trees: the tall grass leads in
++ 4,44 chest brass:50 id=moor_pocket
+// bushes and foes
++ 10,44 bush
++ 12,42 bush
++ 20,43 bush
++ 33,38 bush
++ 45,43 bush
++ 55,36 bush
++ 30,31 bush
++ 44,30 bush
++ 52,25 bush
++ 31,8 bush
++ 40,8 bush
++ 6,10 bush
++ 21,4 bush
++ 48,37 foe thimble if="act<16"
++ 30,38 foe gloomgull if="act<16"
++ 18,41 foe clatterbat if="act<16"
++ 6,38 foe thimble if="act<16"
++ 46,28 foe thimble if="act<16"
++ 34,31 foe clatterbat if="act<16"
++ 32,20 foe gloomgull if="act<16"
++ 18,21 foe thimble if="act<16"
++ 39,4 foe gloomgull if="act<16"
++ 33,10 foe clatterbat if="act<16"
++ 7,20 foe gloomgull if="act<16"

@@ -63,7 +63,7 @@
 // the islet
 + 20,30 post
 + 28,30 post
-+ 22,30 chest brass:50 id=islet_chest
++ 22,29 chest brass:50 id=islet_chest
 // halfway: Hodd's seat
 + 27,22 sign road_mile look=milestone:mossy
 + 25,21 sign road_seat look=stump if="act<7"

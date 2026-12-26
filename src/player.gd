@@ -39,7 +39,7 @@ func setup() -> void:
 func suf() -> String: return "d" if face == Vector2.DOWN else ("u" if face == Vector2.UP else "r")
 func pose(a: String, i := -1) -> void: play(a + "_" + suf(), face == Vector2.LEFT, i)
 func to(s: String) -> void: st = s; sn = 0
-func busy() -> bool: return st in ["fall", "sink", "dead", "door", "land"]
+func busy() -> bool: return st in ["fall", "sink", "dead", "door", "land", "zip"]
 
 func hold(on := true) -> void:        # story scenes take her over
 	if on:
@@ -73,8 +73,8 @@ func tick() -> void:
 		"cob": pose("idle")
 		"door": _door()
 		"land": _landing()
-	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob"]: _floor()
-	visible = inv == 0 or st in ["hop", "held"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
+	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob", "line"]: _floor()
+	visible = inv == 0 or st in ["hop", "held", "zip"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
 	arm.z_index = 0 if face == Vector2.UP else 1
 	arm.queue_redraw()
 
@@ -83,7 +83,7 @@ func turn(d: Vector2) -> void:
 	if d == Vector2.ZERO or (d.x != 0 and d.x == face.x) or (d.y != 0 and d.y == face.y): return
 	face = Vector2(d.x, 0) if d.x != 0 else Vector2(0, d.y)
 
-func weight() -> int: return 1 if z <= 0 and st not in ["hop", "fall", "sink"] else 0
+func weight() -> int: return 1 if z <= 0 and st not in ["hop", "fall", "sink", "zip"] else 0
 
 func step(d: Vector2, v: float) -> void:
 	moved = d != Vector2.ZERO
@@ -142,6 +142,7 @@ func _item() -> bool:
 	## B: the chosen item. True when it takes her out of walking
 	match Game.s.item:
 		"cob": return Cob.start(w)
+		"moorline": return Moorline.start(w)
 	return false
 
 func leave(how: String, d: Vector2) -> void:

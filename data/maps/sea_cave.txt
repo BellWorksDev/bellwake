@@ -172,7 +172,7 @@
 + 10,7 boss bigmurmur scene=bigmurmur_start if="!cave_done"
 // both posts are for the Moorline: over the water, and back
 + 9,1 post
-+ 8,5 post
++ 10,6 post if="cave_done"
 + 3,5 prop seaweed
 + 15,10 prop seaweed
 

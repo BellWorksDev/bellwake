@@ -459,6 +459,8 @@ self: Mind, when the tide's in, she's got forty foot of water over her. In at th
 : "THE STRAND. Walk at low water. Swim at high water. Do not get these the wrong way round."
 
 ## talk sign_wreck
+? act>=16 act<20
+: "THIS WRECK IS CLOSED. There is nothing in it." There is nobody left awake to mind if you look.
 ?
 : "THIS WRECK IS CLOSED. There is nothing in it. Do not look for it." -- *By order, the Vergers.*
 cob: They do make a place sound interesting.

@@ -175,6 +175,8 @@ again
 self: I've had enough too, dear, but I've got my knitting.
 
 ## talk fair_stall
+? act>=16 act<20
+: The turnips have gone grey in their rows. The box is still here, and still not looking.
 ? fair>=3 !fair_paid
 : The box is full. On top lies a note: "To whoever keeps paying when nobody's looking. This was my best one."
 > give brass 60

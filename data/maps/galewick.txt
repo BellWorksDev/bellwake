@@ -1,7 +1,7 @@
 // Galewick, the town of mills and kites. East: Moorfoot. North-west, through the town gate: Highmoor and the Galeworks.
 // One idea: one open field in the middle, everything else round it on a ring road; from every screen you see a mill.
 //   STATE: ground, houses, mills, marks, scenes, people and the signs that have a text are in. The clock house and the inn have insides (galewick_clock,
-//                galewick_inn). Still to come: the road to Highmoor (parked), the chase (main).
+//                galewick_inn). Still to come: the chase (main).
 //   act 4        the kite festival; act 5 begins when Hesper gives the key and the gate opens
 //   galeworks    the mills turn; back through the gate the town is hushed (galewick_hushed), then the run to the old pine in the east
 //   grey         from then up to act 13, and act 16 to 19
@@ -46,9 +46,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 H: tile g=moor f=solid
 + 37,18 start
-// ---- roads out: east to Moorfoot; the Highmoor road stays parked until that map exists ----
+// ---- roads out: east to Moorfoot; west to Highmoor ----
 + 39,17 door moorfoot/west id=east dir=r how=edge size=1x2
-// + 0,3 door highmoor/east id=west dir=l how=edge size=1x2
++ 0,3 door highmoor/east id=west dir=l how=edge size=1x2
 // ---- the west gate: open once Hesper has given the key ----
 + 10,7 gate look=town_gate:shut open="galeworks_open"
 // ---- houses: clock house, Granny Toller, inn, Nettie and Stott, Hesper. Their doors come with the texts and the two inside maps ----
@@ -171,8 +171,8 @@ H: tile g=moor f=solid
 + 36,15 prop snare anim=set solid=0 if="galewick_chase act<6"
 + 36,15 prop snare anim=sprung solid=0 if="act>=6 act<14"
 // ---- the mill pond: a throw with the Moorline to the islet and back ----
-+ 13,31 post
-+ 6,31 post
++ 12,31 post
++ 5,31 post
 + 4,30 chest brass:50 id=gale_pond
 // ---- pots and bushes ----
 + 37,10 pot drop=brass:5

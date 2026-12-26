@@ -10,7 +10,7 @@
 ? act>=16
 : Tamsin stands across the wood road, feet apart, arms folded. She has made him walk around her.
 again
-cob: She'd have heard him coming. She stayed anyway.
+: She'd have heard him coming a mile off. She stayed anyway.
 ? keep:pipe !given:pipe tamsin_joined
 self shut: Where did you get that?
 > wait 30
@@ -189,7 +189,7 @@ self: There is a form for running away, miss. You haven't filled it in.
 ? wick_hushed
 : Gaffer Wick is grey, one hand up to shield a match. The match is still alight. It isn't getting any shorter.
 again
-cob sad: He's stood by a light his whole life. He'd want that noted.
+: He has stood by a light his whole life. Somebody ought to write that down.
 ? !met_wick
 self: Evening. It's always evening, for a lamplighter. You're the lass who *rings*.
 self: Twelve lamps of mine have gone dead, about the island. My matches won't take.
@@ -220,7 +220,7 @@ self sad: I thought that for an *hour*.
 self: It's a quarter of an hour from my door to the bell-house. I was quick, then. Ten minutes.
 nell: Why didn't you go?
 self sad: Bells weren't my job. That's all. That's the whole of it. I looked after my good bright light.
-cob sad: ...Nobody's laughing, old man. Go on lighting.
+: Nobody is laughing. He looks to see, and then he turns up the wick.
 > set wick_5
 ? lamps>=12 act>=8 wick_5 !wick_6
 self: All twelve. You'll have seen the names. I scratched them there the winter after.

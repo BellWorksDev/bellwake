@@ -446,7 +446,7 @@ self: He *asked* if he could sing. I said, dear, there's no other way to get cle
 ? act>=16 | galewick_grey act<=13
 : Marjoram is holding out a cup of something. It has gone cold, but it was poured for whoever came next.
 > heal 0
-cob: She'd have wanted you to. Drink up.
+: She'd have wanted you to. She'd have stood there until you did.
 ? act>=14
 self happy: In you come, and sit! I've a kettle that's been thinking about boiling since the spring!
 > heal 0
@@ -811,6 +811,8 @@ again
 self: Talk to me when you want the first one.
 
 ## talk post_thornwick
+? act>=16 act<20 post_out>=1
+: The post box. You unfold the letter, and fold it up again. There's nobody awake to hear it arrive.
 ? post_out>=1 post>=2
 : The last letter. It is for *Tamsin Reed, care of anybody.*
 nell: "Tam. They vote tonight. If it's yes, I shan't be one of those who run."
@@ -847,7 +849,7 @@ cob: He's thought about that. You can tell.
 
 ## talk sign_highmoor
 ?
-: *HIGHMOOR.* West, Thornwick. East, Galewick. Up, only if you let go of your hat.
+: *HIGHMOOR.* West, the Galeworks. East, Galewick. Up, only if you let go of your hat.
 
 ## talk sign_galewick
 ?
@@ -864,7 +866,7 @@ cob: He's thought about that. You can tell.
 : Vane's poster, still flying. Somebody has crossed out a word, very neatly. *Please keep*, it says.
 ? act>=16
 : The poster kite is back on the mill, and it hangs quite still. *Please keep quiet*, it says.
-cob: It got its way, then. For now.
+: It has got its way, then. For now.
 ? act>=14 act<=15
 : Vane's poster is flying again, with four bows now. Everybody gets a turn at the string.
 ? galewick_grey
@@ -874,9 +876,15 @@ cob: *Please keep quiet*, it says. And it's the only thing in town still flappin
 : One of Vane's posters. Somebody has given it a tail, two bows and a string. It is a very good kite.
 
 ## talk moor_stones
+? act>=20 stood_tenth
+: Somebody has set a small stone in the hollow. It's no taller than your knee. Moss has already moved in.
+: So now there are ten.
+? act>=16 act<20
+: Nine stones, and none of them hums. In the hollow the grass is pressed flat, as if somebody had slept there.
+: There are marks of a long coat in the frost. He came all the way up here to listen, too.
 ? act>=14 stood_tenth
 : Nine stones and one hollow, with your boot marks in it. It isn't a gap any more. It's a place.
-? act>=14
+? act>=14 act<16 | act>=20
 : You climb up to the hollow, where the tenth stone isn't, and stand quite still.
 > music "" 2
 > wait 60
@@ -889,5 +897,94 @@ cob happy: That's all of them. That's all five, girl. Don't say anything.
 > music map 2
 ?
 : Nine stones in a ring, leaning in like people with a secret. The tenth place is a hollow, high up.
+: There is frost on every stone, but only on the side that looks at the mountains.
 again
 : Words are cut in the tallest: *We stood here to hear all five. Stand here again.*
+
+## talk ring_middle
+? stood_tenth
+: The flat stone in the middle. Your boots fit the two worn places as if they'd been measured.
+? act>=16 act<20
+: The flat stone in the middle. You say your name to it, and nothing says it back.
+?
+: A flat stone, worn hollow by hundreds of years of boots. Whoever stood here, all nine could hear them.
+
+## talk crag_rim
+? given:watch | keep:watch
+: *NO WAY OVER.* Under it is a new line, in chalk, in your own writing: *Yes, there is.*
+?
+: *NO WAY OVER.* Under it, in chalk: *Not without a very good wind.*
+: On the rock across the gap lies a torn kite. Something beside it winks in the light.
+
+## talk crag_kite
+? given:watch
+: The torn kite, still up on its rock. You've tied its tag to the cross-stick. *Arrived*, it says now.
+? act>=16 act<20
+: The torn kite doesn't even flutter. The ink on its tag is as grey as the paper.
+?
+: A post kite, torn right across. Its string has snapped. There's a tag, but nobody has signed it.
+: "Found on the beach. For *H. Quill*, the clock house, Galewick. I thought somebody might be waiting."
+cob: Two fields short. It came all that way, and it fell down two fields short.
+
+## talk galeworks_gate
+? galeworks_open act<16
+: You put Hesper's key in the lock. It goes in, and there it stays. It won't turn. It won't even wobble.
+nell: Please?
+cob: *Rude*, she said.
+nell: You're... you're a very bad door!
+: The key turns about as far as a yawn.
+nell happy: You draughty old *cupboard!* I've met *cheese* that shuts better than you!
+> sfx clang
+> shake 2 30
+: Clunk. Something behind the iron sucks in its breath. The gate goes up in a terrible huff.
+cob happy: Cheese! Oh, that hurt it. Look at it go!
+> set galeworks_unlocked
+?
+: An iron gate, as cold as a cellar. The wind goes in over your head with a whistle, and none comes out.
+: There's a keyhole. Somebody has scratched beside it: *Sticks. H. Quill has the key.*
+
+## talk sign_works
+? act>=20
+: *GREAT WHEEL. Does not grind.* And in fresh paint: *Hums. Visitors welcome. Bring a scarf.*
+? act>=16 | galewick_grey act<=13
+: *GREAT WHEEL. Does not grind.* It doesn't do anything else now, either.
+? galeworks_done
+: *GREAT WHEEL. Does not grind. Breathes out.* Somebody has crossed out *in*. The ink is still smudgy.
+?
+: *GREAT WHEEL. Does not grind. Breathes in.*
+cob: So it isn't one of the six. A mill makes flour. What does this make?
+nell: Everybody else's wind go missing.
+
+## talk mile_highmoor
+? act>=20 post>=3
+: Four kite strings on the milestone, three bright and one grey. They've got into a knot, all by themselves.
+? post>=3
+: Red, yellow and blue: three kite strings on the milestone, for three letters home. They fly out straight.
+? post>=2
+: Two kite strings on the milestone now. The yellow one is winning.
+? post>=1
+: Lark has been here before you. There's a red kite string on the milestone, tied so that it can wave.
+?
+: *Galewick, one stone.* Under it, scratched with a kite pin: *One stone if the wind likes you. Else nine.*
+
+## talk view_highmoor
+? act>=20
+: The whole island, all at once. Smoke from Bellfield, sails at Galewick, steam on the white slopes.
+: You count the chimneys until you lose your place. Then you start again, because you can.
+? act>=16
+: The whole island, all at once, and all of it is the same grey. The smoke stands on the chimneys like sticks.
+: Far out over the sea there is one light. It's yellow. It doesn't blink.
+nell: Wick. Don't you dare go out.
+? act>=14
+: You find your own way on it: the wood, the mills, the sea, the hot rock, the snow. It takes a whole arm to point.
+cob happy: And I was carried for all of it. Lovely trip.
+? act>=12
+: High up in the snow there's a row of small windows. You know whose they are now.
+: You wave. It's much too far. You wave anyway.
+? galewick_grey
+: You can see Galewick from here. Five mills, and not one is turning. No kites.
+: Past it the white slopes go on steaming, as if nobody had told them.
+?
+: White slopes, a long way up, with steam standing on them in columns. A child has chalked on the stone:
+: "NOON: a spark on the top. *WAVE.* It waves back. It is a bit late."
+: "NIGHT: small lights in a row. One goes up and down stairs. *Good night, whoever you are.*"
