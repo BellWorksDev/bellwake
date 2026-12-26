@@ -1,13 +1,13 @@
 // People who turn up again and again. All entries of one person stay here, the newest act on top.
 
-## talk tamsin name=Tamsin sheet=tamsin portrait=p_tamsin voice=text_b hushed="act>=16" here="act<=3 | tamsin_joined"
-? keep:pipe !given:pipe act>=16
+## talk tamsin name=Tamsin sheet=tamsin portrait=p_tamsin voice=text_b hushed="act>=16 act<20" here="act<=3 | tamsin_joined"
+? keep:pipe !given:pipe act>=16 act<20
 : Tamsin is grey, with one hand out. You put the pipe in it, the bitten end toward her.
 > call memory_pipe
 : The fingers close. She looks no less cross. But it's a different sort of cross.
 > return pipe
 > give brass 120
-? act>=16
+? act>=16 act<20
 : Tamsin stands across the wood road, feet apart, arms folded. She has made him walk around her.
 again
 : She'd have heard him coming a mile off. She stayed anyway.
@@ -20,6 +20,15 @@ self sad: So that's where he was going. He told us it was *work*.
 > return pipe
 > give brass 120
 self: Thank you. Now turn round a minute. There's smoke in my eye.
+? act>=20 given:pipe
+: Tamsin has her father's pipe in her teeth. It isn't lit. She is holding the ladder with both hands.
+self: I told him to stay off it. Then I thought, he'll only go up when I'm not looking. So I'm looking.
+again
+self: He's behind the oak. You didn't hear that from the ladder.
+? act>=20
+self: I told Wren to stay off this ladder. Then I mended it. Don't tell him that's a yes.
+again
+self: No snares left. I've walked the road twice to be sure. I don't know what to do with my *feet*.
 ? act>=14 post>=3
 self happy: I took her the kettle back. She won't have it. We've had a row about it. It was *lovely*.
 again
@@ -58,8 +67,8 @@ self: If you see my brother, tell him supper's at six, and I know about the ladd
 > tint none 60
 > music map
 
-## talk wren name=Wren sheet=wren portrait=p_wren voice=text_a hushed="act>=16 | wren_grey act<=13" here="met_wren"
-? act>=16
+## talk wren name=Wren sheet=wren portrait=p_wren voice=text_a hushed="act>=16 act<20 | wren_grey act<=13" here="met_wren"
+? act>=16 act<20
 : Wren is grey again. This time he was waving.
 again
 nell sad: Put your arm down, Wren. I know the way.
@@ -80,6 +89,10 @@ self: Can't. I've done a new list. THINGS THAT ARE NELL'S. It's only got one thi
 self shut: If you give it back, it's just a bit of paper with a title.
 > set wren_list
 nell: ... That's the law, then.
+? act>=20
+self: *Shh!* I'm hiding! Stand in front of me. No, *wider*.
+again
+self happy: She always looks up the tree first. That's how I know she's found me.
 ? act>=14
 self: I'm not pointing any more. I'm *resting* it. Tamsin says I can point again on Sunday.
 again

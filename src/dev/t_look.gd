@@ -7,6 +7,7 @@ func play() -> void:
 	for f in a.slice(3):
 		if f.begins_with("act="): Game.s.act = int(f.substr(4)); Game.s.tide = Game.s.act < 7
 		elif f == "tide": Game.s.tide = true
+		elif "=" in f: Game.s.bag[f.get_slice("=", 0)] = int(f.get_slice("=", 1))      # a counter: post=2
 		else: Game.put(f)
 	var at: String = "" if a.size() < 3 or a[2] in ["-", "all"] else a[2]
 	m.start_map(a[1], "" if "," in at else at)

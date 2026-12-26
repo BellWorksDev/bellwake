@@ -3,7 +3,7 @@
 // (shard 4), and one has swallowed the pin of the lodge bell. The village sits round a fire in the middle, with a road to each side.
 //   any time     both of Cob's holes, the burrow in the south-east, the thistle (with wool_quest), a chest behind the bushes of the north road (22,7)
 //   seen early   the islet in the bog (7,29, Eelskin), the cracked rock (35,25, Burstfish)
-@map thornwick unit=20x12 theme=wood music=thornwick title="Thornwick" grey="!rootbell_done | act>=10 act<=13 | act>=16"
+@map thornwick unit=20x12 theme=wood music=thornwick title="Thornwick" grey="!rootbell_done | act>=10 act<=13 | act>=16 act<20"
 @room village at=0,0 size=2x3
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
@@ -70,7 +70,7 @@ H: tile g=grass f=solid
 // Tamsin springs the snare in scene tamsin_meet; once the wood is green it is gone
 + 8,19 prop snare anim=set solid=0 if="!snare_sprung"
 + 8,19 prop snare anim=sprung solid=0 if="snare_sprung !rootbell_done"
-+ 6,19 npc tamsin dir=r
++ 6,19 npc tamsin dir=r if="act<20"
 + 4,19 mark tamsin_post
 + 9,17 mark wren_hide
 + 13,6 mark wren_lodge
@@ -86,8 +86,8 @@ H: tile g=grass f=solid
 + 9,5 zone wren_grey size=4x1 if="rootbell_done !wren_grey"
 + 17,7 mark tamsin_enter
 + 14,6 mark wren_side
-+ 16,8 prop nest_tree anim=shut if="!nest_open act<14 | !nest_open act>=16"
-+ 16,8 prop nest_tree anim=fresh if="!nest_open act>=14 act<16"
++ 16,8 prop nest_tree anim=shut if="!nest_open act<14 | !nest_open act>=16 act<20"
++ 16,8 prop nest_tree anim=fresh if="!nest_open act>=14 act<16 | !nest_open act>=20"
 + 16,8 prop nest_tree anim=open if="nest_open"
 + 16,8 sign nestbox look=none
 // THE YARD UNDER THE LODGE: Cob goes in at the corner, the lever lets Nell in from the south
@@ -98,25 +98,25 @@ H: tile g=grass f=solid
 + 15,11 chest shard big=1 id=shard_4
 + 16,12 pot drop=brass:5
 // people round the fire
-+ 20,19 prop campfire anim=lit if="act<16"
-+ 20,19 prop campfire anim=out if="act>=16"
++ 20,19 prop campfire anim=lit if="act<16 | act>=20"
++ 20,19 prop campfire anim=out if="act>=16 act<20"
 + 18,18 prop stump
 + 23,18 prop stump
 + 18,21 prop stump
 + 23,21 prop stump
 // in the first grey (10 to 13) they stop where they always stand, only Holt is at his log; in act 14 Wren plays too; from 16 each one has stopped at something new
-+ 24,16 npc bram_axe dir=d if="act<10 | act>=14 act<16"
-+ 22,23 npc bram_axe dir=l if="act>=10 act<14 | act>=16"
-+ 33,18 npc elsi dir=d if="act<16"
-+ 27,21 npc elsi dir=u if="act>=16"
-+ 19,18 npc fenn dir=r if="act<16"
-+ 20,16 npc fenn dir=u if="act>=16"
-+ 13,17 npc rilla dir=u if="act<16"
-+ 13,18 npc rilla dir=r if="act>=16"
++ 24,16 npc bram_axe dir=d if="act<10 | act>=14 act<16 | act>=20"
++ 22,23 npc bram_axe dir=l if="act>=10 act<14 | act>=16 act<20"
++ 33,18 npc elsi dir=d if="act<16 | act>=20"
++ 27,21 npc elsi dir=u if="act>=16 act<20"
++ 19,18 npc fenn dir=r if="act<16 | act>=20 post<2"
++ 20,16 npc fenn dir=u if="act>=16 act<20"
++ 13,17 npc rilla dir=u if="act<16 | act>=20"
++ 13,18 npc rilla dir=r if="act>=16 act<20"
 + 14,18 npc wren dir=d if="act>=14 act<16"
-+ 14,18 npc wren dir=l if="act>=16"
-+ 26,27 npc corm dir=d if="act<16"
-+ 28,26 npc corm dir=l if="act>=16"
++ 14,18 npc wren dir=l if="act>=16 act<20"
++ 26,27 npc corm dir=d if="act<16 | act>=20"
++ 28,26 npc corm dir=l if="act>=16 act<20"
 // Holt's log; from act 10 it sprouts, the one green thing in the grey
 + 21,23 prop holt_log anim=bare if="act<10"
 + 21,23 prop holt_log anim=sprout colour=1 if="act>=10 act<12"
@@ -136,15 +136,28 @@ H: tile g=grass f=solid
 + 3,18 prop tree anim=grey if="act>=9 act<10"
 + 33,32 prop tree anim=grey if="act>=9 act<10"
 // green days
-+ 14,16 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 25,23 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 30,26 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 26,18 prop bird_wren anim=hop solid=0 if="rootbell_done act<10"
-+ 22,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 16,25 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 14,16 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 25,23 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 30,26 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 26,18 prop bird_wren anim=hop solid=0 if="rootbell_done act<10 | act>=20"
++ 22,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 16,25 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
 + 13,16 prop tree anim=oak
 + 28,22 prop tree anim=oak
 + 13,28 prop tree anim=oak
+// AFTER THE ENDING. Holt's tree behind its fence; Wren behind the oak while Rilla counts at the other one;
+// Tamsin holds the ladder at the nest box; Fenn by the north road, packed (only if the letters brought him and Toller together)
++ 20,24 prop fence anim=h if="act>=20"
++ 21,24 sign holt_tree if="act>=20"
++ 22,24 prop fence anim=h if="act>=20"
++ 29,21 npc wren dir=l if="act>=20"
++ 16,8 prop ladder solid=0 off=0,2 if="act>=20"
++ 16,8 prop ladder solid=0 off=0,-14 if="act>=20"
++ 15,8 npc tamsin dir=r if="act>=20"
++ 30,10 npc fenn dir=l if="act>=20 post>=2"
++ 31,10 prop hen_crate solid=20x10 if="act>=20 post>=2"
++ 14,20 prop bird_wren anim=hop solid=0 if="act>=20"
++ 24,14 prop bird_wren anim=sing solid=0 if="act>=20"
 // secrets
 + 25,7 bush
 + 24,7 bush drop=brass:5

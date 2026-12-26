@@ -198,11 +198,15 @@ cob: One more knot! Mind the roots!
 
 // ---------------- Thornwick ----------------
 
-## talk bram_axe name=Holt sheet=woodsman voice=text_c hushed="act>=16 | act>=10 act<=13"
-? act>=16
+## talk bram_axe name=Holt sheet=woodsman voice=text_c hushed="act>=16 act<20 | act>=10 act<=13"
+? act>=16 act<20
 : Holt is grey, with one hand flat on the bark of his own log. It's a tree again. He looks as if he'd just said sorry to it.
-? act>=16 | act>=10 act<=13
+? act>=16 act<20 | act>=10 act<=13
 : Holt's axe is stuck halfway through a log. The log has begun to sprout.
+? act>=20
+self: I'm a woodsman. There's a whole wood out there. And I've gone and got a *favourite*.
+again
+self: Forty more like it by the stream, and I could chop any one of them. Not today, though.
 ? act>=14
 self happy: I sang while I chopped. Cut my own bench in half. Worth it.
 ? act>=7
@@ -216,11 +220,15 @@ self: Grey wood burns grey. Gives no heat. We sit round it out of manners.
 again
 self: Big tree, middle of the wood. That's the Rootbell. I wouldn't.
 
-## talk elsi name=Elsi sheet=farmwife voice=text_a hushed="act>=16 | act>=10 act<=13"
-? act>=16
+## talk elsi name=Elsi sheet=farmwife voice=text_a hushed="act>=16 act<20 | act>=10 act<=13"
+? act>=16 act<20
 : Elsi has her head tipped back and her mouth open. She had got to the *high* part.
-? act>=16 | act>=10 act<=13
+? act>=16 act<20 | act>=10 act<=13
 : Elsi stands with her basket, as grey as a mushroom, and rather less talkative.
+? act>=20
+self happy: They've got a *third* verse! It goes down where it used to go up, and there's a bell in it!
+again
+self: That's your bell, dear. They've got it a bit flat. Don't say so in front of them.
 ? act>=3
 self happy: The mushrooms have learnt a second verse! I didn't teach them! I don't know *who* did!
 ? down_got
@@ -230,13 +238,21 @@ self: The mushrooms sing, dear. Get lost out there, and you follow the *high* on
 again
 self: High is home, low is wet. My mother walked into the bog humming.
 
-## talk fenn name="Old Fenn" sheet=gramps voice=text_c hushed="act>=16 | act>=10 act<=13"
-? act>=16 post>=2
+## talk fenn name="Old Fenn" sheet=gramps voice=text_c hushed="act>=16 act<20 | act>=10 act<=13"
+? act>=16 act<20 post>=2
 : Old Fenn is grey, with one foot out and his toe pointed. He was showing somebody a step.
-? act>=16
+? act>=16 act<20
 : Old Fenn is grey, with one hand held up high. He was showing somebody how tall he was in the story.
-? act>=16 | act>=10 act<=13
+? act>=16 act<20 | act>=10 act<=13
 : Old Fenn is grey, and smiling a little. He must have been in the good part of a story.
+? act>=20 post>=2
+self happy: Packed! One clean shirt, one hen. The shirt's for Friday. The hen's for Toller.
+self: What day is it? ... *Wednesday*? Well. Then I'm not late.
+again
+self: You don't take flowers to a woman with goats. I've thought about this.
+? act>=20
+self: I told them how it ended. They said that's not how it went, they were *there*.
+self: First time in my life I've had to get one right.
 ? act>=14 post>=2
 self happy: I've been up the moor, about a dance. Don't ask. Or ask my *knees*. They'll tell you.
 again
@@ -258,11 +274,16 @@ self: There's a bell in the big tree. They hung her on a sapling, and the saplin
 again
 self: That's a joke. It's also what happened.
 
-## talk rilla name=Rilla sheet=girl voice=text_a hushed="act>=16 | act>=10 act<=13"
-? act>=16
+## talk rilla name=Rilla sheet=girl voice=text_a hushed="act>=16 act<20 | act>=10 act<=13"
+? act>=16 act<20
 : Rilla is grey, with one hand on Wren's sleeve. She had just found him.
-? act>=16 | act>=10 act<=13
+? act>=16 act<20 | act>=10 act<=13
 : Rilla has her eyes covered. She is still counting. Nobody is hiding.
+? act>=20
+self: Ninety-eight ... ninety-nine ... I know where he is. He's behind the oak. He's *always* behind the oak.
+self happy: But he likes it when I look up the tree first.
+again
+self: I used to count and nobody came. This is *much* better counting.
 ? act>=14
 self happy: Wren owes me forty-one turns at hide and seek! He says it doesn't count if you're a statue!
 ? post>=1 !rilla_letter
@@ -277,11 +298,16 @@ self: Wren's the best hider in the whole wood. I've been looking since breakfast
 again
 self: Don't tell me! ... Is he up something?
 
-## talk corm name=Corm sheet=woodsman voice=text_b hushed="act>=16 | act>=10 act<=13"
-? act>=16
+## talk corm name=Corm sheet=woodsman voice=text_b hushed="act>=16 act<20 | act>=10 act<=13"
+? act>=16 act<20
 : Corm is bent double, with his hands on his knees. He was laughing. Nobody is left to ask what about.
-? act>=16 | act>=10 act<=13
+? act>=16 act<20 | act>=10 act<=13
 : Corm is looking straight up. Whatever he saw coming, he didn't duck.
+? act>=20
+self happy: That Verger came back for his boots. Barefoot! And Tamsin had *polished* them!
+self: So I gave him the right number. And then the right mushrooms.
+again
+self: He said thank you twice. I felt terrible about the bog. For a minute.
 ? act>=5
 self: Verger came by, to count us. I gave him a wrong number. Then I gave him directions. *Low* mushrooms.
 ?
@@ -292,7 +318,7 @@ self: You get a lovely view, mind.
 ## talk nestbox
 ? nest_open
 : The nest box is empty, apart from a feather. You put the feather back.
-? act>=14 act<=15
+? act>=14 act<=15 | act>=20
 : Wren's nest box. The chalk on the door has been gone over again, harder.
 nell: He's back. So it's private.
 ? wren_grey
@@ -302,6 +328,11 @@ nell: He's back. So it's private.
 nell sad: Only till you're back. Then it's yours again. That's the law.
 ?
 : A nest box with a door, and on the door in chalk: "WREN'S. NOT A BIRD. PRIVATE."
+
+## talk holt_tree
+?
+: A fence of split logs, and a sign in charcoal: *NOT THIS ONE.*
+: Lower down, in smaller letters: *Nor the one next to it. It's shy.*
 
 ## talk bell_thornwick
 ? mended_thornwick
@@ -341,7 +372,10 @@ again
 
 // The lodge stands shut until its rooms are made.
 ## talk door_lodge
-? act>=16
+? act>=20
+: The old lodge. The shutters are open, and the dust has been swept out of the door in one long line.
+: A card on the latch: *Airing. Not yet, Wren. T.*
+? act>=16 act<20
 : The old lodge. The latch hangs halfway between up and down, and will not finish.
 ?
 : The old lodge. The door is barred from the inside, and the dust on the step has no footprints in it.
