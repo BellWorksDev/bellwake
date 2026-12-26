@@ -21,6 +21,7 @@
 "bush": {"doc": "breaks, may drop something", "arg": "", "keys": {"drop": "item"}, "sheet": "bush", "anim": "green", "solid": [7, 9]},
 "crate": {"doc": "can be pushed one cell at a time", "arg": "", "keys": {}, "sheet": "crate", "solid": [8, 14]},
 "boulder": {"doc": "heavy; look=boulder:rock|crack|ash|ice, what breaks it depends on it", "arg": "", "keys": {"set": "signal"}, "sheet": "boulder", "anim": "rock", "solid": [15, 20], "off": [16, 29]},
+"murk": {"doc": "a bank of the Murk over size=WxH cells, top left corner here: nobody gets in; with the Vigil Lantern (gear lantern) she walks through. if= makes it come and go; banks that touch flow together", "arg": "", "keys": {"shut": "talk"}, "sheet": ""},
 "dead_lamp": {"doc": "one of Wick's twelve lamps, by its number: a Toll close by lights it for good (sets lit_N, adds 1 to lamps); reads as text lamp_N", "arg": "lamp", "keys": {"off": "shift"}, "sheet": "dead_lamp", "anim": "dead", "solid": [4, 5]},
 "crackwall": {"doc": "a burstfish opens it; stays open", "arg": "", "keys": {"set": "signal"}, "sheet": "crackwall", "solid": [8, 16], "off": [8, 8]},
 "post": {"doc": "the moorline catches on it", "arg": "", "keys": {}, "sheet": "post", "solid": [5, 7]},

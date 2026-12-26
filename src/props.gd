@@ -11,6 +11,7 @@ static func make(k: String, en := {}) -> Actor:
 		"npc": return Person.new()
 		"sign": return Sign.new()
 		"dead_lamp": return DeadLamp.new()
+		"murk": return Murk.new()
 		"door": return Door.new()
 		"fall": return Fall.new()
 		"lever": return Lever.new()
@@ -120,6 +121,23 @@ class Sign extends Thing:
 	## something to read
 	func can_use() -> bool: return true
 	func use() -> void: Main.me.talk.with(e.a)
+
+class Murk extends Actor:
+	## a bank of the Murk over whole cells: holds her and every foe back; with the Vigil Lantern she walks through. World.fog draws it
+	func setup() -> void:
+		var s: PackedStringArray = e.get("size", "1x1").split("x")
+		var n := Vector2(int(s[0]), int(s[1])) * World.T
+		var r := Rect2(Vector2(e.x, e.y) * World.T, n)
+		p = Vector2(r.get_center().x, r.end.y)
+		hw = n.x / 2; bh = n.y
+		solid = true
+		w.fog.put(self, r, Rect2(Vector2.ZERO, Vector2(w.grid.w, w.grid.h) * World.T) if w.scroll else Rect2(room.px()), w.waking)
+	func lets(who: Actor) -> bool:
+		if who is Player or who is Cob: return Game.gear("lantern")
+		return not who.foe_walk                  # what is thrown or shot flies on into it
+	func on_push(_d: Vector2) -> void:
+		w.fog.surge = 1.0                        # it leans toward her
+		if e.has("shut") and not Main.me.talk.busy: Main.me.talk.with(e.shut)
 
 class DeadLamp extends Thing:
 	## one of Gaffer Wick's twelve: a Toll close by wakes its flame for good. `dead_lamp 5` reads the text lamp_5, sets lit_5, counts in `lamps`

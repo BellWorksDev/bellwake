@@ -21,6 +21,8 @@ var scroll := false                   # open map: the camera runs over all rooms
 var acts: Array[Actor] = []
 var ys := Node2D.new()                # the actors, sorted by their feet
 var fx := Node2D.new()                # above them
+var fog := Fog.new()                  # the banks of the Murk
+var waking := false                   # a room is being filled: what stands in it was there before
 var mask := Node2D.new()              # black around the room
 var veil := Node2D.new()              # dark over everything but her, when she has fallen
 var dark := 0.0
@@ -58,6 +60,8 @@ func open(id: String, view: Vector2, mark := "start", spot := Vector2.INF) -> vo
 	if Game.s.tide: grid.set_tide(true)
 	ys.y_sort_enabled = true
 	add_child(ys)
+	fog.setup(self)
+	add_child(fog)
 	fx.z_index = 10
 	add_child(fx)
 	mask.z_index = 20
@@ -174,9 +178,11 @@ func spawn(en: Dictionary, r: Maps.Room, n: int) -> void:
 func wake(r: Maps.Room) -> void:
 	if awake.has(r.name): return
 	awake[r.name] = {}
+	waking = true
 	for n in r.ents.size():
 		if not r.ents[n].has("if"): spawn(r.ents[n], r, n)
 	check(r)                              # those with if= come second: `clear` needs the foes to be there
+	waking = false
 
 func sleep(n: String) -> void:
 	for a: Variant in awake[n].values():
@@ -362,6 +368,7 @@ func tide(high: bool) -> void:
 
 func tick() -> void:
 	t += 1
+	fog.tick()
 	if quake > 0: quake -= 1
 	if stop > 0:
 		stop -= 1

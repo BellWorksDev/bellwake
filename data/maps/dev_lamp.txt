@@ -30,3 +30,5 @@ S: start dir=r
 %..................%
 %%%%%%%%%%%%%%%%%%%%
 + 5,3 dead_lamp 1
++ 8,3 murk size=4x6 if="act<8"
++ 12,7 murk size=8x5
