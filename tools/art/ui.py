@@ -140,6 +140,7 @@ def icons():
     for k, v in RIB.items(): out['r_' + k] = (1, [I(ribbon(*v))])
     for k, f in KEEP.items(): out['k_' + k] = (1, [I(f)])
     b = Canvas(16, 16); b.rect(6, 7, 4, 2, '#6868a0'); out['none'] = (1, [b])
+    import props_more; out.update({k: (1, [v]) for k, v in props_more.icons_more().items()})
     sheet('icon', out, 0, 0, colors=0)
 
 # ---- HUD ----

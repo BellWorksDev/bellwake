@@ -1564,9 +1564,77 @@ def singcap(kind='high', f=0):
     return im
 
 
+def road_bell(k='idle', sw=0.):
+    """36x44, a wayside bell under its own small roof: two oak posts on a stone step. cracked: dull and split, the rope torn; idle: mended with a bright seam; sw: swing in radians"""
+    im = Canvas(36, 44); bad = k == 'cracked'
+    b = Pic(36, 44, dict(a='#d8d8d0', b='#a8a8b0', c='#787890', d='#787890', k='#181028', m='#88b050', n='#507840'), {'m': 'n'})
+    st = b.fill('b', '4,36! 32,36! 34,38! 34,43! 2,43! 2,38!'); b.fill('a', '4,36! 32,36! 33,38! 3,38!', st); b.fill('c', '2,41! 34,41! 34,43! 2,43!', st); b.fill('c', '30,38! 34,38! 34,43! 30,43!', st)
+    for x in (12, 23): b.rows(x, 39, ['d', 'd', 'd', 'd'])
+    b.rows(2, 40, ['.m...', 'mmn.m', 'nmnmn', 'nnnnn']); b.rows(28, 40, ['...m..', '.m.mn.', 'mnmnnm', 'nnnnnn'])
+    im.blit(b.tidy().edge('k').out())
+    w = Pic(36, 44, dict(a='#d8a868', b='#a87048', c='#784830', d='#503028', k='#181028'), {})
+    for x in (6, 26):                                                                # the posts, light on the left edge
+        q = w.fill('b', '%d,9! %d,9! %d,37! %d,37!' % (x, x + 4, x + 4, x)); w.fill('a', '%d,9! %d,9! %d,37! %d,37!' % (x, x + 1, x + 1, x), q); w.fill('c', '%d,9! %d,9! %d,37! %d,37!' % (x + 3, x + 4, x + 4, x + 3), q)
+        w.rows(x + 1, 22, ['.c', '.c', 'c.', 'c.']); w.rows(x + 1, 30, ['c.', '.c', '.c'])
+    q = w.fill('b', '4,12! 32,12! 32,15! 4,15!'); w.fill('a', '4,12! 32,12! 32,13! 4,13!', q); w.fill('c', '4,14! 32,14! 32,15! 4,15!', q)   # the beam
+    im.blit(w.tidy().edge('k').out())
+    # the bell on its iron strap, the rope with its tassel under it (torn off when cracked)
+    im.rect(17, 14, 2, 2, '#503028')
+    s = int(round(sw * 12))
+    if not bad:
+        for y in range(28, 32): im.put(18 + s, y, '#b86048' if y % 2 else '#e09068')
+        im.rect(17 + s, 32, 3, 1, '#e09068'); im.rect(17 + s, 33, 3, 2, '#b86048'); im.put(18 + s, 34, '#804038')
+    o = bell(12, 14, [rgb(c) for c in '#503028 #787890 #787890 #a8a8b0 #d8d8d0 #d8d8d0'.split()] if bad else BR)
+    q = np.argwhere(o.a[..., 3] > 0); x0, y0 = 18 - int(round((q[:, 1].min() + q[:, 1].max()) / 2.)), q[:, 0].min()
+    for y, x in q: im.put(x + x0 + int(round(sw * (y - y0))), y - y0 + 15, tuple(int(v) for v in o.a[y, x]))   # it hangs from the strap, so each row moves more
+    if bad:
+        for x, y in ((18, 26), (18, 25), (17, 24), (17, 23), (18, 22), (18, 21), (19, 24)): im.put(x, y, INK)
+    elif not sw:
+        for x, y in ((18, 25), (17, 24), (17, 23), (18, 22), (18, 21)): im.put(x, y, '#f8f0b0')
+    # the roof: two rows of shingles, moss on the shady side
+    f = Pic(36, 44, dict(a='#e09068', b='#b86048', c='#804038', d='#582830', k='#181028', m='#88b050', n='#507840'), {'m': 'n'})
+    q = f.fill('b', '8,2! 28,2! 34,10! 34,12! 2,12! 2,10!'); f.fill('a', '8,2! 28,2! 29,4! 7,4!', q); f.fill('c', '2,10! 34,10! 34,12! 2,12!', q); f.fill('c', '26,2! 28,2! 34,10! 34,12! 31,12!', q)
+    for x in range(6, 32, 5): f.rows(x, 7, ['cc', '.c', '.c'])
+    for x in range(9, 28, 5): f.rows(x, 4, ['c', 'c', 'c'])
+    f.rows(5, 6, ['ccccccccccccccccccccccccc'][:1])
+    f.rows(26, 8, ['..mm..', '.mmnm.', 'mnnnmn', 'n.n..n'])
+    if bad: f.rows(11, 9, ['dddd', 'dddd', 'dddd'])
+    im.blit(f.tidy().edge('k').out())
+    # one small set of colours for the whole thing
+    pal = np.array([rgb(c) for c in '#181028 #d8d8d0 #a8a8b0 #787890 #88b050 #507840 #d8a868 #a87048 #784830 #503028 #e09068 #b86048 #f8f0b0 #f0c048 #c08030'.split()], int)
+    on = im.a[..., 3] > 0; v = im.a[on][:, :3].astype(int)
+    im.a[on, :3] = pal[((v[:, None] - pal[None]) ** 2).sum(2).argmin(1)]
+    return im
+
+
+# ---------------------------------------------------------------- icons, 16x16; ui.py takes them into the sheet `icon`
+_IK = {'k': INK, 'W': '#f8f8f0', 'w': '#e0d8d0', 's': '#b0a8b8', 'T': '#d8a868', 't': '#a87848', 'd': '#704838', 'G': '#a8c050', 'g': '#587838', 'P': '#a870b8', 'p': '#784888',
+       'B': '#5888b8', 'b': '#385890', 'n': '#283860', 'O': '#f8d868', 'o': '#c08830', 'C': '#f8f0d8', 'c': '#c8b898'}
+_IC = {
+    # a tied-open sack, the wool swelling out of it, one burr caught in the wool
+    'wool': ('.....kkkkk......', '...kkWWWWWkkk...', '..kWWWWwWWWWsk..', '.kWWwWWWWWwWWsk.', '.kWWWWwWWWWWwsk.', '.kwWWWWWwWggksk.', '..ksWwWWWgGGgk..', '..kTkwWWskggkk..',
+             '...kTTkkkttkk...', '..kddddddddddk..', '..kTTtttttttdk..', '.kTTTtttttttddk.', '.kTTttttttttddk.', '.kTttttttttdddk.', '..kttttttddddk..', '...kkkkkkkkkk...'),
+    # a coat pocket full of down, two seeds already on their way
+    'down': ('............W.W.', '...W.W.....WWWWW', '..WWWWW.....sWs.', '...sWs.......s..', '....s........d..', '....d..WW.......', '..kkkkWWWWkWkk..', '.kBBBkwWWwkWwBk.',
+             '.kBbbkkkkkkkkbk.', '.kBCbbbbbbbbCnk.', '.kBbbbbbbbbbbnk.', '.kBCbbbbbbbbCnk.', '.kBbbbbbbbbbbnk.', '.kbbCbbbbbbCbnk.', '..kknbCbbCbnkk..', '....kkkkkkkk....'),
+    # the log book: blue leather, brass corners and clasp, a bell on the cover
+    'ismere_log': ('..kkkkkkkkkkkk..', '.knOObbbbbbOOnk.', '.knOBBBbbbbboOk.', '.knBBBbOobbbbbk.', '.knBBbOOoobbbbk.', '.knBbbOOoobbkkkk', '.knBbbOOoobkOOok', '.knBbOOOooobkook',
+                   '.knBbbbkkbbbkkkk', '.knbbbbbbbbbbbk.', '.knobbbbbbbbook.', '.knoobbbbbboonk.', '.kCkkkkkkkkkkkk.', '.kCCCCCCCCCCck..', '.kkcccccccccck..', '..kkkkkkkkkkkk..'),
+}
+
+
+def icons_more():
+    """{name: picture} for `icons()` in ui.py"""
+    out = {}
+    for n, rows in _IC.items():
+        im = Canvas(16, 16); im.stamp(rows, _IK); out[n] = im
+    return out
+
+
 def build():
     b_nell_bellows(); b_galewick_things(); b_galeworks_things()
     d = osk_drawer
+    rb = road_bell; S('road_bell', 18, 40, idle=rb(), swing=(8, [rb(sw=.18), rb(), rb(sw=-.18), rb()]), cracked=rb('cracked'))
     S('osk_drawer', 16, 20, locked=d(), opening=(8, [d(), d(3), d(6), d(8, 'spoon')]), spoon=d(8, 'spoon'), coat=d(8, 'coat'), fork=d(8, 'fork'), empty=d(8))
     S('tiny_coat', 8, 15, folded=tiny_coat('folded'), held=tiny_coat('held'))
     S('stove_out', 12, 33, idle=stove_out())

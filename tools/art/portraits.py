@@ -180,7 +180,7 @@ def face(name, L, mood='n', talk=False):
             o.rect(x, y - 1, 1, 1, snap('#e0c060')); o.rect(x - 1, y, 3, 3, snap('#90d8f0')); o.put(x - 1, y, white); o.rect(x - 2, y + 3, 5, 1, snap('#5898c0'))
     return o
 
-CAST = ['ione', 'tailor', 'arena_master', 'bath_keeper']
+CAST = []
 def build():
     from busts import DONE
     for n in CAST:
