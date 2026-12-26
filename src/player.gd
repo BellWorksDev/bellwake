@@ -17,6 +17,7 @@ var safe := Vector2.ZERO              # where a fall puts her back
 var combo := 0
 var link := 0                         # ticks left to go on with the combo
 var pushing := 0
+var shove := 0                        # ticks a crate still slides before her hands
 var cool := 0
 var kv := Vector2.ZERO
 var goal := Vector2.INF               # where she stops after coming out of a door
@@ -82,8 +83,13 @@ func turn(d: Vector2) -> void:
 	if d == Vector2.ZERO or (d.x != 0 and d.x == face.x) or (d.y != 0 and d.y == face.y): return
 	face = Vector2(d.x, 0) if d.x != 0 else Vector2(0, d.y)
 
+func weight() -> int: return 1 if z <= 0 and st not in ["hop", "fall", "sink"] else 0
+
 func step(d: Vector2, v: float) -> void:
 	moved = d != Vector2.ZERO
+	if shove:
+		shove -= 1
+		v = minf(v, 1.0)                  # no faster than the crate
 	if not moved: pushing = 0; return
 	var hit := move(d.normalized() * v)
 	if hit == Vector2.ZERO or (d.x != 0 and d.y != 0): pushing = 0; return
@@ -126,7 +132,7 @@ func _walk() -> void:
 		Game.s.item = Game.s.items[(Game.s.items.find(Game.s.item) + 1) % Game.s.items.size()]
 		Snd.sfx("menu_move")
 		Game.changed.emit()
-	if pushing > 8: pose("push")
+	if pushing > 8 or (shove and moved): pose("push")
 	elif moved:
 		pose("walk")
 		_feet()

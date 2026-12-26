@@ -49,6 +49,7 @@ class Foe extends Actor:
 	var touch := true             # hurts by touching
 	var home := Vector2.ZERO
 
+	func weight() -> int: return 1 if z <= 0 and not fly else 0
 	func setup() -> void:
 		team = 2
 		foe_walk = true

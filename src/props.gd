@@ -16,6 +16,8 @@ static func make(k: String, en := {}) -> Actor:
 		"fall": return Fall.new()
 		"lever": return Lever.new()
 		"switch": return Switch.new()
+		"plate": return Plate.new()
+		"crate": return Crate.new()
 		"swap": return Swap.new()
 		"waterwheel": return Wheel.new()
 		"scarecrow": return Scarecrow.new()
@@ -661,6 +663,81 @@ class Switch extends Thing:
 		pic.x = 0 if on or sw == 0 else [0, 1, 0, -1][sw / 2 % 4]
 		if sw == 0: play("on" if on else "off")
 
+class Plate extends Thing:
+	## down while somebody stands on it; heavy=1: only a crate is enough, under feet it gives a dull knock. With time= it stays down so long
+	## after the weight is gone. With set=NAME (no @) it stays down for good
+	var under := 0                            # the greatest weight on it now
+	var heavy := false
+	func setup() -> void:
+		super()
+		heavy = e.get("heavy", "0") == "1"
+		on = lasting() and Game.flag(e.set)
+		face()
+	func lasting() -> bool: return e.has("set") and not str(e.set).begins_with("@")
+	func face() -> void: play(("heavyon" if on else "heavy") if heavy else ("on" if on else "off"))
+	func burden() -> int:
+		var r := Rect2(p.x - 3, p.y - 3, 6, 6)
+		var k := 0
+		for a in w.acts:
+			if a.gone or a.weight() <= k: continue
+			if a.box().intersects(r): k = a.weight()
+		return k
+	func tick() -> void:
+		var k := burden()
+		var need := 2 if heavy else 1
+		if k >= need:
+			if not on: send(true)
+			left = int(e.get("time", 0)) + 1 if e.has("time") else 0        # the time runs from when the weight is gone
+		elif on and left == 0 and not lasting(): send(false)
+		elif k and not under and not on: Snd.sfx("plate", -10.0, 0.7)
+		under = k
+	func on_send(v: bool) -> void:
+		Snd.sfx("plate", 0.0, 1.0 if v else 1.25)
+		face()
+
+class Crate extends Thing:
+	## slides one whole cell at a time, never into a wall, a hole, water, somebody, a doorway, a cell with f=nofoe or the outermost cells
+	## of the room. Her hands push it; `slide(d)` is also for the Moorline. look=crate:iron is too heavy for hands. It is back in its place when
+	## the room is entered anew
+	const CELL := 16
+	var go := Vector2.ZERO
+	var togo := 0
+	var rest := 99                            # ticks since it came to a stand
+	func weight() -> int: return 2 if togo == 0 and rest > 3 else 0
+	func reach() -> Rect2: return box().merge(box(p + go * togo)) if togo else box()
+	func room_for(d: Vector2) -> bool:
+		var b := box(p + d * CELL)
+		var c := b.get_center()
+		var g := Vector2i(floori(c.x / World.T), floori(c.y / World.T))
+		if not Rect2(room.px()).grow(-World.T).encloses(b) or w.over(c) != 0: return false
+		if w.grid.flag(g.x, g.y, Grid.F_NOFOE) or w.blocked(b, self): return false
+		for a in w.acts:
+			if a == self or a.gone: continue
+			if (a is Door or a == w.pl or a.weight()) and a.box().intersects(b): return false
+		return true
+	func slide(d: Vector2) -> bool:
+		if togo or not room_for(d): return false
+		go = d
+		togo = CELL
+		Snd.sfx("crate")
+		w.puff("fx", "puff", p - d * 6)
+		return true
+	func on_push(d: Vector2) -> void:
+		if an == "iron" or togo: return
+		var side := Vector2(d.y, d.x).abs()
+		if absf((w.pl.box().get_center() - box().get_center()).dot(side)) < 8 and slide(d): w.pl.shove = CELL
+	func tick() -> void:
+		if togo == 0:
+			if rest < 99: rest += 1
+			return
+		var b := box(p + go)
+		for a in w.acts:                      # who has stepped in its way holds it up
+			if a != self and not a.gone and (a == w.pl or a.weight()) and a.box().intersects(b) and not a.box().intersects(box()): return
+		p += go
+		togo -= 1
+		if togo == 0: rest = 0
+		w.file(self)
+
 class Gate extends Thing:
 	## two cells wide, solid until open= is true. A sheet with the pose `opening` plays it once on the way
 	var turn := false                         # `opening` runs
@@ -688,9 +765,12 @@ class Gate extends Thing:
 	func tick() -> void:
 		if turn and done(): put(true)
 		if solid or w.is_open(self): return
-		if not box().grow(1).intersects(w.pl.box()):          # shut again only when she is out of it
-			Snd.sfx("door_shut")
-			put(false)
+		var b := box().grow(1)
+		for a in w.acts:                      # shut again only when nobody and no crate is in it
+			if a.gone or not (a == w.pl or a is Crate or a.weight()): continue
+			if b.intersects(a.reach() if a is Crate else a.box()): return
+		Snd.sfx("door_shut")
+		put(false)
 
 class Hollow extends Actor:
 	## closed, its cell is a wall of the place itself (taken from beside it) with fine cracks on it. It answers a Toll with a hollow knock,

@@ -50,6 +50,7 @@ static func start(w: World, at := Vector2.INF) -> bool:
 	return true
 
 func coloured() -> bool: return true
+func weight() -> int: return 1 if z <= 0 else 0
 
 func setup() -> void:
 	team = 1
