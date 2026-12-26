@@ -145,7 +145,7 @@ H: tile g=moor f=solid
 // Old Fenn's hat on the hook by Toller's door; it has given up going home
 + 35,11 prop man_hat anim=idle solid=0 off=0,-4 if="act>=14 post>=2 | act>=20"
 // Bodkin's oil can on the step of Number Four
-+ 30,9 prop oil_can anim=idle solid=0 off=-5,-3 if="act>=20"
++ 30,9 prop oil_can anim=idle solid=0 off=-6,-9 if="act>=20"
 // Fenn's chair by Toller's door
 + 35,12 sign fenn_chair look=chair:down if="act>=20"
 // the letters Lark sorts by the clock-house steps while everybody stands still again

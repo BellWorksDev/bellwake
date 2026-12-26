@@ -12,6 +12,7 @@ func play() -> void:
 		elif f.begins_with("talk="): with = f.substr(5)
 		elif f.begins_with("put="): put.append(f.substr(4))      # put=X,Y:SHEET:ANIM:DX,DY tries a prop that no map has yet
 		elif "=" in f: Game.s.bag[f.get_slice("=", 0)] = int(f.get_slice("=", 1))      # a counter: post=2
+		elif ":" in f: Game.s[Cond.LISTS[f.get_slice(":", 0)]].append(f.get_slice(":", 1))      # given:boat, item:NAME
 		else: Game.put(f)
 	var at: String = "" if a.size() < 3 or a[2] in ["-", "all"] else a[2]
 	m.start_map(a[1], "" if "," in at else at)

@@ -365,8 +365,224 @@ func blows() -> void:
 	await wait(16)
 	ok(pl.st == "walk", "in the wind: moved %d px while blowing, %d px after, %s" % [mid, pl.p.x - x, pl.st])
 
+func flue() -> void:
+	## the real room: the headwind in the way up, shut by the lever
+	Game.s.flags["met_tamsin"] = 1
+	Game.s.flags["tamsin_joined"] = 1
+	m.start_map("galeworks")
+	await wait(10)
+	pl.inv = 1 << 30
+	for turn in 2:
+		var t := "" if turn == 0 else "after leaving: "
+		await at("flue", 9, 7)
+		var s := thing("k", "wind")
+		ok(s != null and s.gale > 0, t + "it blows")
+		if s == null: return
+		await press("up", 120)
+		ok(w.room.name == "flue" and top() > 72, t + "walking up: held at y %.1f in %s" % [top(), w.room.name])
+		var best := 999.0
+		for i in 5:
+			Ctl.scr.up = true
+			await press("r")
+			for k in 24:
+				await wait()
+				best = minf(best, top())
+		Ctl.scr.up = false
+		ok(w.room.name == "flue" and best > 40, t + "five dashes: no further than y %.1f" % best)
+		await pic("flue_%d" % turn)
+		await at("flue", 5, 5)
+		await press("up", 6)
+		await press("a")
+		await wait(40)
+		ok(s.gale == 0, t + "the lever shuts it")
+		await at("flue", 9, 7)
+		await press("up", 130)
+		ok(w.room.name == "ledge", t + "she walks up into %s" % w.room.name)
+		await wait(40)
+
+func rare() -> void:
+	## a gust on a buried, a springing, a dying foe; the Bellows in a grey place
+	Game.s.items = ["bellows"]
+	Game.s.item = "bellows"
+	for q in ["sink", "glide", "aim", "spring", "tired"]:
+		await at("calm", 5, 5)
+		var f := put("brinelurk", 8, 5)
+		await wait(2)
+		f.goal = Vector2.LEFT
+		f.to(q)
+		await wait(4)
+		var x := f.p.x
+		var hp := f.hp
+		var n := gust(f, Vector2.RIGHT)
+		await wait(1)
+		var then := f.st
+		await wait(15)
+		if q in ["sink", "glide", "aim"]:
+			ok(n == 0 and f.p.x - x < 3 and f.hp == hp, "Brinelurk, %s: it goes over it (%d px, %s)" % [q, f.p.x - x, f.st])
+		else:
+			ok(n == 1 and then == "tired" and f.p.x - x > 6 and f.z == 0 and f.hp == hp, "Brinelurk, %s: shoved %d px, lies there %s, z %.1f" % [q, f.p.x - x, then, f.z])
+			await wait(70)
+			ok(f.st != "tired", "and it gets up again (%s)" % f.st)
+		f.gone = true
+		await wait(2)
+	for k in ["thimble", "murmur", "brinelurk"]:
+		await at("calm", 5, 5)
+		var f := put(k, 8, 5)
+		await wait(2)
+		f.die()
+		await wait(2)
+		var x := f.p.x
+		var n := gust(f, Vector2.RIGHT)
+		await wait(5)
+		ok(n == 0 and f.st == "die" and absf(f.p.x - x) < 1.5, "%s, already down: stays (%d px, %s)" % [k, f.p.x - x, f.st])
+		await wait(90)
+		ok(not is_instance_valid(f) or f.gone, "and is gone afterwards")
+	await at("calm", 5, 5)
+	await wait(65)
+	pl.inv = 0                         # no blinking in the pictures
+	w.room.o["grey"] = "started"
+	w.mood()
+	await wait(40)
+	for d: Vector2 in [Vector2.DOWN, Vector2.RIGHT, Vector2.UP]:
+		pl.face = d
+		await press("b")
+		await wait(8)
+		ok(w.greyed and pl.arm.material == pl.spr.material, "grey place: the Bellows keep their colours as she does")
+		await pic("grey_%d%d" % [d.x, d.y])
+		await wait(40)
+	w.room.o.erase("grey")
+	w.mood()
+
+func works() -> void:
+	Game.s.flags["met_tamsin"] = 1
+	Game.s.flags["tamsin_joined"] = 1
+	Game.s.items = ["bellows"]
+	Game.s.item = "bellows"
+	m.start_map("galeworks")
+	await wait(10)
+	pl.inv = 1 << 30
+
+func hold(keys: Array, cond: Callable, most: int) -> bool:
+	## holds the keys until cond is true or `most` ticks are over
+	for k in keys: Ctl.scr[k] = true
+	var n := 0
+	while n < most and not cond.call(): await wait(); n += 1
+	for k in keys: Ctl.scr[k] = false
+	return cond.call()
+
+func ledge() -> void:
+	## the real room: wind from the side along the pit, the key at the far end
+	await works()
+	var fell := [false]
+	await at("ledge", 4, 9)
+	await press("up", 26)
+	for i in 60:
+		await wait()
+		if pl.st in ["fall", "sink"]: fell[0] = true
+	ok(fell[0], "straight up along the hole and then standing still: blown in")
+	await until(func() -> bool: return pl.st == "walk", 120)
+	ok(pl.st == "walk" and w.room.name == "ledge", "back on her feet in %s at %.0f,%.0f" % [w.room.name, lft(), top()])
+	await at("ledge", 2, 9)
+	pl.inv = 1 << 30
+	ok(await hold(["up"], func() -> bool: return top() < 112, 90) and pl.st == "walk", "from the wall straight up to the calm step: %.0f,%.0f %s" % [lft(), top(), pl.st])
+	await wait(20)
+	var x0 := lft()
+	await wait(30)
+	ok(absf(lft() - x0) < 1.0, "the step is calm (%.1f)" % (lft() - x0))
+	await pic("ledge_step")
+	await hold(["left"], func() -> bool: return lft() < 42, 40)
+	ok(await hold(["up"], func() -> bool: return top() < 54, 90) and pl.st == "walk", "past the second one: %.0f,%.0f %s" % [lft(), top(), pl.st])
+	for i in 12:
+		await hold(["right"], func() -> bool: return lft() > 128, 20)
+		if i % 3 == 0: print("  at %.0f,%.0f %s" % [lft(), top(), pl.st])
+	ok(await hold(["right", "up"], func() -> bool: return lft() > 200, 200) and pl.st == "walk", "along the top past the wind from above: %.0f,%.0f %s" % [lft(), top(), pl.st])
+	await pic("ledge_top")
+	var c := by("ledge_key")
+	ok(c != null, "the chest is there")
+	ok(await hold(["right"], func() -> bool: return lft() > 236, 60), "to the chest: %.0f,%.0f" % [lft(), top()])
+
+func embers() -> void:
+	## the real room: two fires hold a wind in the way down; blown out one by one it dies
+	await works()
+	await at("embers", 9, 5)
+	var way: Actor = null
+	for a in w.acts:
+		if a is Props.Wind and a.room == w.room and a.e.get("dir") == "u": way = a
+	ok(way != null and way.gale > 0, "the wind in the way down blows")
+	await press("down", 100)
+	ok(w.room.name == "embers" and top() < 130, "walking down against it: held at y %.1f" % top())
+	for q in [4, 15]:
+		await at("embers", q, 6)
+		var ok_up := await hold(["up"], func() -> bool: return top() < 66, 120)
+		ok(ok_up, "up to the fire at %d through its wind: y %.1f" % [q, top()])
+		await pic("embers_%d" % q)
+		pl.face = Vector2.UP
+		await press("b")
+		await wait(40)
+		ok(not sig("@fire_" + ("a" if q == 4 else "b")), "blown out")
+		ok((way.gale > 0) == (q == 4), "the wind in the way: %.1f" % way.gale)
+	await pic("embers_out")
+	await at("embers", 9, 6)
+	await press("down", 110)
+	ok(w.room.name != "embers", "and down she goes into %s" % w.room.name)
+
+func strip(what: String, a: Actor, up: float, size: Vector2i, count: int, step: int) -> void:
+	## one picture of `count` cuts around the thing, `step` ticks apart, side by side: to judge a motion
+	var all: Image = null
+	for i in count:
+		if DisplayServer.get_name() != "headless":
+			var sp: float = m.speed
+			m.speed = 0
+			for k in 3: await RenderingServer.frame_post_draw
+			var im := get_viewport().get_texture().get_image()
+			m.speed = sp
+			var f := im.get_width() / w.vs.x
+			var c := Vector2i(((a.p - w.cam.floor() - Vector2(0, up)) * f).round())
+			var sz := size * int(f)
+			if all == null: all = Image.create(sz.x * count, sz.y, false, im.get_format())
+			all.blit_rect(im, Rect2i(c - sz / 2, sz), Vector2i(sz.x * i, 0))
+		await wait(step)
+	var a2 := OS.get_cmdline_user_args()
+	if all and a2.size() > 2: all.save_png(a2[2] + "/" + what + ".png")
+
+func roots() -> void:
+	## the real room: the vane opens the gate of roots, which plays its opening once and lets her through
+	await works()
+	Game.s.flags["anvilhead_done"] = 1
+	await at("vanes", 2, 7)                   # left of the vane: it must point right
+	var g := by("vane_gate")
+	ok(g != null and g.solid, "the gate of roots is shut")
+	await press("right", 4)
+	await strip("roots_shut", g, 12, Vector2i(64, 48), 1, 1)
+	await press("b")
+	ok(await until(func() -> bool: return g.turn, 90), "the vane turned, the gate opens")
+	ok(not g.solid, "free at once")
+	await strip("roots_open", g, 12, Vector2i(64, 48), 7, 6)
+	ok(not g.turn, "open now, the motion ran once")
+	await at("vanes", 7, 6)
+	ok(await hold(["up"], func() -> bool: return top() < 40, 120), "she walks through: y %.1f" % top())
+	await at("embers", 9, 6)
+	await at("vanes", 9, 2)
+	g = by("vane_gate")
+	ok(not g.solid and not g.turn, "open without a motion when she comes back")
+	# a brazier blown out smokes with the wind
+	await at("embers", 4, 6)
+	await hold(["up"], func() -> bool: return top() < 66, 120)
+	var b: Actor = null
+	for a in w.acts:
+		if a is Props.Brazier and a.room == w.room and a.p.x - w.room.rect.position.x * 16 < 100: b = a
+	pl.face = Vector2.UP
+	await press("b")
+	ok(await until(func() -> bool: return b.smoke > 0, 60), "it smokes")
+	await strip("smoke", b, 20, Vector2i(48, 64), 8, 14)
+
 func play() -> void:
 	await begin()
+	if OS.get_cmdline_user_args().has("roots"): await roots(); return
+	if OS.get_cmdline_user_args().has("ledge"): await ledge(); return
+	if OS.get_cmdline_user_args().has("embers"): await embers(); return
+	if OS.get_cmdline_user_args().has("rare"): await rare(); return
+	if OS.get_cmdline_user_args().has("flue"): await flue(); return
 	if OS.get_cmdline_user_args().has("blows"): await blows(); return
 	if OS.get_cmdline_user_args().has("hands"): await hands(); return
 	await vanes()

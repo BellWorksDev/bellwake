@@ -300,7 +300,7 @@ class Brazier extends Thing:
 	## a fire in an iron basket: it sends while it burns. A gust blows it out, flying fire (a hit of kind "fire") lights it.
 	## lit=1: burns from the start. time=: that long after it was changed it is again as it was at the start.
 	## With set=NAME (no @) it stands as she left it when she comes back
-	const SMOKE := 26
+	const SMOKE := 78
 	var light: Light
 	var smoke := 0                            # ticks it still smokes after it went out
 	var back := 0                             # ticks until time= is over
@@ -337,9 +337,13 @@ class Brazier extends Thing:
 	func tick() -> void:
 		light.k = move_toward(light.k, 1.0 if on else 0.0, 0.1)
 		if smoke > 0:
-			if smoke in [SMOKE, SMOKE - 9, SMOKE - 18]:
-				w.puff("fx", "puff", p + blown * (SMOKE - smoke) * 0.5 + Vector2(0, -16 - (SMOKE - smoke) / 3))
+			if (SMOKE - smoke) % 7 == 0:
+				var f := Fx.Smoke.new()
+				f.drift = blown * float(smoke) / SMOKE
+				f.side = 1.0 if (SMOKE - smoke) % 2 == 0 else -1.0
+				w.add(f, p + Vector2(0, -15))
 			smoke -= 1
+			if smoke == 0: blown = Vector2.ZERO
 		if back > 0:
 			back -= 1
 			if back == 0: burn(not on)

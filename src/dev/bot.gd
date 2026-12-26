@@ -52,7 +52,8 @@ func press(a: String, k := 2) -> void:
 func walk(d: String, k: int) -> void: await press(d, k)
 
 func shot(path: String) -> void:
-	## the finished picture as the player sees it; needs a run without --headless
+	## the finished picture as the player sees it; a run with --headless draws nothing, so it goes on without a picture
+	if DisplayServer.get_name() == "headless": print("  no picture (headless): " + path.get_file()); return
 	var s := m.speed
 	m.speed = 0
 	for i in 3: await RenderingServer.frame_post_draw

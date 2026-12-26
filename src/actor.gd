@@ -84,9 +84,9 @@ func play(a: String, flip := false, i := -1) -> void:
 		var s: Dictionary = Art.S[sheet]
 		spr.offset = -Vector2(s.w - s.ox if flip else s.ox, s.oy)
 
-func done() -> bool:          # has a one-shot animation run to its end?
+func done() -> bool:          # has a one-shot animation run to its end? True on the last tick of the last picture: one more would show the first again
 	var a: Dictionary = Art.S[sheet].a[an]
-	return at * float(a.fps) / 60.0 >= a.f.size()
+	return (at + 1) * float(a.fps) / 60.0 >= a.f.size()
 
 func coloured() -> bool: return e.get("colour", "0") == "1"      # keeps its colour where the place is grey
 

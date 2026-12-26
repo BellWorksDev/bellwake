@@ -10,6 +10,25 @@ class Once extends Actor:             # plays one animation and goes
 	func tick() -> void:
 		if done(): remove()
 
+class Smoke extends Actor:            # one wisp over a fire that went out: rises, sways, thins away
+	const LIFE := 44
+	var drift := Vector2.ZERO             # the gust that blew the fire out takes the first wisps along
+	var side := 1.0
+	func setup() -> void: z_index = 5
+	func tick() -> void:
+		if at >= LIFE: remove()
+		queue_redraw()
+	func _draw() -> void:
+		var k := at / float(LIFE)
+		var q := Vector2(sin(k * 5.0) * 2.5 * side, -22.0 * k) + drift * 12.0 * (1.0 - (1.0 - k) * (1.0 - k))
+		q = q.round()
+		var r: int = [1, 2, 3, 3, 2, 1][mini(int(k * 6), 5)]
+		var c: Color = [Color("8c8898"), Color("a4a0ac"), Color("b8b4bc")][mini(int(k * 3), 2)]
+		draw_rect(Rect2(q - Vector2(r, r - 1), Vector2(r * 2, maxi(r * 2 - 2, 1))), c)
+		if r > 1:
+			draw_rect(Rect2(q - Vector2(r - 1, r), Vector2(r * 2 - 2, r * 2)), c)
+			draw_rect(Rect2(q + Vector2(1 - r, 1 - r), Vector2(r - 1, 1)), c.lightened(0.3))
+
 class Dust extends Actor:             # kicked up behind her feet as a dash starts
 	var dir := Vector2.LEFT
 	func tick() -> void:
