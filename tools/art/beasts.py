@@ -790,6 +790,230 @@ def unpoured_end(k):
     return p
 
 
+ECHO = {'1': '#8cd8cc', '2': '#50a0a4', '3': '#30708a', '4': '#204a68', '5': '#162c48', 'k': '#0a1222', 'w': '#f0fff4', 'x': '#b4e4d4', 'y': '#78b4b4',
+        'e': '#f4ff8c', 'g': '#f8e08c', 'h': '#c8984c', 'i': '#7a5438', 'r': '#b4605c', 's': '#703a4c'}
+ELINE = {'1': '4', '2': '4', '3': '5', '4': 'k', '5': 'k', 'w': '3', 'x': '3', 'y': '4', 'e': '3', 'g': 'i', 'h': 'i', 'i': 'k', 'r': 's', 's': 'k'}
+
+
+def e_blade(p, x, y, a, n=23, glint=0):
+    """the captain's cutlass: guard at x,y, the blade n long at the angle a (0 = right, 90 = up), bent a little"""
+    a = math.radians(a); c, d = math.cos(a), -math.sin(a); q = lambda u, v: (x + c * u - d * v, y + d * u + c * v)
+    x, y = x + c * 2.4, y + d * 2.4
+    p.fill('y', P((*q(0, -1.6), 1), q(n * .5, -.4), (*q(n, 3.4), 1), q(n * .55, 3), (*q(0, 1.6), 1)))
+    p.fill('w', P((*q(0, -1.6), 1), q(n * .5, -.4), (*q(n, 3.4), 1), q(n * .5, 1.3), (*q(0, 0), 1)))
+    p.stroke('h', P(q(.3, -3.6), q(.9, 0), q(.3, 3.6)), 2); p.stroke('g', P(q(.3, -3.6), q(.7, -1)), 1.4)
+    if glint:
+        gx, gy = (round(v) for v in q(n * .8, 1.5)); p.rows(gx - 3, gy - 3, ['...w...', '...w...', '..www..', 'wwwwwww', '..www..', '...w...', '...w...'])
+
+
+def e_arm(p, sh, el, ha, body, dark=0, fist=1):
+    """sleeve from the shoulder over the elbow to the hand: a dark seam on the body, light along the upper edge, wide cuff with gold, pale hand"""
+    m, l, hi = ('4', '3', '2') if dark else ('3', '2', '1')
+    dx, dy = ha[0] - el[0], ha[1] - el[1]; n = math.hypot(dx, dy) or 1; dx, dy = dx / n, dy / n; w = (ha[0] - dx * 2.6, ha[1] - dy * 2.6); w2 = (ha[0] - dx * 6, ha[1] - dy * 6)
+    p.stroke('5', P(sh, el, w), 8.5, 9.5, body)
+    p.fill('y', P((ha[0] - 2.6, ha[1]), (ha[0], ha[1] - 2.6), (ha[0] + 2.6, ha[1]), (ha[0], ha[1] + 2.6))); p.fill('x', P((ha[0] - 2.4, ha[1] - .4), (ha[0] - .4, ha[1] - 2.4), (ha[0] + 1.4, ha[1] - .6), (ha[0] - .6, ha[1] + 1.2)))
+    a = p.mask('0,0 0,0 0,0') | p.stroke('5' if dark else '4', P(sh, el, w), 6.6, 7)
+    p.stroke(m, P((sh[0] - .7, sh[1] - .6), (el[0] - .8, el[1] - .8), (w[0] - .6, w[1] - .6)), 5.4, 5.6, a)
+    p.stroke(l, P((sh[0] - 1.6, sh[1] - 1), (el[0] - 2, el[1] - 1.4), (w[0] - 1.6, w[1] - 1.4)), 2.6, 2.4, a)
+    p.stroke(hi, P((sh[0] - 2.2, sh[1] + 1), (el[0] - 2.8, el[1] - 1.6)), 1, .8, a)
+    c = p.stroke(m, P(w2, w), 7.6, 8.4); p.stroke(l, P((w2[0] - 1.6, w2[1] - 1), (w[0] - 1.8, w[1] - 1.2)), 3, 3, c)
+    p.stroke('h', P((w2[0] - dy * 4.4, w2[1] + dx * 4.4), (w2[0] + dy * 4.4, w2[1] - dx * 4.4)), 1.3, None, c)
+
+
+def e_pic(ps):
+    p = Pic(108, 96, ECHO, ELINE).at(12, 12)
+    return p.pose(54, 76, *ps) if ps else p
+
+
+EPL = ['..gggg..', '.gggghh.', 'ggghhhhi', 'hhhhhhii', 'hihihihi', 'i.i.i.i.']
+EPR = ['..gghh..', '.gghhhh.', 'gghhhhhi', 'hhhhhiii', 'ihihihii', '.i.i.i.i']
+
+
+def echo_d(t=0, right=((29, 38), (24.5, 45), (27, 52)), left=((54, 38), (58.5, 45), (57, 52)), sword=-62, look=0, mouth=0, sway=0., b=None, ps=None, glint=0, front=1, eat=0, hat=(0, 0, 0), log=0):
+    """the Captain's Echo from the front: old, upright, seen through; the sea stands inside his coat. right/left: shoulder, elbow, hand (his sword hand is on the right of the picture)"""
+    p = e_pic(ps)
+    b = S(t) * .7 if b is None else b; q = [S(t - i * .7) * 1.4 + sway for i in range(7)]; e = [S(t - 1 - i) for i in range(7)]
+    if sword is not None and not front: e_blade(p, *left[2], sword, glint=glint)
+    # inside of the coat: dark lining behind, then the sea with its crest
+    hx = [24.4, 30, 36, 42, 48, 54, 59.6]; hem = []
+    for i in range(6, -1, -1):
+        hem.append((hx[i] + q[i], 64.5 + e[i] * .8 - abs(i - 3) * .5, 1))
+        if i: hem.append(((hx[i] + hx[i - 1]) / 2 + q[i] * .6, 59 + i % 2 * 1.6 + e[i] * .5))
+    c = p.fill('4', P((31.5, 34 + b), (37, 32 + b), (47, 32 + b), (52.5, 34 + b), (52, 41 + b), (50.5, 47 + b), (54.5, 54), (59.5 + q[6], 61), *hem, (24.5 + q[0], 61), (29.5, 54), (33.5, 47 + b), (32, 41 + b)))
+    sea = p.fill('5', P((40, 45 + b), (45, 45 + b), (49.5, 53), (52 + q[5], 66), (32 + q[1], 66), (35, 53)), c)
+    w = [53 + S(t - i * .9) * 1.3 for i in range(5)]
+    p.fill('3', P((30, w[0] + 1), (36, w[1] - .6), (42, w[2] + .8), (48, w[3] - .6), (55, w[4] + 1), (55, 60), (47, 62 + e[3]), (41, 59.5), (30, 62)), sea)
+    p.fill('2', P((30, w[0] + 1), (36, w[1] - .6), (42, w[2] + .8), (48, w[3] - .6), (55, w[4] + 1), (50, 57), (44, 56.5), (38, 58), (30, 57)), sea)
+    p.thin('w', P((32, w[0] + 1), (36, w[1] - .4), (42, w[2] + 1), (48, w[3] - .4), (53, w[4] + 1)), sea)
+    # the two fronts of the coat, light on the left one
+    lf = p.fill('3', P((31.5, 34 + b), (37.5, 32 + b), (39, 38 + b), (40.5, 46 + b), (36.5, 53), (33.5 + q[2] * .7, 59), (32 + q[2], 66), (20, 68), (20, 58), (29, 53), (33, 47 + b), (31.5, 41 + b)), c)
+    p.fill('2', P((31, 33 + b), (37, 32 + b), (37.5, 39 + b), (37.5, 47 + b), (33.5, 55), (30 + q[1], 66), (18, 66), (27, 55), (33, 47 + b)), lf)
+    p.stroke('1', P((34, 49 + b), (30.5, 54.5), (27 + q[0] * .8, 60)), 2.4, 1, lf); p.stroke('1', P((33.5, 36 + b), (34.5, 43 + b)), 2.2, .8, lf)
+    p.stroke('4', P((34.6, 49 + b), (31.4, 55), (29 + q[1], 63)), .8, 1.8, lf)
+    rf = p.fill('3', P((52.5, 34 + b), (46.5, 32 + b), (45.5, 38 + b), (44.5, 46 + b), (48, 53), (51 + q[4] * .7, 59), (52 + q[4], 66), (64, 68), (64, 58), (55, 53), (51, 47 + b), (53, 41 + b)), c)
+    p.fill('4', P((56, 34 + b), (49.5, 37 + b), (49.5, 46 + b), (53, 54), (56.5 + q[5], 66), (68, 66), (58, 52), (52, 46 + b)), rf)
+    p.stroke('4', P((48, 49 + b), (50.6, 55), (52.4 + q[4], 63)), .8, 1.8, rf)
+    for m, x, y in ((lf, (38.8, 40.2, 36, 32.6), 0), (rf, (45.6, 44.8, 48.5, 51.9), 4)):
+        p.stroke('h' if y else 'g', P((x[0], 38 + b), (x[1], 46 + b), (x[2], 53), (x[3] + q[2 if not y else 4] * .8, 62)), 1.5, 1.2)
+    # waistcoat, sash
+    v = p.fill('y', P((38.6, 33 + b), (46, 33 + b), (45.2, 40 + b), (44.4, 46 + b), (40.4, 46 + b), (39.4, 40 + b))); p.fill('x', P((38, 33 + b), (42.6, 33 + b), (42, 46 + b), (40, 46 + b)), v)
+    z = p.fill('s', P((33.4, 44.6 + b), (42, 46 + b), (50.8, 44.6 + b), (51, 48 + b), (42, 49.8 + b), (33, 48 + b)))
+    p.fill('r', P((33, 44.4 + b), (42, 45.8 + b), (47, 45.6 + b), (46, 47.4 + b), (40, 47.8 + b), (33, 46.4 + b)), z)
+    p.fill('s', P((37, 48 + b), (40, 48.6 + b), (39.6 + q[1] * .3, 56), (37.6 + q[1] * .5, 57.5, 1), (35.4 + q[1] * .4, 55))); p.stroke('r', P((38, 48.5 + b), (37.2 + q[1] * .4, 55.5)), 1.8, 1.4)
+    p.rows(40, round(45 + b), ['.ggh.', 'ghhhi', 'hi.hi', 'hhhii', '.iii.'])
+    # arms and shoulders
+    body = p.a != ' '; up = lambda a: [(x, y + b) for x, y in a]
+    e_arm(p, *up(right), body); e_arm(p, *up(left), body, 1)
+    p.rows(27, round(32 + b), EPL); p.rows(50, round(32 + b), EPR)
+    if sword is not None and front: e_blade(p, left[2][0], left[2][1] + b, sword, glint=glint); hx, hy = left[2][0], left[2][1] + b; p.fill('y', P((hx - 2.4, hy), (hx, hy - 2.2), (hx + 2.2, hy), (hx, hy + 2.4)))
+    # head
+    h = b * 1.15
+    p.fill('5', P((36, 31 + h), (49, 31 + h), (48, 40 + b), (42.6, 43 + b), (37, 39 + b)), p.a != ' ')
+    f = p.fill('y', P((35.6, 20 + h), (48.6, 20 + h), (48.6, 27 + h), (46.6, 32 + h), (42, 34 + h), (37.6, 32 + h), (35.6, 27 + h)))
+    p.fill('x', P((34, 24 + h), (41, 24 + h), (41, 28 + h), (34, 30 + h)), f); p.fill('3', P((46.4, 20 + h), (50, 20 + h), (50, 34 + h), (46, 34 + h), (47.4, 28 + h)), f); p.fill('3', P((34, 18 + h), (50, 18 + h), (50, 21.6 + h), (42, 22.6 + h), (34, 21.6 + h)), f)
+    r = round(h)
+    eye = {0: ['...ww.ww...', '.wwkk.kkww.', '.4eek.eek4.', '..444.444..'], 1: ['...ww.ww...', '.wwyy.yyww.', '.4444.4444.', '...........'], 2: ['..www.www..', '.wkkk.kkkw.', '.4kee.kee4.', '..4ee.4ee..']}[look]
+    p.rows(37, 21 + r, eye); p.rows(41, 24 + r, ['.x.', 'xx3', 'xy3'])
+    bd = p.fill('y', P((35.2, 26 + h), (37.6, 29.5 + h), (42.2, 29 + h), (46.8, 29.5 + h), (49, 26 + h), (49.6, 32 + h), (47.4 + q[4] * .2, 37 + b), (45.6 + q[3] * .4, 38 + b, 1), (44.6, 37 + b), (42.6 + q[3] * .5, 42.5 + b, 1), (40, 37.6 + b), (38 + q[2] * .4, 39 + b, 1), (35.6, 34 + h)))
+    p.fill('x', P((34, 25 + h), (37.6, 29 + h), (42.4, 28.8 + h), (47, 29.4 + h), (47, 34 + h), (43.6, 36 + b), (42.6 + q[3] * .5, 42 + b), (39, 38 + b), (34, 36 + h)), bd)
+    p.fill('w', P((34, 25 + h), (37.8, 30 + h), (42, 29 + h), (41, 33 + h), (40.6, 37 + b), (37, 37 + b), (34, 33 + h)), bd)
+    p.stroke('y', P((38.4, 32.4 + h), (39.4, 37 + b)), 1, .6, bd); p.stroke('4', P((44.6, 33 + h), (44, 38 + b)), 1, .6, bd)
+    p.stroke('w', P((42, 29.6 + h), (39, 30 + h), (36.6, 32 + h)), 2.4, 1); p.stroke('w', P((42.6, 29.6 + h), (45.4, 30 + h), (47.6, 31.6 + h)), 2, .8)
+    if mouth: p.rows(41, 31 + r, ['kkk', '.k.'] if mouth == 1 else ['kkk', 'k5k', '.k.'])
+    if 1:
+        e_hat(p, h, *hat)
+        p.rows(39 + round(hat[0]), 12 + r + round(hat[1]), ['.wxx.', 'wrrsy', 'xrgsy', 'xrssy', '.yyy.'])
+    if log: e_log(p, 42, round(49 + b))
+    if eat: p.eat(eat, t)
+    e_drips(p, t, q)
+    return p
+
+
+def echo_u(t=0, right=((54.5, 38), (59, 45), (57, 52)), left=((29.5, 38), (25, 45), (27, 52)), sword=-118, sway=0., b=None, ps=None, glint=0, front=1):
+    """the Captain's Echo from behind: half belt with two buttons, the vent of the coat open on the sea, white hair tied with a red ribbon; the sword is on the left of the picture"""
+    p = e_pic(ps); b = S(t) * .7 if b is None else b; q = [S(t - i * .7) * 1.4 + sway for i in range(7)]; e = [S(t - 1 - i) for i in range(7)]; up = lambda a: [(x, y + b) for x, y in a]
+    if sword is not None and not front: e_blade(p, left[2][0], left[2][1] + b, sword, glint=glint)
+    hx = [24.4, 30, 36, 42, 48, 54, 59.6]; hem = []
+    for i in range(6, -1, -1):
+        hem.append((hx[i] + q[i], 64.5 + e[i] * .8 - abs(i - 3) * .5, 1))
+        if i: hem.append(((hx[i] + hx[i - 1]) / 2 + q[i] * .6, 59 + i % 2 * 1.6 + e[i] * .5))
+    c = p.fill('3', P((31.5, 34 + b), (37, 32 + b), (47, 32 + b), (52.5, 34 + b), (52, 41 + b), (50.5, 47 + b), (54.5, 54), (59.5 + q[6], 61), *hem, (24.5 + q[0], 61), (29.5, 54), (33.5, 47 + b), (32, 41 + b)))
+    p.fill('2', P((30, 32 + b), (40, 32 + b), (39, 40 + b), (37, 47 + b), (34, 55), (31 + q[1], 67), (18, 67), (27, 55), (33, 47 + b), (30, 40 + b)), c)
+    p.fill('4', P((49, 32 + b), (58, 32 + b), (54, 46 + b), (60, 56), (68, 67), (53 + q[5], 67), (50.4, 55), (47.6, 47 + b), (48.6, 40 + b)), c)
+    p.stroke('1', P((34.4, 49 + b), (30.5, 55), (27 + q[0] * .8, 61)), 2.4, 1, c); p.stroke('1', P((34, 37 + b), (34.6, 43 + b)), 2.2, .8, c)
+    p.stroke('4', P((37, 49 + b), (34.6, 55), (32.6 + q[1], 63)), .8, 2, c); p.stroke('5', P((49, 49 + b), (51.4, 55), (53.4 + q[5], 63)), .8, 1.8, c)
+    p.stroke('4', P((42.6, 35 + b), (42.2, 45 + b)), 1, 1, c)
+    # the vent: the same sea
+    sea = p.fill('5', P((42, 49 + b), (44.4 + q[3] * .4, 55), (47.4 + q[4], 67), (37 + q[2], 67), (39.8 + q[3] * .4, 55)), c)
+    p.fill('3', P((34, 56.4 + e[1] * .8), (42, 55 + e[2] * .8), (50, 56.4 + e[3] * .8), (50, 61.5), (42, 60), (34, 61.5)), sea); p.thin('w', P((34, 56.4 + e[1] * .8), (42, 55.4 + e[2] * .8), (50, 56.4 + e[3] * .8)), sea)
+    p.stroke('g', P((41.4, 49 + b), (39.4 + q[3] * .4, 55), (36.4 + q[2], 64)), 1.4, 1.1, c); p.stroke('h', P((42.8, 49 + b), (44.8 + q[3] * .4, 55), (47.8 + q[4], 64)), 1.4, 1.1, c)
+    # sash
+    z = p.fill('s', P((33.4, 44.6 + b), (42, 46 + b), (50.8, 44.6 + b), (51, 48 + b), (42, 49.8 + b), (33, 48 + b))); p.fill('r', P((33, 44.4 + b), (42, 45.8 + b), (47, 45.6 + b), (46, 47.4 + b), (40, 47.8 + b), (33, 46.4 + b)), z)
+    r = round(b); p.rows(37, 46 + r, ['gh', 'hi']); p.rows(46, 46 + r, ['hh', 'hi'])
+    body = p.a != ' '
+    e_arm(p, *up(right), body, 1); e_arm(p, *up(left), body)
+    p.rows(27, round(32 + b), EPL); p.rows(50, round(32 + b), EPR)
+    if sword is not None and front: x, y = left[2][0], left[2][1] + b; e_blade(p, x, y, sword, glint=glint); p.fill('x', P((x - 2.4, y), (x, y - 2.2), (x + 2.2, y), (x, y + 2.4)))
+    # high collar, hair and hat
+    h = b * 1.15; r = round(h)
+    k = p.fill('4', P((35.6, 28 + h), (49, 28 + h), (49.4, 35 + b), (42, 37 + b), (35, 35 + b))); p.fill('3', P((34, 28 + h), (41, 28 + h), (40, 37 + b), (34, 36 + b)), k); p.thin('h', P((35.6, 34 + b), (42, 36 + b), (49, 34 + b)), k)
+    f = p.fill('x', P((35.4, 18 + h), (48.8, 18 + h), (49.2, 26 + h), (47.6, 31 + h), (42.4, 32.4 + h), (37, 31 + h), (35, 26 + h)))
+    p.fill('w', P((34, 18 + h), (41, 18 + h), (40, 26 + h), (41, 31 + h), (34, 31 + h)), f); p.fill('y', P((46, 18 + h), (52, 18 + h), (52, 32 + h), (43, 33 + h), (46, 27 + h)), f)
+    p.stroke('y', P((38, 24 + h), (40.6, 30.4 + h)), 1, .7, f); p.stroke('4', P((46.4, 24 + h), (44, 30.4 + h)), 1, .7, f); p.fill('3', P((34, 17 + h), (50, 17 + h), (50, 23.4 + h), (42, 24.4 + h), (34, 23.4 + h)), f)
+    p.fill('x', P((40.4, 32 + h), (44.6, 32 + h), (45.4 + q[2] * .3, 38 + b), (42.4 + q[2] * .6, 43.6 + b, 1), (39.8 + q[2] * .3, 38 + b))); p.stroke('w', P((41.2, 33 + h), (41.4 + q[2] * .4, 39.6 + b)), 1.8, .8); p.stroke('y', P((44.4, 33 + h), (44.2 + q[2] * .4, 39.6 + b)), 1.4, .8)
+    p.rows(39, 31 + r, ['.rrrss.', 'rr.r.ss', 'r..s..s'])
+    e_hat(p, h)
+    e_drips(p, t, q)
+    return p
+
+
+def e_hat(p, h, dx=0, dy=0, tilt=0):
+    """the two-pointed hat across the head, gold along its edge; dx, dy, tilt = slipped"""
+    P_ = lambda *a: P(*[(x + dx, y + dy + (x - 42) * tilt, *c) for x, y, *c in a])
+    a = p.fill('4', P_((25.4, 24.4 + h, 1), (27.4, 18 + h), (33, 12.4 + h), (42, 9 + h), (51, 12.4 + h), (56.6, 18 + h), (58.6, 24.4 + h, 1), (51, 22.6 + h), (42, 20.8 + h), (33, 22.6 + h)))
+    p.fill('3', P_((25, 24 + h), (27, 17 + h), (34, 11 + h), (42, 8 + h), (45, 11 + h), (38, 14.6 + h), (32.6, 18.4 + h), (30, 23 + h)), a); p.stroke('2', P_((29, 18.6 + h), (33.6, 14.2 + h), (39.6, 11.6 + h)), 1.8, .8, a)
+    p.fill('5', P_((60, 26 + h), (51, 23 + h), (42, 21.4 + h), (36, 22.4 + h), (43, 19 + h), (50, 18 + h), (52.6, 13 + h), (59, 17 + h)), a)
+    p.stroke('g', P_((26.4, 23 + h), (28.4, 17.8 + h), (33.6, 12.8 + h), (42, 9.8 + h)), 1.6, 1.6); p.stroke('h', P_((42, 9.8 + h), (50.4, 12.8 + h), (55.6, 17.8 + h), (57.6, 23 + h)), 1.6, 1.6)
+
+
+def e_drips(p, t, q):
+    """what drips out of the coat"""
+    for i, (x, y) in enumerate(((31, 66), (45, 67), (55, 65.5))):
+        if (t + i) % 4 < 3: p.rows(round(x + q[i + 1]), round(y + (t + i) % 4 * 1.4), ['1', '2'] if i < 2 else ['2'])
+
+
+def echo_r(t=0, near=((41, 38), (38, 45.5), (43, 51)), far=((49, 38), (55, 43), (59, 48)), sword=-40, look=0, mouth=0, sway=0., b=None, ps=None, glint=0, front=0):
+    """the Captain's Echo from the side, to the right: coat tails trail behind, the beard goes before him; near = the free arm, far = the sword arm"""
+    p = e_pic(ps); b = S(t) * .7 if b is None else b; q = [S(t - i * .7) * 1.4 + sway * (1.5 - i * .25) for i in range(6)]; e = [S(t - 1 - i) for i in range(6)]; up = lambda a: [(x, y + b) for x, y in a]
+    x, y = far[2][0], far[2][1] + b
+    e_arm(p, *up(far), p.a != ' ', 1)
+    if sword is not None: e_blade(p, x, y, sword, glint=glint); p.fill('y', P((x - 2.4, y), (x, y - 2.2), (x + 2.2, y), (x, y + 2.4)))
+    p.rows(47, round(32.6 + b), ['.ghh.', 'hhhii', 'hihii', 'i.i.i'])
+    hx = [23, 29.5, 36, 42.4, 48.4, 53]; hem = []
+    for i in range(5, -1, -1):
+        hem.append((hx[i] + q[i], 64.5 + e[i] * .8 - abs(i - 3) * .5, 1))
+        if i: hem.append(((hx[i] + hx[i - 1]) / 2 + q[i] * .6, 59 + i % 2 * 1.6 + e[i] * .5))
+    c = p.fill('3', P((35, 35 + b), (39, 32 + b), (47, 32 + b), (50.5, 35 + b), (51.4, 41 + b), (49.6, 47 + b), (51.6, 54), (53 + q[5] * .7, 61), *hem, (25 + q[0], 60), (30.5, 53), (35, 46 + b), (34, 41 + b)))
+    p.fill('2', P((33, 33 + b), (40, 32 + b), (38.6, 40 + b), (39, 47 + b), (35, 54), (32 + q[1], 67), (16, 67), (28, 53), (35, 46 + b), (32, 40 + b)), c)
+    p.stroke('1', P((35.4, 48 + b), (31, 54), (26.6 + q[0] * .8, 60.6)), 2.4, 1, c); p.stroke('4', P((38, 49 + b), (35, 55), (32.6 + q[1], 63)), .8, 2, c); p.stroke('4', P((42, 49 + b), (40.6, 55), (39.6 + q[2], 63)), .8, 2, c)
+    # waistcoat and the sea at the open front
+    v = p.fill('y', P((47.4, 32 + b), (53, 34 + b), (53, 46 + b), (47.6, 46 + b), (48.4, 40 + b)), c); p.stroke('h', P((47.2, 33 + b), (48.2, 40 + b), (47.2, 46 + b)), 1.4, 1.2, c)
+    sea = p.fill('5', P((47.4, 48 + b), (56, 48 + b), (60, 67), (45 + q[4], 67), (45.6, 57)), c)
+    p.fill('2', P((42, 54.6 + e[2]), (49, 53 + e[3]), (58, 54 + e[4]), (58, 57.6), (50, 57), (42, 58.6)), sea); p.fill('3', P((42, 58.6), (50, 57), (58, 57.6), (58, 61), (50, 62), (42, 61)), sea); p.thin('w', P((42, 54.6 + e[2]), (49, 53.4 + e[3]), (58, 54.4 + e[4])), sea)
+    p.stroke('g', P((47, 48 + b), (45.4, 56), (44.8 + q[4], 64)), 1.5, 1.2, c)
+    z = p.fill('s', P((34.6, 44.4 + b), (42, 46 + b), (50.4, 45 + b), (50.6, 48.4 + b), (42, 49.8 + b), (34, 47.6 + b))); p.fill('r', P((34, 44 + b), (42, 45.8 + b), (47, 45.6 + b), (46, 47.4 + b), (40, 47.8 + b), (34, 46 + b)), z)
+    p.rows(47, round(45 + b), ['ggh', 'ghh', 'hhi', 'ii.'])
+    # head
+    h = b * 1.15; r = round(h)
+    k = p.fill('4', P((37, 29 + h), (47, 30 + h), (48.6, 35 + b), (43, 37 + b), (36.6, 35 + b))); p.thin('h', P((37, 34 + b), (43, 36 + b), (48.6, 34 + b)), k)
+    f = p.fill('y', P((37, 18 + h), (50.4, 18 + h), (50.6, 23 + h), (53, 26.4 + h), (50.8, 27.4 + h), (50, 32 + h), (44, 33 + h), (38, 31 + h)))
+    p.fill('3', P((36, 18 + h), (52, 18 + h), (52, 21.6 + h), (36, 22 + h)), f); p.fill('x', P((49.8, 23 + h), (53.6, 26.6 + h), (47, 28 + h), (45, 24.6 + h)), f)
+    ha = p.fill('x', P((35, 20 + h), (41, 20 + h), (42, 26 + h), (39.6, 31 + h), (36, 31.6 + h), (34, 27 + h))); p.fill('w', P((34, 20 + h), (38, 20 + h), (38, 26 + h), (36.4, 30 + h), (33, 28 + h)), ha); p.stroke('y', P((40.6, 22 + h), (40, 27 + h), (38, 30.6 + h)), 1.2, .8, ha)
+    p.fill('x', P((37, 30.6 + h), (34, 31 + h), (31.4 + q[1] * .3, 36 + b), (31 + q[1] * .5, 40.6 + b, 1), (35, 38 + b), (37.4, 33.6 + h))); p.stroke('w', P((35, 32 + h), (32.6 + q[1] * .3, 37 + b)), 1.6, .8); p.rows(34, 30 + r, ['.rr', 'rss'])
+    eye = {0: ['wwk', 'eek', '44.'], 1: ['ww.', '444', '...'], 2: ['wwk', 'kee', '4ee']}[look]
+    p.rows(47, 22 + r, ['.ww'] if look != 2 else ['www']); p.rows(47, 23 + r, eye); p.rows(43, 25 + r, ['y4', '4y'])
+    bd = p.fill('y', P((41, 26 + h), (44.6, 29.4 + h), (50.4, 28 + h), (53.6, 30 + h), (54, 34 + h), (52.6 + q[5] * .4, 37.6 + b), (53.4 + q[5] * .5, 42 + b, 1), (49.6, 38.4 + b), (47.4 + q[4] * .4, 40 + b, 1), (44, 36 + b), (41.4, 32 + h)))
+    p.fill('x', P((44.6, 29.4 + h), (50.6, 27.6 + h), (54, 30 + h), (54, 36 + b), (54 + q[5] * .5, 42 + b), (49, 37 + b), (46, 35 + b)), bd); p.fill('w', P((47, 29 + h), (51, 27.6 + h), (55, 30 + h), (53.4, 34 + h), (52.4, 38 + b), (49.6, 35 + b)), bd)
+    p.stroke('4', P((46.4, 31.6 + h), (48.6, 37 + b)), 1, .7, bd); p.stroke('w', P((52.6, 28.6 + h), (49, 28.8 + h), (46.4, 31 + h)), 2.2, 1)
+    if mouth: p.rows(50, 30 + r, ['kkk', '.kk'] if mouth == 1 else ['kkk', '5kk', '.kk'])
+    # the hat, seen from its narrow side
+    a = p.fill('4', P((31.6, 23.8 + h, 1), (33, 17 + h), (37, 11.6 + h), (43.4, 8.8 + h), (50, 11.4 + h), (54.6, 16.8 + h), (57, 22.4 + h, 1), (50, 21.6 + h), (43, 20.4 + h), (37, 22 + h)))
+    p.fill('3', P((31, 24 + h), (32.6, 16 + h), (37, 10 + h), (43, 8 + h), (46, 10.6 + h), (40.6, 14 + h), (37, 18 + h), (35, 23 + h)), a); p.stroke('2', P((34.6, 18.4 + h), (37.6, 14 + h), (41.8, 11.4 + h)), 1.8, .8, a)
+    p.fill('5', P((58, 24 + h), (50, 22 + h), (43, 21 + h), (39, 21.6 + h), (45, 18.6 + h), (50.4, 17.6 + h), (52, 13 + h), (57, 16 + h)), a)
+    p.stroke('g', P((32.4, 22.6 + h), (34, 17 + h), (37.8, 12.2 + h), (43.4, 9.6 + h)), 1.6, 1.6); p.stroke('h', P((43.4, 9.6 + h), (49.4, 12 + h), (53.8, 17 + h), (56, 21.4 + h)), 1.6, 1.6)
+    p.rows(47, 12 + r, ['wxx.', 'wrsy', 'xgsy', 'xsy.'])
+    body = p.a != ' '; e_arm(p, *up(near), body); p.rows(37, round(32 + b), EPL)
+    e_drips(p, t, q)
+    return p
+
+
+def e_log(p, x, y):
+    """the log of the Ismere, held out in both hands"""
+    p.rows(x - 7, y - 5, ['.hggggggggggh.', 'hghhhhhhhhhhgi', 'hhhwwwwwwwhhhi', 'hhhwxxxxxwhhhi', 'hhhwwwwwwwhhhi', 'hhhhhhhhhhhhhi', 'hhhhhhhhhhhhii', '.wxwxwxwxwxwy.', '.iiiiiiiiiiii.'])
+
+
+def b_echo_captain():
+    f = lambda v, *a, **k: {'d': echo_d, 'u': echo_u, 'r': echo_r}[v](*a, **k).tidy().edge('k').out(); A = {}; sh = (29, 38); sl = (54, 38); sb = (29.5, 38); sf = (49, 38)
+    salute = (sh, (20, 38), (28.5, 27.5))
+    wind = {'d': [dict(left=(sl, (62, 38), (62, 29)), sword=62, ps=(1, .98, .02)), dict(left=(sl, (62.5, 33), (59, 23)), sword=100, look=2, ps=(.98, 1.03, .03))],
+            'u': [dict(left=(sb, (22, 38), (22, 29)), sword=118, ps=(1, .98, -.02)), dict(left=(sb, (21.5, 33), (25, 23)), sword=80, ps=(.98, 1.03, -.03))],
+            'r': [dict(far=(sf, (57, 38), (59, 30)), sword=68, ps=(1, .98, -.03)), dict(far=(sf, (59, 34), (59.5, 24)), sword=104, look=2, near=((41, 38), (45, 45), (51, 45)), ps=(.98, 1.03, -.06))]}
+    slash = {'d': [dict(left=(sl, (58, 45), (49, 50)), sword=-112, mouth=2, b=1, ps=(1.03, .97, 0)), dict(left=(sl, (52, 47), (38, 51)), sword=-158, mouth=1, b=1.4, ps=(1.03, .96, -.04))],
+             'u': [dict(left=(sb, (21, 31), (27, 19)), sword=88, front=0, ps=(.98, 1.03, 0)), dict(left=(sb, (23, 27), (47, 13)), sword=24, front=0, ps=(1, 1.01, .04))],
+             'r': [dict(far=(sf, (56, 39), (62, 37)), sword=12, mouth=2, near=((41, 38), (35, 44), (32, 49)), sway=-1.5, ps=(1.03, .98, .05)), dict(far=(sf, (56, 43), (61, 46)), sword=-32, mouth=1, near=((41, 38), (34, 43), (31, 48)), sway=-2, b=1.2, ps=(1.04, .96, .07))]}
+    for v in 'dur':
+        A['idle_' + v] = (5, [f(v, t) for t in range(4)])
+        A['walk_' + v] = (8, [f(v, t, **(dict(sway=-1.8, ps=(1, 1 + S(t) * .015, .05)) if v == 'r' else dict(sway=S(t) * 1.6, ps=(1, 1 + abs(S(t)) * .02, S(t) * .025)))) for t in range(4)])
+        A['wind_' + v] = (0, [f(v, 0, **k) for k in wind[v]]); A['slash_' + v] = (0, [f(v, 1, **k) for k in slash[v]])
+    A['salute'] = (0, [f('d', 0, right=(sh, (21.5, 42), (22, 34)), sword=-80), f('d', 0, right=salute, sword=-84, b=-.6), f('d', 1, right=salute, sword=-84, b=-.6, look=2, glint=1)])
+    A['order'] = (0, [f('d', 0, left=(sl, (62, 36), (62, 27)), sword=78, mouth=1), f('d', 1, left=(sl, (62, 32), (60, 22)), sword=92, mouth=2, look=2, b=-.8), f('d', 2, right=(sh, (21, 37), (13, 35)), sword=-74, mouth=2, look=2, b=0)])
+    A['stun'] = (4, [f('d', t, right=(sh, (25, 46), (26, 54)), left=(sl, (58, 46), (57, 54)), sword=-82, look=1, b=3 + S(t) * .6, hat=(-3 - S(t), 2.4, -.17 - S(t) * .04), ps=(1.01, .95, S(t) * .04)) for t in range(4)])
+    A['hurt'] = (0, [f('d', 1, right=(sh, (20, 40), (15, 34)), left=(sl, (63, 40), (67, 34)), sword=38, look=1, mouth=2, b=-1, hat=(1.5, -1.6, .09), ps=(.97, 1.02, .07))])
+    A['give'] = (3, [f('d', t * 2 + 1, right=(sh, (25, 46), (34, 50)), left=(sl, (58, 46), (50, 50)), sword=None, look=1, b=1.4 + t * .5, log=1) for t in (0, 1)])
+    A['fade'] = (5, [f('d', t, right=salute, sword=None, look=1, b=-.6, eat=q) for t, q in enumerate((0, .22, .42, .62, .82))])
+    sheet('echo_captain', A, 54, 78)
+
+
 def b_unpoured():
     g = lambda *a, **k: unpoured(*a, **k).tidy().edge('k').out()
     sheet('unpoured', {'idle': (5, [g(t) for t in range(4)]), 'spit': (8, [g(0, op=.1, ps=(1.05, .93, 0)), g(1, op=1.3, sing=1, ps=(.97, 1.03, 0))]),
@@ -799,7 +1023,7 @@ def b_unpoured():
                        'die': (10, [g(0, cool=1, crack=2, glow=1, op=1.1, shut=1, ps=(1.03, .96, 0)), g(0, cool=1, crack=2, glow=1, op=1.2, shut=1, ps=(.98, 1.01, -.03)), *[unpoured_end(k).tidy().edge('k').out() for k in range(4)]])}, 62, 88)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
 DRAFT = {}  # begun, built only when named
 
 
