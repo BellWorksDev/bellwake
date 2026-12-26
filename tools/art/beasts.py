@@ -644,8 +644,101 @@ def b_barnking():
 
 
 
+UNPOURED = {'1': '#fff4b8', '2': '#ffc850', '3': '#f08830', '4': '#c84c24', '5': '#7c2828', 'k': '#180e18', 'm': '#b49880', 'n': '#7c6458', 'o': '#4c3a40',
+            'w': '#dce8ec', 'x': '#a4b4c4', 'y': '#74849c', 'z': '#4c5878', 'u': '#303450'}
+SET = dict(zip('12345', 'wxyzu'))  # the same metal, gone cold
+
+
+def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=None, shut=0, glow=0):
+    """a bell cast from stolen voices, turned out of its mould too early: soft glowing metal that slumps, the broken clay still on its shoulders, small singing faces in its skirt.
+    arms: 0 hanging .. 1 raised (left, right); op: the big mouth; sing: the small ones; cool: how far up the salt has set it (1: a true bell, grey and stiff); crack 0..2; glow: light in the cracks"""
+    p = Pic(124, 100, UNPOURED, {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'm': 'o', 'n': 'k', 'o': 'k', 'w': 'z', 'x': 'u', 'y': 'u', 'z': 'k', 'u': 'k'})
+    st, s2 = S(t), S(t - 1); hard = cool >= 1
+    if hard: st = s2 = 0
+    p.at(62, 88); ps = ps or (1, 1, 0); p.pose(62, 88, ps[0], ps[1], ps[2] + lean)
+    b = st * 1.1
+    # the mould behind: two halves of burnt clay, broken open, with an iron band
+    for i, q in ((-1, ((-31, -22), (-34, -46), (-31, -66, 1), (-25, -62, 1), (-22, -74, 1), (-15, -70, 1), (-10, -30))), (1, ((32, -20), (35, -42), (33, -58, 1), (27, -55, 1), (25, -68, 1), (19, -64, 1), (10, -30)))):
+        k = p.fill('n', P(*q)); p.fill('m' if i < 0 else 'o', P(*((-30, -20), (-38, -46), (-32, -70), (-27, -64), (-29, -46), (-26, -20)) if i < 0 else ((28, -18), (30, -44), (28, -62), (40, -60), (40, -20))), k)
+        p.stroke('o', P((i * 36, -43), (i * 24, -40.6), (i * 10, -41)), 4.4, 4.4, k); p.stroke('n' if i > 0 else 'm', P((i * 36, -44), (i * 24, -41.6), (i * 10, -42)), 1.2, 1.2, k)
+        p.stroke('o', P((i * 27, -58), (i * 29, -52), (i * 26, -47)), 1, 1, k)
+
+    def arm(i, up):
+        """a rope of thick metal with a heavy dripping hand"""
+        w = st * i * 1.2 + s2 * .6
+        a = (i * 17, -46 + b); e = (i * (37 + 3 * up), -42 - 14 * up + w); h = (i * (45 - 5 * up), -20 - 52 * up + w * 1.4)
+        p.stroke('5', P(a, e, h), 11.4, 9.6, mid=9); p.stroke('4', P(a, e, h), 9.4, 7.6, mid=7); d = -1.2
+        p.stroke('3', P((a[0] + d, a[1] - 1), (e[0] + d, e[1] - 1), (h[0] + d, h[1])), 6, 4.6, mid=4.4); p.stroke('2', P((a[0] + d - .6, a[1] - 2.4), (e[0] + d - .4, e[1] - 2.2), (h[0] + d - 1, h[1])), 2, 1.4)
+        x, y = h; v = -1 if up > .6 else 1
+        for u, l in ((-5, 8), (0, 10.5), (5, 8)):
+            l += 0 if hard else S(t + u) * 1.1; p.stroke('5', P((x + u * .6, y), (x + u * 1.15, y + v * l)), 6, 4.2); p.stroke('3' if u < 4 else '4', P((x + u * .6, y), (x + u * 1.15, y + v * l)), 4.2, 2.4)
+        g = p.fill('3', P((x - 6.4, y), (x - 4, y - 5), (x + 3, y - 5.4), (x + 6.4, y), (x + 4, y + 4.6), (x - 4, y + 4.6))); p.fill('4', P((x + 1, y + 6), (x + 3.4, y - 6), (x + 8, y - 5), (x + 8, y + 6)), g); p.stroke('2', P((x - 4, y + 1), (x - 3, y - 3), (x + 1, y - 3.6)), 1.8, 1.2, g)
+    arm(-1, arms[0]); arm(1, arms[1])
+    # crown: the loops a bell hangs by
+    for q in (((-8, -74), (-9, -81), (-3, -83), (-2, -76)), ((8, -74), (9, -81), (3, -83), (2, -76))): p.stroke('5', P(*[(x, y + b) for x, y in q]), 5, 5); p.stroke('3' if q[0][0] < 0 else '4', P(*[(x, y + b) for x, y in q]), 2.6, 2.6)
+    # the body
+    top = lambda e: [(x, y + b * (y < -20)) for x, y in ((-28 - e, -22), (-21.4 - e, -40), (-20 - e, -58), (-15 - e, -70), (-7, -76 - e), (7, -76 - e), (15 + e, -70), (20 + e, -58), (21.4 + e, -40), (28 + e, -22))]
+    if hard: rim = lambda e: [(35 + e, -9), (41 + e, -4), (41 + e, 1 + e), (20, 4 + e), (-20, 4 + e), (-41 - e, 1 + e), (-41 - e, -4), (-35 - e, -9)]
+    else: rim = lambda e: [(37 + e, -9), (45 + e + st, -1), (41 + e, 4 + e), (31, 2 + e), (24, 6 + e + s2 * .8), (13, 3 + e), (3, 6.4 + e - st * .8), (-8, 3 + e), (-19, 6 + e + st * .8), (-29, 2.4 + e), (-40 - e, 5 + e), (-46 - e - s2, -1), (-37 - e, -9)]
+    p.fill('5', P(*top(1.2), *rim(1))); k = p.fill('3', P(*top(0), *rim(0)))
+    p.fill('2', P((-50, 8), (-40, -10), (-30, -24), (-23, -44), (-22, -62), (-10, -80), (2, -80), (-9, -66), (-12, -44), (-17, -22), (-24, -6), (-26, 8)), k)
+    p.fill('4', P((10, -80), (13, -62), (13.6, -42), (18, -22), (27, -6), (28, 10), (52, 10), (30, -30), (24, -62)), k); p.fill('5', P((18, -72), (18.6, -42), (25, -21), (36, -7), (38, 9), (54, 8), (32, -30), (26, -66)), k)
+    p.stroke('1', P((-9, -72 + b), (-16.6, -62 + b), (-18, -44 + b), (-23, -25)), 1.6, 1, k, mid=2.4)
+    if hard:
+        p.stroke('5', P((-46, -8.6), (-20, -5.6), (0, -5), (20, -5.6), (46, -8.6)), 1.4, 1.4, k); p.stroke('1', P((-40, -5.6), (-20, -3), (2, -2.6)), 1.4, 1, k)
+        p.stroke('5', P((-24, -67), (0, -64.6), (24, -67)), 1.2, 1.2, k); p.stroke('2', P((-15, -64.6), (0, -63), (8, -63.4)), 1, 1, k)
+    else:
+        for x, y, l, c in ((-31, -20, 15, '3'), (-14, -27, 13, '4'), (12, -28, 14, '5'), (34, -14, 12, '4'), (-5, -4, 7, '4'), (-40, -6, 7, '3')): p.stroke(c, P((x * .8, y), (x * .95, y + l * .5), (x, y + l + S(t + x) * 1.2)), 1.4, 3, k)
+        for x in (-38, -19, 3): p.stroke('1', P((x - 3, 1.4), (x, 3), (x + 3, 1.8)), 1.2, 1, k)
+
+    def face(x, y, i):
+        """one of the voices: two shut eyes and a mouth that sings"""
+        o = 1 if hard else max(0, min(2, round(sing * 2 + (.9 + S(t + i)) * .7))); x, y = round(x), round(y)
+        p.fill('3' if i > 1 else '2', P((x - 5, y - 1), (x - 3, y - 5), (x + 3, y - 5), (x + 5, y - 1), (x + 3, y + 6), (x - 3, y + 6)), k); p.stroke('5' if i > 1 else '4', P((x + 5, y - 2), (x + 3.6, y + 5), (x - 2, y + 6.6)), 1.3, 1, k)
+        p.rows(x - 4, y - 2, ['5.5.5.5', '.5...5.'] if not hard else ['55...55', '.......'])
+        p.rows(x - 2, y + 2, [['.kk.', '....'], ['.kk.', 'kkkk', '.kk.'], ['.kk.', 'kkkk', 'k55k', '.55.']][o])
+    face(-27, -12, 0); face(1, -15, 1); face(26, -13, 2)
+    # the great face: brows that run down like wax, white-hot eyes, a mouth with strings of metal
+    Y = -50 + b
+    for i in (-1, 1):
+        p.fill('5', P((i * 2.6, Y + 3.6, 1), (i * 13.6, Y - 5, 1), (i * 14.4, Y + 1), (i * 11, Y + 5.4), (i * 5, Y + 6)), k); e = p.fill('k', P((i * 3.6, Y + 3.4, 1), (i * 12.6, Y - 3.4, 1), (i * 13, Y + 1), (i * 10, Y + 4.4), (i * 6, Y + 5)), k)
+        if shut: p.stroke('3', P((i * 4, Y + 3), (i * 12, Y + 1.4)), 1.4, 1.4, e)
+        elif not hard: p.fill('2', P((i * 5.6, Y + 3.6), (i * 9.6, Y - 1.4), (i * 11, Y + 1), (i * 9, Y + 4)), e); p.rows(round(i * 8.5 - 1), round(Y + 1), ['11', '11'])
+        p.stroke('2' if i < 0 else '3', P((i * 1.6, Y + 1), (i * 7, Y - 3.6), (i * 14.6, Y - 7.6)), 3.4, 2, k); p.stroke('1' if i < 0 else '2', P((i * 3, Y - .6), (i * 8, Y - 4.8), (i * 13, Y - 7.6)), 1, 1, k)
+    p.stroke('4', P((0, Y + 3), (-1.4, Y + 8), (1.6, Y + 9)), 1.4, 1.6, k)
+    M = Y + 17 + op * 2; h = 2 + op * 8; w = 11.4 - op * 1.4
+    q = lambda e: P((-w - e, M - h * .5), (-w * .5, M - h * .72 - e), (0, M - h * .5 - e), (w * .5, M - h * .72 - e), (w + e, M - h * .5), (w * .8 + e, M + h * .5), (0, M + h + e), (-w * .8 - e, M + h * .5))
+    p.fill('5', q(1.6), k); g = p.fill('k', q(0), k); p.stroke('2', P((-w * .7, M + h * .8 + 2), (0, M + h + 2.6), (w * .5, M + h * .9 + 2)), 1.5, 1.2, k)
+    if not hard: p.fill('4', P((-w, M + h * .5), (0, M + h * .3), (w, M + h * .5), (0, M + h + 3)), g); p.fill('2', P((-w * .5, M + h * .8), (0, M + h * .56), (w * .5, M + h * .8), (0, M + h + 2)), g)
+    if op > .3:
+        for x, v in ((-6, .3), (-1.4, 1), (4.6, .6)): p.stroke('3', P((x, M - h), (x + .4, M - h + h * (.6 + v))), 2.4, 1.2, g)
+        if op < .9: p.stroke('3', P((-1, M - h), (-.6, M + h + 2)), 1.6, 1.6, g)
+    if cool > 0:
+        import numpy as np
+        yy, xx = np.mgrid[:p.h, :p.w]; line = 95 - cool * 98 + np.round(1.6 * np.sin(xx * .55) + 1.2 * np.sin(xx * 1.3 + 2)); m = yy > line
+        old = p.a.copy()
+        for a, z in SET.items(): p.a[m & (old == a)] = z
+        if not hard: r = (yy > line) & (yy <= line + 2) & np.isin(old, list('12345')); p.a[r] = 'w'
+        if hard:  # salt that stayed in the folds
+            for x, y in ((-38, 1), (-33, 2), (-30, 1), (-12, 2), (9, 2), (12, 2), (31, 1), (-13, -75), (4, -77), (-24, -28), (23, -36), (-44, -26), (41, -27)): p.rows(x, y, ['.w.', 'www'])
+    C = ((-9, -77), (-4, -69), (-12, -62), (-3, -55), (-7, -46), (3, -38), (-4, -28), (6, -20), (1, -10), (5, 5))
+    if crack:
+        n = 6 if crack < 2 else len(C); z = P(*[(*c, 1) for c in C[:n]]); f = '1' if glow else '3'
+        p.stroke('k', z, 3 if crack < 2 else 4.6, 2 if crack < 2 else 4); p.stroke(f, z, 1, .8 if crack < 2 else 1.6)
+        if crack > 1:
+            for q in (((-12, -62), (-18, -57), (-17, -50)), ((3, -38), (12, -34), (15, -27), (21, -24)), ((6, -20), (14, -14), (13, -6)), ((-4, -28), (-13, -24), (-16, -14))): p.stroke('k', P(*[(*c, 1) for c in q]), 2.6, 1.2); p.stroke(f, P(*[(*c, 1) for c in q[:-1]]), .9, .7)
+    return p
+
+
+def b_unpoured():
+    g = lambda *a, **k: unpoured(*a, **k).tidy().edge('k').out()
+    sheet('unpoured', {'idle': (5, [g(t) for t in range(4)]), 'spit': (8, [g(0, op=.1, ps=(1.05, .93, 0)), g(1, op=1.3, sing=1, ps=(.97, 1.03, 0))]),
+                       'slam': (7, [g(0, (.6, .6), .2), g(1, (1, 1), 1, 1), g(2, (.1, .1), 1.1, ps=(1.05, .93, 0))]), 'cooling': (8, [g(1, cool=.25, shut=1), g(2, cool=.5, op=.9, shut=1), g(3, cool=.78, op=.8, shut=1)]),
+                       'cold': (0, [g(0, cool=1), g(0, cool=1, crack=1), g(0, cool=1, crack=2, glow=1)])}, 62, 88)
+
+
 DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
-DRAFT = {}  # begun, built only when named
+DRAFT = {'unpoured': b_unpoured}  # begun, built only when named
 
 
 def build(names=None):

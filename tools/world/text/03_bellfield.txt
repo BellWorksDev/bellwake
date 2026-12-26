@@ -520,7 +520,7 @@ again
 
 ## talk scarecrow_north
 ? scarecrow_done
-: He is looking at an empty post, and he looks pleased about it.
+: He is looking at the place where the crow sat, and he looks pleased about it.
 ?
 : The slate round this one's neck says: "I am afraid of the pond. I keep an eye on it."
 again
@@ -528,13 +528,13 @@ again
 
 ## talk scarecrow_south
 ? scarecrow_done
-: He is looking at an empty post. His slate has been wiped clean.
+: He is looking at the place where the crow sat. His slate has been wiped clean.
 ?
 : The slate round this one's neck says: "I am afraid of sheep. There are more every year."
 
 ## talk scarecrow_east
 ? scarecrow_done
-: He is looking at an empty post. A sparrow has moved into his sleeve.
+: He is looking at the place where the crow sat. A sparrow has moved into his sleeve.
 ?
 : The slate round this one's neck says: "I am afraid of the hills. They hum."
 again

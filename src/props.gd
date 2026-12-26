@@ -12,7 +12,37 @@ static func make(k: String, en := {}) -> Actor:
 		"sign": return Sign.new()
 		"door": return Door.new()
 		"fall": return Fall.new()
+		"lever": return Lever.new()
+		"swap": return Swap.new()
+		"waterwheel": return Wheel.new()
+		"scarecrow": return Scarecrow.new()
+		"burrsheep": return BurrSheep.new()
+		"chest": return Chest.new()
+		"take": return Take.new()
+		"gate": return Gate.new()
 	return Thing.new() if Maps.kind(k) else null
+
+static func find(en: Dictionary) -> Array:
+	## what a chest or a free thing holds, as Game.gain wants it: [kind, id]. `brass:20`; `shard` (which one says id=shard_N);
+	## `kind:id`; a bare name from items.json, whose kind is told by its picture (k_ keepsake, r_ ribbon) or by the lists here
+	var a: String = en.a
+	if a == "shard": return ["shard", str(en.get("id", "")).trim_prefix("shard_")]
+	if ":" in a: return Array(a.split(":"))
+	if Art.has_anim("icon", "k_" + a): return ["keep", a]
+	if Art.has_anim("icon", "r_" + a): return ["ribbon", a]
+	if a in GEAR: return ["gear", a]
+	return ["item" if a in TOOLS else "thing", a]
+
+const GEAR := ["clapper", "tidefork", "eelskin", "songsteel", "boots", "lantern", "iron_moorline", "storm_bellows", "twin_burstfish", "tongue", "coat"]
+const TOOLS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
+
+static func has(f: Array) -> bool:
+	## has she got it already?
+	match f[0]:
+		"brass": return false
+		"shard": return Game.flag("shard_" + f[1])
+		"thing": return Game.flag(f[1])
+	return f[1] in Game.s[Cond.LISTS[f[0]]] or f[1] in Game.s.given
 
 class Thing extends Actor:
 	## what kinds.json says and no behaviour: stands there with its picture
@@ -153,3 +183,362 @@ class Bell extends Actor:
 		if sw > 0:
 			sw -= 1
 			if sw == 0: play("idle")
+
+class Lever extends Thing:
+	## pulled with the use button, and back again. With set=NAME (no @) it stands as she left it when she comes back
+	func setup() -> void:
+		super()
+		var k: String = e.get("set", "@")
+		on = not k.begins_with("@") and Game.flag(k)
+		play("on" if on else "off")
+	func can_use() -> bool: return true
+	func use() -> void: send(not on)
+	func on_send(v: bool) -> void:
+		play("on" if v else "off")
+		Snd.sfx("lever", 0.0, 1.0 if v else 0.9)
+
+class Swap extends Actor:
+	## the cells of size= are the tile CHAR while open= is true. Water runs out from the banks inward and comes back from the middle;
+	## what the cells were before is kept in the grid, for a room that falls asleep in between
+	const STEP := 14                          # ticks from one ring of cells to the next
+	const LOW := 36                           # ticks a cell stands ankle-deep before it is dry (or full)
+	var cells: Array[Vector2i] = []
+	var far := {}                             # cell -> cells from the bank
+	var most := 0.0
+	var run := -1                             # ticks since it began to change, -1: at rest
+	var into: Array = []
+	func setup() -> void:
+		visible = false
+		var s: PackedStringArray = e.get("size", "1x1").split("x")
+		for y in int(s[1]):
+			for x in int(s[0]):
+				if w.grid.inside(e.x + x, e.y + y): cells.append(Vector2i(e.x + x, e.y + y))
+		into = Maps.look_up(e.a, Maps.TH[room.o.get("theme", "town")], {})
+		for c in cells:
+			if not w.grid.was.has(c): w.grid.was[c] = _now(c)
+		if not opened: _all()
+	func _now(c: Vector2i) -> Array:
+		var g := w.grid
+		var i := c.y * g.w + c.x
+		return [g.g[i], g.wl[i], g.d[i], g.f[i]]
+	func _want(c: Vector2i) -> Array: return into if opened else w.grid.was[c]
+	func _put(c: Vector2i, v: Array) -> void:
+		if _now(c) == v: return
+		var g := w.grid
+		var i := c.y * g.w + c.x
+		g.g[i] = v[0]; g.wl[i] = v[1]; g.d[i] = v[2]; g.f[i] = v[3]
+		g.redo(c.x, c.y)
+	func _all() -> void:
+		for c in cells: _put(c, _want(c))
+	func _wet(c: Vector2i) -> bool: return Grid.GN[w.grid.was[c][0]] == "deep" and Grid.GN[into[0]] != "planks"
+	func on_open(_v: bool, quiet: bool) -> void:
+		if quiet:
+			_all()
+			return
+		if far.is_empty():
+			for c in cells:
+				var b := 7.0
+				for y in range(-6, 7):
+					for x in range(-6, 7):
+						if w.grid.inside(c.x + x, c.y + y) and w.grid.ground(c.x + x, c.y + y) != "deep": b = minf(b, Vector2(x, y).length())
+				far[c] = b
+				most = maxf(most, b)
+		run = 0
+		if _wet(cells[0]): Snd.sfx("tide_low" if opened else "tide_high")
+		else: Snd.sfx("chain")
+	func tick() -> void:
+		if run < 0: return
+		run += 1
+		var busy := false
+		for c in cells:
+			var s: float = run - (far[c] - 1.0 if opened else most - far[c]) * STEP
+			if s < 0: busy = true
+			elif _wet(c) and s < LOW:
+				busy = true
+				_put(c, [Grid.GI["shallow"], 0, 0, 0])
+			else: _put(c, _want(c))
+		if not busy: run = -1
+
+class Wheel extends Thing:
+	## the mill wheel. It turns until the flag stop= is set; a shard sits on its pale board and goes round with it
+	const N := 48                             # pictures in one turn; `dry` has every sixth of them
+	const FPS := 6
+	var n := 0                                # the picture of the turn it shows
+	func setup() -> void:
+		super()
+		play("turn")
+		if _stop():
+			n = 12                            # long at rest: the heavy new board has swung to the bottom, in the open
+			play("dry", false, n / 6)
+		if e.has("shard") and not Game.flag("shard_" + e.shard):
+			var s := WheelShard.new()
+			s.of = self
+			s.room = room
+			s.e = {"k": "shard", "x": e.x, "y": e.y}
+			w.add(s, p)
+	func _stop() -> bool: return e.has("stop") and Game.flag(e.stop)
+	func dry() -> bool: return an == "dry"
+	func tick() -> void:
+		if dry():
+			if not _stop():
+				play("turn")
+				at = n * 60 / FPS
+			return
+		n = int(at * FPS / 60.0) % N
+		if _stop() and n % 6 == 0: play("dry", false, n / 6)
+	func board() -> Vector2:
+		## the middle of the pale board from the wheel's feet (`wheel_shard` in tools/art/props_more.py)
+		return (Vector2(0, -19) + Vector2.from_angle(deg_to_rad(195.0 - n * 360.0 / N)) * 19.0).round()
+	func under() -> bool: return not dry() and n >= 7 and n <= 21
+
+class WheelShard extends Actor:
+	## only the tip of the Moorline takes it (hit kind "line"); then it flies to her
+	var of: Wheel
+	var go := -1
+	var from := Vector2.ZERO
+	func setup() -> void:
+		wide = 8; tall = 16
+		skin("icon", "shard")
+		_ride()
+	func _ride() -> void:
+		var b := of.board()
+		p = of.p + Vector2(b.x, 1)
+		z = -b.y + 1 - tall / 2
+		pic = Vector2(-8, -16)
+		visible = not of.under()
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "line" or go >= 0 or not visible: return false
+		go = 0
+		from = Vector2(p.x, p.y - z)
+		z_index = 9
+		return true
+	func tick() -> void:
+		if not is_instance_valid(of) or of.gone:
+			remove()
+			return
+		if go < 0:
+			_ride()
+			return
+		go += 1
+		var k := minf(go / 18.0, 1.0)
+		p = from.lerp(w.pl.p, k)
+		z = sin(k * PI) * 10.0 + k * 8.0
+		if k < 1.0 or Main.me.talk.busy or w.pl.st != "walk": return
+		remove()
+		Main.me.talk.steps([["give", "shard", of.e.shard]])
+
+class Scarecrow extends Sign:
+	## a ring or a blow beside him turns him a quarter clockwise. When all with the same set= look the way of their to=, the flag
+	## is set for good, the crow flies up, and none turns any more. How each one stands is remembered.
+	const WAY := ["u", "r", "d", "l"]
+	var way := 0
+	var turn := 0
+	func setup() -> void:
+		super()
+		way = recall() - 1 if recall() else WAY.find(e.get("dir", "d"))
+		if Game.flag(e.set): way = WAY.find(e.to)
+		play(WAY[way])
+	func right() -> bool: return WAY[way] == e.to
+	func on_toll(_f: Vector2) -> void: quarter()
+	func on_hit(h: Hit) -> bool:
+		if h.by != w.pl: return false
+		quarter()
+		return true
+	func quarter() -> void:
+		if turn or Game.flag(e.set): return      # a blow and the ring that follows it count once
+		turn = 24
+		way = (way + 1) % 4
+		remember(way + 1)
+		play(WAY[way])
+		Snd.sfx("vane_turn", 0.0, 0.8)
+		Snd.sfx("cut_grass", -6.0, 0.8)
+	func tick() -> void:
+		if turn == 0: return
+		turn -= 1
+		z = [0, 1, 2, 3, 3, 2, 1, 0][maxi(turn - 16, 0)]        # a hop on his pole, then a wobble
+		pic.x = [0, 1, 0, -1][turn / 3 % 4] if turn < 15 else 0
+		if turn: return
+		var c := crow()
+		var all := true
+		for a in w.acts:
+			if a is Scarecrow and not a.gone and a.e.set == e.set and not a.right(): all = false
+		if not all:
+			if right() and c: c.play("caw")       # it has noticed: this one looks at it
+			return
+		w.signal_to(self, e.set, true)
+		Snd.jingle("j_secret")
+		if c:
+			var f := Flight.new()
+			f.of = c
+			w.add(f, c.p)
+			c.visible = false
+			w.puff("fx", "puff", c.p + Vector2(0, 2))
+	func crow() -> Actor:
+		for a in w.acts:
+			if a.sheet == "crow" and not a.gone and not a is Flight: return a
+		return null
+
+class Flight extends Actor:
+	## the crow, up and away to the right
+	var of: Actor
+	func setup() -> void:
+		skin("crow", "fly")
+		pic = of.pic
+		z_index = 9
+	func tick() -> void:
+		var k := maxf(at - 6, 0.0)
+		p.x += minf(k * 0.05, 2.0)
+		z = minf(k * 0.6, 20.0) + maxf(k - 20.0, 0.0) * 1.3
+		if at % 14 == 1 and at < 100: Snd.sfx("kite_flutter", -4.0, 1.4)
+		if at > 220: remove()
+
+class BurrSheep extends Thing:
+	## a sheep full of burrs. A ring near it shakes them off: add= counts one more, once and for good. While need= does not hold it
+	## only shakes its head.
+	var free := false
+	var busy := 0
+	var calm := 0
+	func setup() -> void:
+		super()
+		free = recall() > 0
+		calm = Game.ri(60, 240)
+		play("graze_d" if free else "burr_d")
+	func on_toll(_f: Vector2) -> void:
+		if busy or free: return
+		Snd.sfx("sheep", 0.0, Game.r(0.95, 1.05))
+		if not Game.when(e.get("need", "")):
+			busy = 28
+			return
+		free = true
+		busy = 70
+		remember()
+		var n := int(Game.s.bag.get(e.add, 0)) + 1
+		Game.s.bag[e.add] = n
+		Game.changed.emit()
+		Snd.sfx("bell_small", 0.0, 0.9 + 0.1 * n)     # one step higher with each sheep
+		play("shake_d")
+	func tick() -> void:
+		if busy:
+			busy -= 1
+			if not free:
+				pic.x = [0, 1, 0, -1][busy / 3 % 4] if busy else 0
+				return
+			if busy > 44: pic.x = [0, 1, 0, -1][busy / 2 % 4]
+			else: pic.x = 0
+			if busy in [66, 60, 54]:
+				for i in 2:
+					var b := Burr.new()
+					var g := (66 - busy) / 6 * 2 + i
+					b.dir = Vector2.RIGHT.rotated(g * TAU / 6.0 + 0.4)
+					w.add(b, p + Vector2(b.dir.x * 8, b.dir.y * 4))
+				w.puff("fx", "puff", p + Vector2(Game.r(-10, 10), -8))
+			if busy == 42: play("bleat_d")
+			if busy == 0: play("idle_d")
+			return
+		if not free: return
+		calm -= 1
+		if calm <= 0:
+			calm = Game.ri(120, 300)
+			play("idle_d" if an != "idle_d" else "graze_d")
+
+class Burr extends Actor:
+	## one burr off a sheep: flies, bounces once, rolls out and is gone
+	var dir := Vector2.RIGHT
+	func setup() -> void:
+		skin("burr", "roll")
+		z = 14
+	func tick() -> void:
+		if at < 40: p += dir * Vector2(1.5, 1.0) * (1.0 if at < 24 else 0.5)
+		if at <= 24: z = 14.0 + at * 1.1 - at * at * 0.07
+		elif at <= 36: z = (at - 24) * (36 - at) * 0.14
+		else: z = 0
+		z = maxf(z, 0)
+		if at == 40: play("idle")
+		if at > 70: visible = at / 3 % 2 == 0
+		if at > 92: remove()
+
+class Chest extends Thing:
+	## opened from below with the use button; stays open for good. scene=ID plays after the find
+	var got := []
+	func setup() -> void:
+		super()
+		got = Props.find(e)
+		if e.has("big"): hw = 13; bh = 13
+		opened = recall() > 0 or Props.has(got)
+		play("open" if opened else "shut")
+	func can_use() -> bool: return not opened and w.pl.p.y > p.y and w.pl.face.y < 0
+	func use() -> void:
+		opened = true
+		remember()
+		play("open")
+		Snd.sfx("chest")
+		var st := [["wait", 26], ["give", got[0], got[1]]]
+		if e.has("scene"): st.append(["call", e.scene])
+		Main.me.talk.steps(st)
+
+class Take extends Thing:
+	## lies free: brass is taken like a drop, by touch or with the clapper; everything else is held up. The hook of the Moorline fetches both
+	var got := []
+	var n := 0
+	func setup() -> void:
+		super()
+		got = Props.find(e)
+		if recall() or Props.has(got):
+			remove()
+			return
+		wide = 7; tall = 12
+		if not e.has("look"):
+			if got[0] == "brass": skin("drop", "gold" if int(got[1]) >= 20 else ("silver" if int(got[1]) >= 5 else "brass"))
+			else: skin("icon", Stage.icon(got[0], got[1])); shade = 8
+	func on_hit(h: Hit) -> bool:
+		if h.kind == "line" or (h.kind == "clapper" and got[0] == "brass"):
+			take()
+			return true
+		return false
+	func take() -> void:
+		if gone or Main.me.talk.busy: return
+		remember()
+		remove()
+		visible = false
+		if got[0] == "brass" and not e.has("scene"):
+			Game.brass(int(got[1]))
+			Snd.vary("brass")
+			return
+		var st := [["give", got[0], got[1]]]
+		if e.has("scene"): st.append(["call", e.scene])
+		Main.me.talk.steps(st)
+	func tick() -> void:
+		n += 1
+		if sheet == "icon": z = 2 + roundf(sin(n * 0.07) * 1.5)
+		if w.pl.st == "walk" and not Main.me.talk.busy and box().grow(2).intersects(w.pl.box()): take()
+
+class Gate extends Thing:
+	## two cells wide, solid until open= is true. A sheet with the pose `opening` plays it once on the way
+	var turn := false                         # `opening` runs
+	func setup() -> void:
+		super()
+		if not opened: play("shut")
+	func on_open(v: bool, quiet: bool) -> void:
+		if quiet:
+			put(v)
+			return
+		if v:
+			Snd.sfx("door_open")
+			Snd.sfx("secret")
+			for i in 4: w.puff("fx", "puff", p + Vector2(i * 8 - 12, -2))
+			put(true)
+			if Art.has_anim(sheet, "opening"):
+				turn = true
+				play("opening")
+	func put(v: bool) -> void:
+		opened = v
+		turn = false
+		solid = not v
+		w.file(self)
+		play("shut" if not v else "way" if Art.has_anim(sheet, "way") else "open")      # `way`: one can see through
+	func tick() -> void:
+		if turn and done(): put(true)
+		if solid or w.is_open(self): return
+		if not box().grow(1).intersects(w.pl.box()):          # shut again only when she is out of it
+			Snd.sfx("door_shut")
+			put(false)

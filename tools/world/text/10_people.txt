@@ -58,7 +58,7 @@ self: If you see my brother, tell him supper's at six, and I know about the ladd
 > tint none 60
 > music map
 
-## talk wren name=Wren sheet=wren portrait=p_wren voice=text_a hushed="act>=16 | wren_grey act<=13" here="wren_path | wren_grey"
+## talk wren name=Wren sheet=wren portrait=p_wren voice=text_a hushed="act>=16 | wren_grey act<=13" here="met_wren"
 ? act>=16
 : Wren is grey again. This time he was waving.
 again

@@ -642,6 +642,273 @@ def scarf(shape, wave=1):
 
 SCARVES = ['across', 'down', 'ne', 'nw', 'se', 'sw', 'end_n', 'end_s', 'end_e', 'end_w']
 
+CROWMAN = dict(k=INK, r='#a84838', R='#d07050', d='#702c34', h='#6c4c38', H='#987048', s='#c8a468', S='#f0d898', t='#e8c050', T='#f8e898', o='#8c6040', q='#38485c', w='#f0f0e8', n='#e87830')
+
+
+def scarecrow(v='d', wind=0):
+    """v d/l/r/u: where it looks (30x41, foot of the post at 15,39). wind 0..2 moves straw, hem and the tip of the hat"""
+    if v == 'l': im = scarecrow('r', wind); im.a = im.a[:, ::-1].copy(); return im
+    P = lambda *q: [(*c, 0) for c in q]; C = lambda *q: [(*c, 1) for c in q]
+    p = Pic(30, 41, CROWMAN); p.at(0, 1); g = wind * .8; side = v == 'r'
+    p.fill('o', C((13.6, 26), (16.4, 26), (16.4, 38), (13.6, 38)))
+    straw = lambda x, y, a, b: [p.stroke('tT'[i % 2], P((x, y), (x + dx, y + dy)), 1.5, 1) for i, (dx, dy) in enumerate(((a, b), (a * .4, b + 1), (a * 1.2, b - 2)))]
+    if side:
+        for x in (11, 14, 17, 19): straw(x, 29, -g * .5, 3)
+        b = p.fill('r', P((12, 15), (18, 15), (20, 20), (21, 29.6), (16, 30.6), (9.4 - g * .5, 29.6), (10.4, 20)))
+        p.fill('d', P((9, 16), (12.4, 16), (12.4, 31), (8, 31)), b); p.fill('R', P((17.4, 16), (20, 20), (21, 28), (18.6, 28)), b)
+        p.fill('q', C((19, 19), (21.6, 19), (21.6, 25.6), (19, 25.6))); p.thin('w', P((17.4, 15.6), (20, 19)))
+        straw(15, 25, -g * .4, 3)
+        a = p.stroke('r', P((14.8, 18), (15, 24.6)), 6, 6.6); p.stroke('R', P((16, 18), (16.4, 24)), 1.6, 1.6, a); p.stroke('d', P((12, 19), (12, 25)), 1.4, 1.4, a)
+        h = p.fill('S', P((11, 8), (18, 7), (19.6, 11), (18, 15), (13, 15.6), (10.4, 12))); p.fill('s', P((9, 6), (13, 7), (13.4, 13), (16, 16), (10, 17)), h)
+        p.stroke('n', P((19, 11.8), (21.6, 12), (24.4, 12.4)), 2.4, 1)
+        p.rows(17, 10, ['q']); p.rows(16, 14, ['qqq'])
+        straw(11, 14, -2 - g * .5, 2)
+        t = p.fill('h', P((10.6, 8), (12, 3.6), (8, 1.6), (6 - g, 3.4 + g * .4), (9, .8), (15, .8), (18.4, 7.4))); p.stroke('H', P((14.6, 2), (17, 7)), 2, 2, t)
+        p.stroke('h', P((7, 8.4), (14, 8.2), (23, 8.8)), 2.6, 2.4); p.stroke('H', P((14, 7.8), (22.4, 8.2)), 1.2, 1)
+    else:
+        f = v == 'd'
+        for x in (9, 12, 15, 18, 20): straw(x, 29, g * .5, 3)
+        for i in (-1, 1): straw(15 + i * 11.4, 19.4, i * 2.4 + g * .4, 2.6)
+        a = p.stroke('r', P((3.6, 19.4), (9, 17.2), (15, 16.4), (21, 17.2), (26.4, 19.4)), 5.4, 5.4, mid=5)
+        p.stroke('R', P((4, 17.6), (9, 15.6), (15, 15)), 1.4, 1.4, a); p.stroke('d', P((3.6, 21.4), (9, 19.4)), 1.4, 1.4, a); p.stroke('d', P((20, 19.2), (27, 21.6)), 2, 2, a)
+        b = p.fill('r', P((10, 15), (20, 15), (21, 21), (22.4 + g * .4, 29.6), (18, 30.4), (15, 29.4), (11, 30.6), (7.6 + g * .4, 29.4), (9, 21)))
+        p.fill('d', P((18.6, 18), (21, 18), (23, 31), (18.4, 31)), b); p.fill('R', P((9, 17), (11, 17), (10.6, 28), (7.8, 28)), b)
+        if f:
+            p.thin('w', P((11, 16), (12, 20))); p.thin('w', P((19, 16), (18, 20)))
+            p.fill('o', C((10.4, 19.4), (19.6, 19.4), (19.6, 27), (10.4, 27))); p.fill('q', C((11.4, 20.4), (18.6, 20.4), (18.6, 26), (11.4, 26)))
+            p.rows(12, 21, ['ww.www', '......', 'www.w.', '......'])
+        else:
+            p.rows(12, 21, ['tttt', 'tTTt', 'tTTt', 'tttt']); p.thin('d', P((15, 17), (15, 20))); p.rows(17, 26, ['d', 'd', 'd'])
+        h = p.fill('S', P((10.4, 9), (15, 6), (19.6, 9), (20, 12.4), (17.6, 15.6), (12.4, 15.6), (10, 12.4))); p.fill('s', P((17.4, 6), (21, 8), (21, 15), (14, 17), (17, 14)), h)
+        if f:
+            p.rows(12, 10, ['q....q', 'q....q']); p.stroke('n', P((15, 11), (15, 13.2)), 2.2, 1.4); p.rows(13, 14, ['qqqq'])
+        else: p.fill('s', P((9, 11), (21, 11), (19, 17), (11, 17)), h); p.rows(13, 14, ['d.d.'])
+        for i in (-1, 1): straw(15 + i * 4.4, 14, i * 2 + g * .4, 1.6)
+        t = p.fill('h', P((10.4, 8.6), (12.4, 3), (16, 1), (20 + g, 1.6 + g * .4), (18, 4), (19.6, 8.6))); p.stroke('H', P((12, 8), (13.6, 3.4), (16, 2)), 1.8, 1.4, t)
+        p.stroke('h', P((6, 9.6 if f else 10.4), (15, 8 if f else 10), (24, 9.6 if f else 10.4)), 2.6, 2.6, mid=3); p.stroke('H', P((6.6, 8.8), (12, 7.6 if f else 8.8)), 1.2, 1)
+    return p.tidy().edge('k').out()
+
+
+CROW = dict(k='#100e1c', b='#2c2c40', B='#44486c', l='#7484b0', g='#5c5c68', G='#8c8c94', w='#f0f0e8', r='#a83c40')
+
+
+def crow(pose='sit', y=0, head=0, shut=0):
+    """a big black crow, facing right (34x30, feet at 16,27). pose sit / caw / bow / fly0..3 (wings up, level, down, level)"""
+    P = lambda *q: [(*c, 0) for c in q]; p = Pic(34, 30, CROW); y += 13
+    fly = pose.startswith('fly')
+    if fly:
+        n = int(pose[3]); y += (1, 0, -2, -1)[n]; x = 15
+        far = {0: ((14, y - 1), (9, y - 9), (12, y - 12), (18, y - 2)), 1: ((13, y), (8, y - 5), (12, y - 6), (19, y - 1)), 2: ((14, y + 2), (13, y + 8), (17, y + 7), (19, y + 2)), 3: ((13, y), (8, y - 5), (12, y - 6), (19, y - 1))}[n]
+        p.fill('b', P(*far))
+        p.fill('b', P((10, y), (2, y - 1.6), (1, y + 2), (3, y + 4), (10, y + 4)))
+        b = p.fill('b', P((8, y + 1), (14, y - 2), (21, y - 2), (24, y + 1), (19, y + 5), (12, y + 5))); p.stroke('B', P((12, y), (18, y - 1)), 1.4, 1, b)
+        hx, hy = 24, y - 1
+        near = {0: ((12, y + 1), (6, y - 7), (5, y - 12), (9, y - 11), (15, y - 7), (20, y)), 1: ((11, y + 1), (4, y - 2), (3, y + 2), (6, y + 4), (13, y + 5), (20, y + 1)),
+                2: ((11, y), (8, y + 8), (9, y + 14), (13, y + 13), (18, y + 7), (20, y)), 3: ((11, y + 1), (5, y + 3), (4, y + 7), (8, y + 7), (14, y + 6), (20, y + 1))}[n]
+        w = p.fill('B', P(*near))
+        for i in (1, 2, 3): p.thin('b', P(((near[2][0] + near[3][0]) / 2 + i * 1.6 - 2, (near[2][1] + near[3][1]) / 2), (13 + i * 1.6, y + 1)), w)
+        p.stroke('l', P((13, y + 1), (18, y)), 1, 1, w)
+    else:
+        bow = pose == 'bow'; q = 2 if bow else 0
+        p.rows(14, y + 9, ['g.g.', 'g.g.', 'gg.gg'])
+        p.stroke('b', P((12, y + 5), (6, y + 7 - q * 2), (2, y + 9 - q * 3)), 4, 3.4)
+        b = p.fill('b', P((9, y + 4), (13, y - 1 + q), (19, y - 2 + q), (22, y + 2 + q), (20, y + 7), (14, y + 9.6), (9, y + 7)))
+        w = p.fill('B', P((5, y + 7 - q), (10, y + 1), (16, y), (18, y + 3), (14, y + 6.6), (8, y + 8))); p.stroke('b', P((6, y + 7), (12, y + 4.4), (16, y + 4)), 1, 1, w); p.stroke('l', P((10, y + 2), (15, y + 1)), 1, 1, w)
+        hx, hy = (24, y + 1) if bow else (21, y - 5 + head)
+        if not bow: p.fill('b', P((16, y + 1), (18, hy), (23, hy), (22.6, y + 2)))
+    p.fill('b', P((hx - 4, hy), (hx - 2, hy - 3.4), (hx + 2, hy - 3.2), (hx + 3.6, hy), (hx + 1, hy + 3), (hx - 3, hy + 3))); p.stroke('B', P((hx - 2, hy - 2), (hx + 1, hy - 2.4)), 1, 1)
+    hx, hy = int(hx), int(hy)
+    if pose == 'caw': p.rows(hx + 3, hy - 3, ['..GGg', 'GGgg.', 'rr...', 'ggg..', '.ggg.'])
+    else: p.rows(hx + 3, hy - 1, ['GGG..', 'ggggg', 'ggg..'])
+    p.rows(hx + 1, hy - 1, ['B' if shut else 'w'])
+    return p.tidy().edge('k').out()
+
+
+def dog_bowl(full=True):
+    """the dog's bowl: brown clay with a pale band (16x11, origin 8,9)"""
+    im = Canvas(16, 11); C = dict(k=INK, l='#f0c890', c='#c87c4c', d='#a05c38', e='#743c2c', i='#3c1c20', j='#582c28', w='#f0e0c0', f='#7c4430', F='#b87848', H='#e0a870')
+    top = ['....kkkkkkkk....', '..kkfFHffFHfkk..', '.kFHffFHFffFHfk.', 'klffFHffFFHffFlk', 'klfFffFHffFHffdk'] if full else ['................', '...kkkkkkkkkk...', '.kkllllllllllkk.', 'kllliiiiiiiillck', 'kliiiiiijjjjiidk']
+    for y, r in enumerate(top + ['kcljjjjjjjjjjcdk', '.kccllllllccddk.', '.kwwwwwwwwwwcdk.', '.kcccccccdddeek.', '..kdddddddeeek..', '...kkkkkkkkkk...']):
+        for x, c in enumerate(r):
+            if c != '.': im.put(x, y, C[c])
+    return im
+
+
+def blackboard(text=True):
+    """the school's blackboard on its stand (30x34, feet at 15,32); text: a sentence that stops in the middle"""
+    im = Canvas(30, 34); W, S = ramp('#a87848', 5), ramp('#34504c', 4)
+    im.line(15, 2, 15, 29, INK, 3); im.line(15, 2, 15, 29, W[1])
+    for a, b in ((6, 3), (23, 26)): im.line(a, 20, b, 32, INK, 4); im.line(a, 20, b, 31, W[2], 2); im.line(a, 20, b, 31, W[3])
+    im.rect(1, 3, 28, 21, INK); im.rect(2, 4, 26, 19, W[3]); im.rect(2, 4, 26, 1, W[4]); im.rect(2, 22, 26, 1, W[1]); im.rect(27, 5, 1, 18, W[1])
+    im.rect(4, 6, 22, 15, S[0]); im.rect(5, 7, 21, 14, S[1]); im.poly([(18, 7), (25, 7), (25, 12), (13, 20), (6, 20)], S[2])
+    if text:
+        for y, ws in ((9, (4, 2, 5, 3)), (12, (3, 5, 2, 4)), (15, (5, 3))):
+            x = 7
+            for n in ws:
+                im.rect(x, y, n, 1, '#e8ece0'); im.put(x + n // 2, y - 1, '#e8ece0'); x += n + 1
+    else: im.line(8, 16, 14, 11, S[3], 2); im.line(15, 17, 22, 11, S[3], 2)
+    im.rect(1, 23, 28, 3, INK); im.rect(2, 23, 26, 1, W[4]); im.rect(2, 24, 26, 1, W[2]); im.rect(6, 22, 3, 1, '#f8f8f0'); im.rect(20, 21, 5, 2, '#c85848'); im.rect(20, 21, 5, 1, '#e8c8a0')
+    return im
+
+
+# ---------------------------------------------------------------- Thornwick
+FIRE = dict(k=INK, s='#8c8894', S='#c0bcc4', d='#5c5868', w='#a06c40', W='#cc9458', v='#684030', c='#2c2030', r='#d84828', o='#f08830', y='#f8d048', Y='#fff4b0', e='#a83028')
+
+
+def campfire(f=0, lit=True):
+    """a camp fire: a ring of eight stones, four logs leaning together (32x38, middle of the ring at 16,29). f 0..3, four flames that rise and tear off"""
+    p = Pic(32, 38, FIRE)
+    def stone(x, y, w=4):
+        p.fill('k', [(x - w - 1, y, 0), (x - w * .5, y - 3.8, 0), (x + w * .6, y - 3.6, 0), (x + w + 1, y + .4, 0), (x + w * .5, y + 3, 0), (x - w * .6, y + 3, 0)])
+        a = p.fill('s', [(x - w, y, 0), (x - w * .5, y - 2.8, 0), (x + w * .6, y - 2.6, 0), (x + w, y + .4, 0), (x + w * .5, y + 2.6, 0), (x - w * .6, y + 2.6, 0)])
+        p.stroke('S', [(x - w * .6, y - 1.2, 0), (x + w * .2, y - 1.8, 0)], 1.4, 1, a); p.stroke('d', [(x - w * .4, y + 2.4, 0), (x + w, y + 1.6, 0)], 1.4, 1.4, a)
+    p.fill('c', [(4, 28.6, 0), (16, 23, 0), (28, 28.6, 0), (16, 34.6, 0)])
+    for x, y, w in ((16, 23.4, 3.4), (9, 24.6, 3.4), (23, 24.6, 3.4)): stone(x, y, w)
+    log = lambda a, b, r=3.4: (p.stroke('w', [(*a, 0), (*b, 0)], r, r), p.stroke('W', [(a[0] - .4, a[1] - 1, 0), (b[0] - .4, b[1] - .6, 0)], 1, 1), p.fill('v', [(b[0] - 1.5, b[1] - 1.2, 0), (b[0] + 1.5, b[1] - 1.2, 0), (b[0] + 1.5, b[1] + 1.2, 0), (b[0] - 1.5, b[1] + 1.2, 0)]))
+    log((17, 21), (9.4, 29)); log((15, 21), (22.6, 29))
+    if lit:
+        sway = (0, 1.4, 0, -1.4)[f]; up = (0, -2, 1, -1)[f]; b = 30
+        side = ((9, 14), (10, 17), (8, 16), (10, 13))[f]
+        o = p.fill('r', [(8, 26, 0), (7.6, 21, 0), (side[0] - sway * .4, side[1], 1), (12, 17.6, 0), (14 + sway * .5, 12, 0), (16 + sway, 3 + up, 1), (19 + sway * .4, 11, 0), (21, 15.6, 0), (24 + sway * .5, 12 - up, 1), (24.6, 20, 0), (24, 26, 0), (16, b, 0)])
+        p.fill('o', [(9.6, 25.6, 0), (9.6, 21, 0), (12.4, 20, 0), (14.6 + sway * .4, 14, 0), (16.4 + sway * .8, 8 + up, 1), (18.8, 15, 0), (21, 19, 0), (22.8, 17.4, 0), (22.6, 25, 0), (16, 29.4, 0)], o)
+        p.fill('y', [(11.6, 25, 0), (12.6, 21.6, 0), (15.4, 17.4, 0), (16.4 + sway * .5, 13 + up * .6, 1), (18.4, 18.6, 0), (20.6, 21.6, 0), (20.4, 25.4, 0), (16, 28.6, 0)], o)
+        p.fill('Y', [(14, 25.4, 0), (14.6, 22.4, 0), (16.2, 19 + up * .4, 1), (18, 22.6, 0), (18.2, 25.4, 0), (16, 27.4, 0)], o)
+        for x, y in (((22, 6), (10, 8)), ((21, 3), (11, 11)), ((12, 5), (23, 7)), ((11, 2), (22, 9)))[f]: p.rows(x, y, ['o'])
+    else:
+        p.rows(12, 27, ['.d..ddd.', 'ddsddsdd']); p.rows(14, 25, ['ccc.', '.ccc'])
+    log((10.6, 25.4), (19, 30.4)); log((21.4, 25.4), (13, 30.4))
+    if lit: p.rows(14, 27, ['.yoy.', 'oyYyo', '.oyo.'])
+    for x, y, w in ((4.8, 28.4, 3.6), (27.2, 28.4, 3.6), (9, 32.6, 4.2), (16.4, 34, 3.8), (23.6, 32.6, 3.8)): stone(x, y, w)
+    if lit: p.rows(8, 30, ['oo']); p.rows(23, 30, ['oo']); p.rows(15, 32, ['ooo'])
+    return p.tidy().edge('k').out()
+
+
+ROPE = dict(k=INK, r='#d8b070', R='#f4dca0', d='#987040', w='#80583c', W='#b08050', g='#588848', G='#88b050')
+
+
+def snare(k='set'):
+    """Tamsin's snare: a bent sapling holds a loop of rope flat on the path (34x30, middle of the loop at 11,23). k set / sprung (the sapling is upright, the loop hangs)"""
+    p = Pic(34, 30, ROPE)
+    P = lambda *q: [(*c, 0) for c in q]
+    if k == 'set':
+        p.stroke('w', P((30, 28), (30.4, 18), (27, 9), (20, 6), (15.4, 8.6)), 3.4, 1.4); p.stroke('W', P((29, 27), (29.4, 18), (26, 9.4), (20, 5.6)), 1, .8)
+        for x, y, s in ((25, 5, 'GGg'), (18, 3, '.GG'), (30, 11, 'GGg')): p.rows(x, y, [s, 'gg.'])
+        p.stroke('r', P((15.4, 8.6), (15, 14), (15.6, 18.4)), 1.2, 1.2)
+        p.fill('r', P((2, 23), (5, 19.4), (11, 18), (17, 19.4), (20, 23), (17, 26.6), (11, 28), (5, 26.6)))
+        p.stroke('R', P((3, 22), (6, 19.6), (11, 18.8), (15, 19.4)), 1, 1); p.stroke('d', P((5, 26.6), (11, 27.6), (17, 26.4), (19.4, 23.4)), 1, 1)
+        m = p.mask(P((4.4, 23), (6.6, 20.9), (11, 20), (15.4, 20.9), (17.6, 23), (15.4, 25.1), (11, 26), (6.6, 25.1)))
+        p.rows(14, 17, ['dRd', 'RdR'])
+    else:
+        m = None
+        p.stroke('w', P((30, 28), (29.4, 16), (27, 2)), 3.4, 1.4); p.stroke('W', P((29, 27), (28.4, 16), (26.4, 3)), 1, .8)
+        for x, y, s in ((23, 4, 'GGg'), (28, 7, '.GG'), (24, 11, 'GGg')): p.rows(x, y, [s, 'gg.'])
+        p.stroke('r', P((27, 2), (21, 5), (18, 11), (17.6, 16)), 1.2, 1.2)
+        p.stroke('r', P((17, 14), (11.6, 18.6), (11.8, 24), (16.6, 26.6), (21.6, 24), (21.8, 18.6), (17.6, 14)), 1.7, 1.7); p.stroke('d', P((13, 25.4), (17, 27), (21.6, 24.4), (22, 20)), 1, 1)
+        p.rows(16, 12, ['dRd', 'RdR'])
+    p.rows(27, 27, ['.g.w.G.', 'gG.wgG.'])
+    if m is not None: p.a[m] = ' '
+    return p.tidy().edge('k').out()
+
+
+BOXW = dict(k=INK, t='#80583c', T='#a87c54', u='#583828', b='#c89058', B='#e8b87c', d='#8c5c3c', h='#241828', r='#b85038', R='#dc7c50', w='#f8f0e0', g='#e8c050')
+
+
+def nestbox(k='shut'):
+    """Wren's nest box, nailed to a trunk of its own oak (16x24, sits on the trunk of tree 'oak'). k shut / open (the little door swings out: a feather, a list) / fresh (thick new chalk)"""
+    p = Pic(16, 24, BOXW)
+    P = lambda *q: [(*c, 1) for c in q]
+    p.fill('b', P((3, 7), (13, 7), (13, 21), (3, 21))); p.fill('B', P((3, 7), (5, 7), (5, 21), (3, 21))); p.fill('d', P((11.6, 7), (13, 7), (13, 21), (11.6, 21)))
+    p.fill('r', P((8, 1), (15, 7), (15, 9), (1, 9), (1, 7))); p.fill('R', P((8, 1), (8, 3), (2.6, 8), (1, 8), (1, 7)))
+    if k == 'open':
+        p.fill('h', P((5, 11), (11, 11), (11, 20), (5, 20))); p.rows(5, 16, ['..ww..', '.wggw.', 'BwBBwB', 'dBdBdB'])
+        p.fill('B', P((12, 11), (15, 12), (15, 21), (12, 20))); p.rows(13, 15, ['w', '.', 'w'])
+    else:
+        p.rows(6, 10, ['.hh.', 'hhhh', 'hhhh', '.hh.'])
+        if k == 'fresh': p.rows(4, 15, ['w.w.ww.', 'www.w..', 'www.ww.', '.......', 'wwwwwww'])
+        else: p.rows(4, 15, ['w.w.w..', '.w.w.w.', '.......', '.ww.ww.'])
+    return p.edge('k').out()
+
+
+def nest_tree(k='shut'):
+    """an old oak with a high bare trunk, Wren's box on it higher than he can reach alone (36x62, foot at 18,60); k as in nestbox()"""
+    o = props_nature.tree('#58a848'); im = Canvas(36, 62)
+    im.a[:28] = o.a[:28]; im.a[50:62] = o.a[30:42]
+    for y in range(28, 50): im.a[y] = o.a[30 + (y // 3) % 2]
+    for x, y, h in ((17, 31, 5), (19, 53, 3), (16, 54, 3)): im.rect(x, y, 1, h, '#583828')
+    im.blit(nestbox(k), 10, 24); return im
+
+
+THIS = dict(k=INK, g='#4c8850', G='#80b060', l='#b0d080', d='#305c48', p='#8c5c90', P='#b880b0', w='#f8f4f0', W='#ffffff', v='#d0c8dc', b='#a08858')
+
+
+def thistle(bald=False, f=0):
+    """a thistle as tall as Nell (30x42, foot at 15,39). bald: the down is picked, the head is a round bare button. f 0/1: the down breathes, one tuft flies off"""
+    p = Pic(30, 42, THIS, dict(w='v', W='v', v='p'))
+    P = lambda *q: [(*c, 0) for c in q]
+    def leaf(x, y, s, n, dy):         # a jagged leaf: spines on both sides
+        q = [(x, y - 1.6, 0)]
+        for i in range(n): q += [(x + s * (3 + i * 3), y + dy * (i + .4) - 3.6, 1), (x + s * (4 + i * 3), y + dy * (i + .6) - 1.2, 0)]
+        q.append((x + s * (n * 3 + 3), y + dy * n - .8, 1))
+        for i in reversed(range(n)): q += [(x + s * (4 + i * 3), y + dy * (i + .6) + 1, 0), (x + s * (2.6 + i * 3), y + dy * (i + .4) + 3, 1)]
+        q.append((x, y + 1.6, 0)); m = p.fill('g', q)
+        p.stroke('G', [(x + s, y - 1, 0), (x + s * n * 3, y + dy * n - 1.2, 0)], 1.4, 1, m); return m
+    leaf(15, 35, -1, 3, 1); leaf(15, 35, 1, 3, 1)
+    p.stroke('g', P((15, 39.4), (15.6, 30), (15, 17)), 3, 2.4); p.stroke('G', P((14.4, 38), (15, 30), (14.4, 18)), 1, 1)
+    leaf(15, 29, -1, 3, -1.4); leaf(15.4, 27, 1, 3, -1.6)
+    if bald:
+        for x, y, r in ((7.4, 20, 2.6), (23, 18.6, 2.4)): p.stroke('g', P((15, 26), (x, y + 2)), 1.4, 1.4); p.fill('g', P((x - r, y), (x, y - r), (x + r, y), (x, y + r)))
+        c = p.fill('g', P((10.6, 14), (12, 10.6), (15, 9.6), (18, 10.6), (19.4, 14), (17, 18), (13, 18))); p.fill('d', P((17, 10), (20, 12), (20, 18), (14, 19), (17, 15)), c)
+        p.fill('b', P((11.6, 11.6), (15, 9), (18.4, 11.6), (15, 13))); p.rows(12, 13, ['l..l..', '..l..d', '.l.l..']); p.rows(13, 8, ['b.b', '.b.'])
+        p.rows(6, 19, ['bb']); p.rows(22, 17, ['bb'])
+    else:
+        for x, y, r in ((7.4, 20, 3), (23, 18.6, 2.6)):
+            p.stroke('g', P((15, 26), (x, y + 2)), 1.4, 1.4); m = p.fill('w', P((x - r - 1, y - 2), (x, y - r - 2), (x + r + 1, y - 2), (x + r, y + .6), (x - r, y + .6))); p.fill('g', P((x - 2, y), (x + 2, y), (x + 1, y + 3), (x - 1, y + 3)))
+        q = .5 * f; c = p.fill('w', [(4.4 - q, 9.6, 0), (6, 5, 0), (10, 2.6 - q, 0), (15, 1.4 - q, 0), (20, 2.6 - q, 0), (24, 5, 0), (25.6 + q, 9.6, 0), (23, 14, 0), (19, 15.4, 0), (11, 15.4, 0), (7, 14, 0)])
+        p.fill('v', P((22, 5), (27, 7), (27, 14), (19, 17), (10, 17), (9, 14.4), (17, 13.6), (22, 10.6)), c)
+        for x, y in ((8, 6), (13, 4), (18, 5), (11, 9), (16, 8), (20, 9)): p.rows(x, y, ['.v.', 'v.v'])
+        g = p.fill('g', P((11, 14.6), (15, 13.4), (19, 14.6), (18, 18.6), (15, 20), (12, 18.6))); p.rows(12, 15, ['l.l.d.', '.l.l.d', '..l.d.'])
+        if f: p.rows(27, 2, ['w']); p.rows(2, 4, ['w'])
+    return p.tidy().edge('k').out()
+
+
+LOG = dict(k=INK, t='#80583c', T='#a87c54', u='#583828', y='#d8b078', Y='#f0d4a0', z='#a88050', s='#a8a8b8', S='#e0e4ec', h='#c09058', g='#40a048', G='#78d058', l='#c0f080', d='#286848')
+
+
+def holt_log(n=0, axe=True):
+    """Holt's log on its two props, his axe stuck halfway through (40x46, middle of the foot at 20,43). n 0 no sprout, 1 two leaves, 2 a small shoot, 3 a little tree"""
+    p = Pic(40, 46, LOG, dict(g='d', G='d', l='d', d='d'))
+    P = lambda *q: [(*c, 0) for c in q]; C = lambda *q: [(*c, 1) for c in q]
+    b = p.fill('t', [(6, 32, 0), (35, 32, 0), (37, 35, 0), (37, 40, 0), (35, 43, 0), (6, 43, 0)])
+    p.fill('T', P((6, 32), (35, 32), (36, 34.6), (6, 34.6)), b); p.fill('u', P((6, 40.6), (37, 40), (37, 44), (6, 44)), b)
+    for y, x0, x1 in ((36, 12, 20), (38, 16, 31), (37, 26, 34), (39, 11, 14)): p.stroke('u', P((x0, y), (x1, y)), 1, 1, b)
+    e = p.fill('y', P((3, 37.4), (4.4, 33), (7.4, 31.6), (10.4, 33), (11.8, 37.4), (10.4, 42), (7.4, 43.4), (4.4, 42))); p.fill('Y', P((3, 36), (5, 32.6), (8, 32), (8, 35), (5.4, 38)), e)
+    p.rows(5, 35, ['.zzz.', 'z...z', 'z.z.z', 'z...z', '.zzz.'])
+    p.fill('u', C((25, 31), (30, 31), (28, 37)));
+    if axe: p.stroke('h', P((28, 30), (34, 24), (37, 20)), 2.2, 2); p.fill('s', C((24, 27.4), (29, 26), (31, 30), (27.6, 35))); p.fill('S', C((24, 27.4), (26, 27), (28, 33), (27.6, 35)))
+    if n == 1:
+        p.stroke('G', P((17, 33), (17, 28)), 1.4, 1.2)
+        p.fill('G', P((17, 28.6), (13, 28), (11.6, 24.6), (15.4, 25))); p.fill('l', P((17, 28.6), (18.6, 24.4), (22.4, 23.4), (21, 27.4)))
+    elif n == 2:
+        p.stroke('g', P((17, 33), (17.4, 26), (16.6, 17)), 1.8, 1.2)
+        for x, y, s, c in ((17, 29, -1, 'g'), (17.4, 26.6, 1, 'G'), (17, 23.6, -1, 'G'), (17, 20.6, 1, 'l')): p.fill(c, P((x, y), (x + s * 2.6, y - 3.4), (x + s * 7, y - 3.4), (x + s * 4.6, y + .4)))
+        p.fill('l', P((16.6, 18), (14.4, 14.6), (16.6, 11), (18.8, 14.6)))
+    elif n == 3:
+        p.stroke('t', P((17, 33), (17.4, 26), (17, 17)), 3, 2); p.stroke('T', P((16.4, 33), (16.8, 26), (16.4, 17)), 1, 1); p.stroke('t', P((17, 25), (22, 20)), 1.4, 1.2)
+        for x, y, r in ((17, 16.6, 7.6), (10.4, 14.4, 5.6), (24, 14.4, 5.8), (13.4, 8.4, 5.4), (20.8, 8, 5.4), (17, 5.6, 4.2)):
+            m = p.fill('g', P((x - r, y), (x - r * .7, y - r * .7), (x, y - r * .9), (x + r * .7, y - r * .7), (x + r, y), (x + r * .7, y + r * .7), (x, y + r * .85), (x - r * .7, y + r * .7)))
+            p.stroke('d', P((x + r, y - 1), (x + r * .6, y + r * .6), (x - r * .3, y + r * .8)), 1.6, 1, m)
+            p.fill('G', P((x - r * .8, y - .4), (x - r * .4, y - r * .8), (x + r * .4, y - r * .7), (x + r * .1, y), (x - r * .4, y + r * .3)), m); p.stroke('l', P((x - r * .5, y - r * .3), (x + r * .1, y - r * .6)), 1.6, 1, m)
+    return p.tidy().edge('k').out()
+
+
+def poster_ivy(k='vane'):
+    """the poster on its board under ivy: only its last line can be read (20x32, like poster_post)"""
+    im = poster_post(k); p = Pic(20, 32, dict(g='#3c8048', G='#68b050', l='#a8d870', d='#245040', k=INK))
+    seed = [(1, 1), (4, 0), (8, 1), (12, 0), (15, 1), (2, 4), (6, 4), (10, 4), (14, 4), (0, 7), (4, 8), (8, 7), (12, 8), (15, 7), (1, 11), (5, 11), (13, 11), (16, 11), (0, 15), (16, 15), (2, 18), (15, 19), (8, 23), (8, 27)]
+    for i, (x, y) in enumerate(seed): p.rows(x, y, (['Gl.', 'gGG', '.gd'], ['.lG', 'GGg', 'dg.'])[i % 2])
+    im.blit(p.edge('k').out(), 0, 0); return im
+
+
 def build():
     d = osk_drawer
     S('osk_drawer', 16, 20, locked=d(), opening=(8, [d(), d(3), d(6), d(8, 'spoon')]), spoon=d(8, 'spoon'), coat=d(8, 'coat'), fork=d(8, 'fork'), empty=d(8))
@@ -675,9 +942,16 @@ def build():
     S('magpie', 17, 21, idle=(3, [magpie(), magpie(), magpie(tail=1), magpie(), magpie(head=1), magpie(shut=1)]), hop=(8, [magpie(y=1, legs=1), magpie(y=-3, tail=2, legs=2), magpie(y=-5, tail=2, legs=1), magpie(tail=1)]),
       peck=(5, [magpie(head=1), magpie(head=2, tail=1), magpie(head=2, tail=1, shut=1), magpie(head=1)]), shiny=(3, [magpie(shiny=1), magpie(shiny=1), magpie(tail=1, shiny=1), magpie(shiny=1, shut=1)]))
     S('scarf', 8, 13, **{k: scarf(k) for k in SCARVES}, across2=scarf('across', -1), down2=scarf('down', -1))
+    W = (0, 0, 0, 1, 2, 1); S('scarecrow', 15, 39, idle=(3, [scarecrow('d', i) for i in W]), **{v: (3, [scarecrow(v, i) for i in W]) for v in 'dlru'})
+    S('crow', 16, 27, idle=(3, [crow(), crow(), crow(head=1), crow(), crow(shut=1), crow()]), caw=(5, [crow(head=-1), crow('caw', head=-1), crow('caw'), crow()]), peck=(4, [crow(), crow('bow'), crow('bow', shut=1), crow()]),
+      fly=(9, [crow(f'fly{i}') for i in range(4)]))
+    S('bowl', 8, 9, full=dog_bowl(), empty=dog_bowl(False)); S('blackboard', 15, 31, idle=blackboard(), clean=blackboard(False))
+    S('campfire', 16, 29, lit=(8, [campfire(f) for f in range(4)]), out=campfire(0, False)); S('snare', 11, 23, set=snare(), sprung=snare('sprung'))
+    S('nest_tree', 18, 60, **{k: nest_tree(k) for k in ('shut', 'open', 'fresh')}); S('thistle', 15, 39, full=(2, [thistle(f=0), thistle(f=1)]), bald=thistle(True))
+    S('holt_log', 20, 43, **{k: holt_log(i) for i, k in enumerate(('bare', 'sprout', 'shoot', 'tree'))})
     S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
     S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))
-    S('poster_post', 10, 30, **{k: poster_post(k) for k in ('bell', 'moustache', 'over', 'thanks', 'torn', 'vane')})
+    S('poster_post', 10, 30, **{k: poster_post(k) for k in ('bell', 'moustache', 'over', 'thanks', 'torn', 'vane')}, ivy=poster_ivy())
     # the Sea Cave
     pc = pale_crab; walk = lambda: (9, [pc(legs=1), pc(), pc(legs=2), pc()])
     S('pale_crab', 10, 13, idle=(2, [pc(), pc(f=1)]), walk=walk(), wave=(4, [pc('wave'), pc('wave', 1)]), sit=pc('sit'), sit_u=pc('up'), sit_r=pc('side'), sit_l=pc('side', flip=True))

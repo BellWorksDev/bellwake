@@ -22,6 +22,8 @@ tamsin: That'd have had you up that oak by the ankle. You walk like a dropped cr
 nell: I'm looking for the way in. To Rootbell.
 tamsin shut: There isn't one. It closed up, twelve years back. Roots thick as cows.
 tamsin: And if there was, I'd have set a snare in front of it. Go home.
+> set snare_sprung
+: She gives the cord a tug. The loop snaps shut on nothing.
 > go tamsin tamsin_post n
 > wait 30
 > show wren wren_hide
@@ -32,7 +34,6 @@ wren: Is that a crab? Is he *yours*? Does he go in small holes?
 cob shock: I beg your pardon?
 wren happy: Because I know a small hole! Behind the old lodge! Don't tell Tam!
 > go wren wren_lodge fast
-> hide wren
 > set met_tamsin
 > set met_wren
 
@@ -124,6 +125,7 @@ nell: Your turn.
 > card "Little Sorrel" "The first Tidebell rings"
 cob happy: Did you hear? Did you *hear* them all go up? Hundreds! Like starlings!
 > set rootbell_done
+> act 3
 
 ## scene wren_grey
 > music "" 1
@@ -192,6 +194,8 @@ cob: One more knot! Mind the roots!
 // ---------------- Thornwick ----------------
 
 ## talk bram_axe name=Holt sheet=woodsman voice=text_c hushed="act>=16 | act>=10 act<=13"
+? act>=16
+: Holt is grey, with one hand flat on the bark of his own log. It's a tree again. He looks as if he'd just said sorry to it.
 ? act>=16 | act>=10 act<=13
 : Holt's axe is stuck halfway through a log. The log has begun to sprout.
 ? act>=14
@@ -208,6 +212,8 @@ again
 self: Big tree, middle of the wood. That's the Rootbell. I wouldn't.
 
 ## talk elsi name=Elsi sheet=farmwife voice=text_a hushed="act>=16 | act>=10 act<=13"
+? act>=16
+: Elsi has her head tipped back and her mouth open. She had got to the *high* part.
 ? act>=16 | act>=10 act<=13
 : Elsi stands with her basket, as grey as a mushroom, and rather less talkative.
 ? act>=3
@@ -220,6 +226,10 @@ again
 self: High is home, low is wet. My mother walked into the bog humming.
 
 ## talk fenn name="Old Fenn" sheet=gramps voice=text_c hushed="act>=16 | act>=10 act<=13"
+? act>=16 post>=2
+: Old Fenn is grey, with one foot out and his toe pointed. He was showing somebody a step.
+? act>=16
+: Old Fenn is grey, with one hand held up high. He was showing somebody how tall he was in the story.
 ? act>=16 | act>=10 act<=13
 : Old Fenn is grey, and smiling a little. He must have been in the good part of a story.
 ? act>=14 post>=2
@@ -244,6 +254,8 @@ again
 self: That's a joke. It's also what happened.
 
 ## talk rilla name=Rilla sheet=girl voice=text_a hushed="act>=16 | act>=10 act<=13"
+? act>=16
+: Rilla is grey, with one hand on Wren's sleeve. She had just found him.
 ? act>=16 | act>=10 act<=13
 : Rilla has her eyes covered. She is still counting. Nobody is hiding.
 ? act>=14
@@ -261,6 +273,8 @@ again
 self: Don't tell me! ... Is he up something?
 
 ## talk corm name=Corm sheet=woodsman voice=text_b hushed="act>=16 | act>=10 act<=13"
+? act>=16
+: Corm is bent double, with his hands on his knees. He was laughing. Nobody is left to ask what about.
 ? act>=16 | act>=10 act<=13
 : Corm is looking straight up. Whatever he saw coming, he didn't duck.
 ? act>=5
@@ -319,3 +333,28 @@ again
 : *Please keep quiet.* Ivy has grown right across it in a single day. Only the word *Please* is left.
 ?
 : *Please keep quiet. People are resting.* Someone has added, in charcoal: "WHERE". It's the same thing Cob asked.
+
+// The lodge stands shut until its rooms are made.
+## talk door_lodge
+? act>=16
+: The old lodge. The latch hangs halfway between up and down, and will not finish.
+?
+: The old lodge. The door is barred from the inside, and the dust on the step has no footprints in it.
+
+// The burrow in the south-east, two burrbacks beside it. The pin belongs to the small bell on the green.
+## talk burrow_thornwick
+? mended_thornwick
+: The burrow. Somebody has already started on a new collection: one acorn, very round.
+? pin_thornwick
+: Acorns, a bottle stopper, a marble. Your button is right in the middle, like a guest of honour.
+?
+: A burrow, too deep for your arm. Something iron glints at the bottom.
+cob: Say no more. Please. I would rather not hear it described.
+> wait 0.6
+cob: Acorns. A marble. And this. It has a little hammer on it.
+> sfx pickup
+> set pin_thornwick
+nell: Osk's mark! That's the pin of the bell on the green.
+: You roll a button down the hole, so the trade is fair.
+again
+: Acorns, a bottle stopper, a marble, one button. All of them round. There is a plan here.

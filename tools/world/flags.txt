@@ -4,7 +4,8 @@
 pin_bellfield: map pickup, the hanging pin in the magpie's nest at Bellfield
 #burrs: each sheep freed of its burr in Harrowdown adds 1 (5)
 scarecrow_done: map puzzle, all four scarecrows of Harrowdown look at the crow
-pin_thornwick: map pickup, the hanging pin down the burrback burrow at Thornwick
+root_latch: map, the lever in the hollow behind the lodge at Thornwick, reached by Cob's small way; lets the roots of the great tree open
+lodge_latch: map, the lever in the yard under the lodge at Thornwick, reached by Cob's small way
 pin_galewick: map pickup, the hanging pin rattling in the works of the big clock in the Galewick clock house
 #lamps: each of Wick's 12 dead lamps lit with a Toll adds 1; the map also sets lit_1 to lit_12
 lit_1: map, dead lamp 1 of Wick lit with a Toll

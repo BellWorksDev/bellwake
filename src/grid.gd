@@ -35,6 +35,7 @@ var ta: ImageTexture
 var tb: ImageTexture
 var mat: ShaderMaterial
 var dirty := false
+var was := {}                 # cell -> [ground, wall, deco, flags] before a `swap` changed it
 var view := Rect2(0, 0, 320, 180)
 
 const F_SOLID := 1     # something is standing here (placed by props)

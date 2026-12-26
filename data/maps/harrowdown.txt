@@ -54,51 +54,33 @@ H: tile g=grass f=solid
 + 5,24 prop h_log1 solid=0
 + 34,7 prop h_log1 solid=0
 + 2,19 sign sign_harrowdown
-// THE SCARECROWS. Waiting for their kind: a ring beside one turns him a quarter; when all four look the way of to=, scarecrow_done is set.
-// Until then they stand still (delete the prop and the sign when the line above them is opened)
-// + 25,8 scarecrow scarecrow_north dir=l to=d set=scarecrow_done
-+ 25,8 prop scarecrow
-+ 25,8 sign scarecrow_north look=none
-// + 25,25 scarecrow scarecrow_south dir=d to=u set=scarecrow_done
-+ 25,25 prop scarecrow
-+ 25,25 sign scarecrow_south look=none
-// + 16,17 scarecrow scarecrow dir=l to=r set=scarecrow_done
-+ 16,17 prop scarecrow
-+ 16,17 sign scarecrow look=none
-// + 34,17 scarecrow scarecrow_east dir=r to=l set=scarecrow_done
-+ 34,17 prop scarecrow
-+ 34,17 sign scarecrow_east look=none
-// the crow on its post, then the shard it sat on (waiting for the crow's picture)
-// + 25,17 prop crow anim=idle solid=0 high=1 off=0,-14 if="!scarecrow_done"
+// THE SCARECROWS: a ring beside one turns him a quarter; when all four look the way of to=, scarecrow_done is set.
++ 25,8 scarecrow scarecrow_north dir=l to=d set=scarecrow_done
++ 25,25 scarecrow scarecrow_south dir=d to=u set=scarecrow_done
++ 16,17 scarecrow scarecrow dir=l to=r set=scarecrow_done
++ 34,17 scarecrow scarecrow_east dir=r to=l set=scarecrow_done
+// the crow on its post, then the shard it sat on
++ 25,17 prop crow anim=idle solid=0 high=1 off=0,-16 if="!scarecrow_done"
 + 25,17 prop post if="!scarecrow_done"
 + 25,17 chest shard big=1 id=shard_3 if="scarecrow_done"
 // people
 + 8,7 npc ham dir=d
-+ 6,16 npc posy dir=d
++ 7,16 npc posy dir=d
++ 9,16 prop blackboard
 + 11,26 npc wenna dir=r
-// the dog's bowl (waiting for its picture)
-// + 7,7 prop bowl anim=full solid=0
+// the dog's bowl
++ 7,7 prop bowl anim=full solid=0
 // school outside the door: Miss Linnet's chair, and the little ones' chairs (from act 9 two of them are empty: later, when there are children)
-+ 7,15 sign linnet_chair look=chair
++ 6,15 sign linnet_chair look=chair
 + 3,16 prop chair
 + 2,16 prop chair
-// THE FLOCK, eight sheep: five with burrs. Waiting for their kind: a ring near one shakes the burrs off and adds 1 to burrs (only with wool_quest)
+// THE FLOCK, eight sheep: five with burrs: a ring near one shakes the burrs off and adds 1 to burrs (only with wool_quest)
 + 12,24 sign sign_pasture
-// + 5,30 burrsheep add=burrs need=wool_quest
-+ 5,30 prop sheep anim=burr_d solid=22x10 if="!wool"
-+ 5,30 prop sheep anim=graze_r solid=22x10 if="wool"
-// + 15,26 burrsheep add=burrs need=wool_quest
-+ 15,26 prop sheep anim=burr_d solid=22x10 if="!wool"
-+ 15,26 prop sheep anim=graze_r solid=22x10 if="wool"
-// + 17,29 burrsheep add=burrs need=wool_quest
-+ 17,29 prop sheep anim=burr_d solid=22x10 if="!wool"
-+ 17,29 prop sheep anim=graze_r solid=22x10 if="wool"
-// + 24,30 burrsheep add=burrs need=wool_quest
-+ 24,30 prop sheep anim=burr_d solid=22x10 if="!wool"
-+ 24,30 prop sheep anim=graze_r solid=22x10 if="wool"
-// + 30,32 burrsheep add=burrs need=wool_quest
-+ 30,32 prop sheep anim=burr_d solid=22x10 if="!wool"
-+ 30,32 prop sheep anim=graze_r solid=22x10 if="wool"
++ 5,30 burrsheep add=burrs need=wool_quest
++ 15,26 burrsheep add=burrs need=wool_quest
++ 17,29 burrsheep add=burrs need=wool_quest
++ 24,30 burrsheep add=burrs need=wool_quest
++ 30,32 burrsheep add=burrs need=wool_quest
 + 19,25 prop sheep anim=graze_r solid=22x10
 + 21,32 prop sheep anim=graze_d solid=22x10
 + 33,25 prop sheep anim=sleep solid=22x10

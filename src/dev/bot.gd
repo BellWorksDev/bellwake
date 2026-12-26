@@ -63,8 +63,8 @@ func open(c: Vector2i) -> bool:
 	var q := Vector2(c * 16) + Vector2(8, 12)
 	return not w.blocked(pl.box(q), pl) and w.over(q - Vector2(0, 3)) == 0
 
-func goto(c: Vector2i, most := 1500) -> bool:
-	## finds a way over free cells and walks it with the pad
+func way(c: Vector2i) -> Dictionary:
+	## the way over free cells from where she stands to c: each cell's next one; empty if there is none
 	var a := Vector2i((pl.p - Vector2(0, 4)) / 16)
 	var from := {c: c}
 	var q: Array[Vector2i] = [c]
@@ -77,7 +77,13 @@ func goto(c: Vector2i, most := 1500) -> bool:
 			if not from.has(y) and w.grid.inside(y.x, y.y) and (y == a or open(y)):
 				from[y] = x
 				q.append(y)
-	if not from.has(a): return false
+	return from if from.has(a) else {}
+
+func goto(c: Vector2i, most := 1500) -> bool:
+	## finds a way and walks it with the pad
+	var a := Vector2i((pl.p - Vector2(0, 4)) / 16)
+	var from := way(c)
+	if not from: return false
 	while true:
 		var to := Vector2(a * 16) + Vector2(8, 12)
 		while (pl.p - to).abs() > Vector2(1.5, 1.5) or absf(pl.p.x - to.x) > 1.5 or absf(pl.p.y - to.y) > 1.5:

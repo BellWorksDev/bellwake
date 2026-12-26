@@ -48,8 +48,8 @@ H: tile g=grass f=solid
 // waiting for their maps (give the other map's door the id written here, or change it here)
 // + 0,23 door marshgate/east id=west dir=l how=edge size=1x2
 // + 10,35 door south_shore/north id=south dir=d how=edge size=2x1
-// waiting for its kind (the picture is there: sheet waterwheel, 52x58, anims turn, still, dry): the wheel. It turns unless mill_pond is set
-// + 32,20 waterwheel shard=5 stop="mill_pond"
+// the wheel turns, with shard 5 on one paddle, until mill_pond is set
++ 32,20 waterwheel shard=5 stop="mill_pond"
 // the mill; its door stays shut until the interior is made
 + 27,17 prop h_log1 solid=0
 + 27,17 sign door_mill look=none
@@ -71,7 +71,7 @@ H: tile g=grass f=solid
 + 23,11 prop frog anim=sit solid=0 if="mill_pond act<16"
 + 29,18 sign mill_bell_door look=smallbell if="mill_bell_back"
 // people
-+ 26,19 npc berta dir=d
++ 26,18 npc berta dir=d
 + 20,9 npc corin dir=r
 + 17,22 sign poster_millbrook look=poster_post:vane if="act<5"
 // animals and things of the yard

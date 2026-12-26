@@ -45,6 +45,10 @@ func with(id: String) -> void:
 		return
 	push_error("talk: nothing to say for '%s'" % id)
 
+func steps(st: Array) -> void:
+	## a few steps the game itself asks for, such as a find
+	if not busy: await _play(st, "")
+
 func play_scene(id: String, once := "") -> void:
 	## a scene of scenes.json; `once` = the key it is remembered under when it is over
 	if busy: return

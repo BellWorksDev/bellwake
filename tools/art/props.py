@@ -141,6 +141,14 @@ def door(kind, op=False):
         im.ellipse(16, 17, 8, 8, INK); im.ellipse(16, 17, 6.6, 6.6, '#68b0e8'); im.ellipse(16, 17, 4.4, 4.4, r[1]); im.ellipse(16, 17, 2.4, 2.4, '#c8f0f8')
     return im
 
+def way():
+    # an open gate: only posts and lintel, the floor of the passage shows through
+    im = Canvas(32, 32)
+    for x in (0, 27): im.rect(x, 0, 5, 32, INK); im.rect(x + 1, 1, 3, 30, ST[3]); im.rect(x + 1, 1, 1, 30, ST[5])
+    im.rect(0, 0, 32, 6, INK); im.rect(1, 1, 30, 3, ST[4]); im.rect(1, 3, 30, 1, ST[2])
+    for x in range(6, 27, 4): im.rect(x, 5, 2, 3, IR[3]); im.rect(x, 7, 2, 1, INK)
+    return im
+
 def stairs(up):
     im = Canvas(32, 32); im.rect(0, 0, 32, 32, INK)
     for i in range(6):
@@ -277,10 +285,6 @@ def kite(f, col='#e05048'):
     im = Canvas(32, 34); o = f; im.poly([(16, 0 + o), (28, 11 + o), (16, 24 + o), (4, 11 + o)], INK); im.poly([(16, 2 + o), (26, 11 + o), (16, 11 + o)], col); im.poly([(16, 2 + o), (6, 11 + o), (16, 11 + o)], '#f8d060'); im.poly([(6, 11 + o), (16, 22 + o), (16, 11 + o)], col); im.poly([(26, 11 + o), (16, 22 + o), (16, 11 + o)], '#5898d8')
     for i in range(9): im.put(16 + int(3 * math.sin(i * .9 + f * 3)), 24 + o + i, '#f8f0e0' if i % 3 else col)
     return im
-def scarecrow():
-    im = Canvas(26, 34); im.rect(12, 14, 3, 20, INK); im.rect(13, 14, 1, 19, WD[4]); im.rect(1, 14, 24, 4, INK); im.rect(2, 15, 22, 2, WD[3]); im.poly([(6, 12), (20, 12), (21, 26), (5, 26)], INK); im.poly([(7, 13), (19, 13), (20, 25), (6, 25)], '#a85848'); im.rect(9, 19, 4, 4, '#d8a048'); im.ellipse(13, 8, 5, 5, INK); im.ellipse(13, 8, 4, 4, '#e0c078'); im.poly([(5, 6), (21, 6), (13, 0)], INK); im.poly([(8, 5), (18, 5), (13, 1)], '#806040'); im.put(11, 8, INK); im.put(15, 8, INK); im.line(11, 10, 15, 10, INK)
-    for x in (2, 23): im.line(x, 14, x, 20, '#e8c868', 2)
-    return im
 def stall(col):
     im = Canvas(48, 44); r = ramp(col, 5); im.rect(3, 12, 3, 31, INK); im.rect(4, 12, 1, 30, WD[4]); im.rect(42, 12, 3, 31, INK); im.rect(43, 12, 1, 30, WD[4]); im.rect(2, 26, 44, 17, INK); im.rect(3, 27, 42, 5, WD[5]); im.rect(3, 32, 42, 10, WD[3])
     for x in range(5, 44, 6): im.rect(x, 32, 1, 10, WD[1])
@@ -396,7 +400,7 @@ def main():
     one('post', post(), oy=20); S('vane_prop', 16, 31, r=vane(0), d=vane(1), l=vane(2), u=vane(3)); one('crabhole', crabhole(), oy=10); one('crackwall', crackwall(), oy=8)
     S('brazier', 8, 27, lit=(8, [brazier(f) for f in range(4)]), out=brazier(0, False), blue=(8, [brazier(f, True, True) for f in range(4)]))
     S('chest', 8, 16, shut=chest(0), open=chest(1)); S('bigchest', 16, 26, shut=chest(0, True), open=chest(1, True))
-    S('door', 16, 32, plain=door('plain'), lock=door('lock'), boss=door('boss'), shut=door('shut'), seal=door('seal'), open=door('plain', True), bossopen=door('boss', True))
+    S('door', 16, 32, plain=door('plain'), lock=door('lock'), boss=door('boss'), shut=door('shut'), seal=door('seal'), open=door('plain', True), way=way(), bossopen=door('boss', True))
     S('stairs', 16, 32, up=stairs(1), down=stairs(0)); one('ladder', ladder(), oy=8)
     S('cave', 24, 40, idle=cave(), ash=cave('#786870'), snow=cave('#a0b0c8'), moor=cave('#a89078'))
     S('crate', 8, 18, idle=crate(), iron=crate(True)); one('barrel', barrel(), oy=17); S('pot', 7, 14, idle=pot(), blue=pot('#6888b8')); one('iceblock', iceblock(), oy=18)
@@ -406,7 +410,7 @@ def main():
     S('flowers', 8, 14, red=flowers('#e85058', '#f8d058'), blue=flowers('#6888e8', '#f0f0f8'), pink=flowers('#f090c0', '#a870d8')); S('bed', 10, 30, red=bed('#c04858'), blue=bed('#4870b0'), green=bed('#488858'))
     S('table', 16, 20, idle=table(), food=table(32, 'food'), book=table(32, 'book'), tools=table(32, 'tools')); one('stool', stool(), oy=11); S('shelf', 16, 31, books=shelf(0), jars=shelf(1), bells=shelf(2))
     S('stove', 12, 33, idle=(4, [stove(0), stove(1)])); one('counter', counter(), oy=21); one('anvil', anvil(), oy=17); S('rug', 24, 16, red=rug('#b84050'), blue=rug('#4860a8'), green=rug('#488060')); one('nets', nets(), oy=27)
-    S('buoy', 8, 22, idle=(2, [buoy(0), buoy(1)])); one('boat', boat(), oy=22); S('kite', 16, 32, idle=(4, [kite(0), kite(1)]), blue=(4, [kite(0, '#5868d0'), kite(1, '#5868d0')])); one('scarecrow', scarecrow(), oy=32)
+    S('buoy', 8, 22, idle=(2, [buoy(0), buoy(1)])); one('boat', boat(), oy=22); S('kite', 16, 32, idle=(4, [kite(0), kite(1)]), blue=(4, [kite(0, '#5868d0'), kite(1, '#5868d0')]))
     S('stall', 24, 41, red=stall('#d04848'), blue=stall('#4878c0'), green=stall('#48985c')); one('hay', hay(), oy=17); one('clothes', clothes(), oy=26); one('pier', pier(), oy=17)
     S('drop', 6, 11, chime=chime(), brass=(8, [coin(BR, w) for w in (5.6, 4, 1.6, 4)]), silver=(8, [coin(ramp('#b0b8d0', 6), w) for w in (5.6, 4, 1.6, 4)]), gold=(8, [coin(GD, w) for w in (5.6, 4, 1.6, 4)]))
     S('get', 8, 14, shard=shard(), key=key()); S('tongue', 8, 21, idle=tongue(), song=tongue(ramp('#68b8d8', 6)), mercy=tongue(GD))
