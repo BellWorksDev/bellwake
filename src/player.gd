@@ -11,6 +11,7 @@ const CHARGE_T := 40
 
 var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land cob (waits for Cob)
 var sn := 0                           # ticks in this state
+var blown := -9                       # the last tick a Wind moved her
 var face := Vector2.DOWN
 var inv := 0                          # ticks nothing can hurt her
 var safe := Vector2.ZERO              # where a fall puts her back
@@ -270,7 +271,7 @@ func _floor() -> void:
 	var k := w.over(p - Vector2(0, 3))
 	if st == "swim" and k != 1: to("walk")
 	if k == 0:
-		if w.t % 10 == 0 and st == "walk" and free_at(p): safe = p
+		if w.t % 10 == 0 and st == "walk" and w.t - blown > 2 and free_at(p): safe = p       # never where a wind would carry her in again
 	elif k == 1:
 		if Game.gear("eelskin"):
 			if st != "swim": to("swim"); w.puff("splash", "idle", p)

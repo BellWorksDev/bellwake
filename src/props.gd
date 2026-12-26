@@ -15,6 +15,8 @@ static func make(k: String, en := {}) -> Actor:
 		"door": return Door.new()
 		"fall": return Fall.new()
 		"lever": return Lever.new()
+		"vane": return Vane.new()
+		"wind": return Wind.new()
 		"switch": return Switch.new()
 		"plate": return Plate.new()
 		"crate": return Crate.new()
@@ -292,6 +294,124 @@ class Lever extends Thing:
 	func on_send(v: bool) -> void:
 		play("on" if v else "off")
 		Snd.sfx("lever", 0.0, 1.0 if v else 0.9)
+
+class Vane extends Thing:
+	## a weathervane: a gust turns it to the way it blows, and it stays so. It sends while it points at `to=`. It starts the
+	## opposite way, or as dir= says; with set=NAME (no @) it stands as she left it. The clapper only makes it shiver.
+	const ROUND := ["u", "r", "d", "l"]
+	const STEP := 5                           # ticks from one quarter to the next
+	var way := 0                              # where it points, index into ROUND
+	var goal := 0
+	var from := 0
+	var turn := 0                             # ticks left of the turning
+	var shiver := 0
+	var px := 0.0
+	func setup() -> void:
+		super()
+		px = pic.x
+		goal = ROUND.find(e.get("to", "u"))
+		from = ROUND.find(e.dir) if e.has("dir") else (goal + 2) % 4
+		var k: String = e.get("set", "@")
+		on = not k.begins_with("@") and Game.flag(k)
+		way = goal if on else from
+		play(ROUND[way])
+	func on_gust(d: Vector2) -> bool:
+		var n := ROUND.find("r" if d.x > 0 else "l") if absf(d.x) > absf(d.y) else ROUND.find("d" if d.y > 0 else "u")
+		if n == way:
+			if turn == 0: shake()
+			return true
+		aim(n)
+		return true
+	func aim(n: int) -> void:
+		var q := posmod(n - way, 4)
+		way = n
+		turn = STEP * (2 if q == 2 else 1)
+		if q == 2: play(ROUND[posmod(way - 1, 4)])          # half round goes by way of the quarter between
+		Snd.sfx("vane_turn")
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "clapper": return false
+		if turn == 0: shake()
+		return true
+	func shake() -> void:
+		shiver = 16
+		Snd.sfx("vane_spin", -6.0)
+	func tick() -> void:
+		if turn > 0:
+			turn -= 1
+			if turn == 0:
+				play(ROUND[way])
+				if (way == goal) != on: send(way == goal)
+				elif on and e.has("time"): left = int(e.time)
+		if shiver > 0:
+			shiver -= 1
+			pic.x = px + [0, 1, 0, -1][shiver / 2 % 4]
+	func on_send(v: bool) -> void:
+		if v or way != goal: return           # its time= is over: back it swings
+		aim(from)
+
+class Wind extends Actor:
+	## a draught over size= cells that blows the way dir= while open= is true (always, without open=). force=1 slows her against
+	## it and carries her aside; force=2 lets nobody through against it, not even in a dash. It moves foes and Cob as well.
+	const WALK := [0.7, 2.3]                  # pixels a tick, by force
+	const DASH := [0.7, 3.6]                  # while she dashes against it
+	const FOE := [0.4, 1.4]
+	const RISE := 16                          # ticks until it is there, or gone
+	const FREE := ["cob", "line", "held", "zip"]      # she stands fast, or something else moves her
+	var d := Vector2.DOWN
+	var area := Rect2()
+	var f := 0
+	var gale := 0                             # 0..RISE
+	var blows := true
+	func setup() -> void:
+		var s: PackedStringArray = e.get("size", "1x1").split("x")
+		area = Rect2(Vector2(e.x, e.y) * World.T, Vector2(int(s[0]), int(s[1])) * World.T)
+		d = Vector2(World.DIRS[e.get("dir", "d")])
+		f = clampi(int(e.get("force", 1)), 1, 2) - 1
+		blows = not e.has("open")
+		gale = RISE if blows else 0
+		p = area.position
+		z_index = 8
+	func on_open(v: bool, quiet: bool) -> void:
+		blows = v
+		if quiet: gale = RISE if v else 0
+		else: Snd.sfx("wind_gust", 0.0 if v else -6.0, 1.0 if v else 0.8)
+	func deep(a: Actor) -> float:
+		## how far it can carry this one before the draught ends; 0 = not in it
+		var q := a.p - Vector2(0, 3)
+		if not area.has_point(q): return 0.0
+		return absf(((area.end if d.x + d.y > 0 else area.position) - q).dot(d))
+	func tick() -> void:
+		gale = clampi(gale + (1 if blows else -1), 0, RISE)
+		if gale > 0 or at % 8 == 0: queue_redraw()
+		if gale < RISE / 2: return
+		var o := w.pl
+		var n := deep(o)
+		if n > 0 and not o.busy() and not o.st in FREE:
+			var k: float = DASH[f] if o.st == "hop" and o.kv.dot(d) < 0 else WALK[f]
+			o.blown = w.t
+			o.move(d * minf(k, n))
+			if at % 80 == 1: Snd.sfx("wind_gust", -10.0 if f == 0 else -5.0)
+		for a in w.acts:
+			if a.gone or a.solid or a == o: continue
+			if a.team != 2 and not a is Cob or a.e.get("k", "") == "boss": continue
+			n = deep(a)
+			if n > 0: a.move(d * minf(FOE[f] if a.team == 2 else WALK[f], n))
+	func _draw() -> void:
+		if gale == 0: return
+		var along := absf(area.size.dot(d))
+		var side := d.orthogonal().abs()
+		var broad := int(area.size.dot(side))
+		var base := Vector2.ZERO if d.x + d.y > 0 else -d * (along - 1)
+		var sp := 2.5 + f * 2.0
+		for i in int(area.size.x * area.size.y / 256.0) + 2:
+			var way := at * sp + i * 53.0
+			var lap := int(way / (along + 24.0))
+			var s := fmod(way, along + 24.0) - 12.0
+			var o := side * ((i * 23 + lap * 37) % broad)
+			var c := Color(0.95, 0.97, 1.0, (0.75 if i % 3 else 0.45) * gale / RISE)
+			for k in 7 + f * 3:
+				var l := roundf(s) - k
+				if l >= 0 and l < along: draw_rect(Rect2(base + d * l + o, Vector2.ONE), c)
 
 class Swap extends Actor:
 	## the cells of size= are the tile CHAR while open= is true. Water runs out from the banks inward and comes back from the middle;

@@ -349,6 +349,15 @@ func strike(area: Rect2, h: Actor.Hit, seen := {}) -> int:
 			if a.on_hit(h): n += 1
 	return n
 
+func blow(area: Rect2, d: Vector2, by: Actor, seen := {}) -> int:
+	## a gust: no blow, nothing breaks from it. Each thing in the area answers once (`seen`); returns how many did
+	var n := 0
+	for a in acts.duplicate():
+		if a == by or a.gone or seen.has(a) or not area.intersects(a.body()): continue
+		seen[a] = true
+		if a.on_gust(d): n += 1
+	return n
+
 func toll(from: Vector2, radius: float) -> void:
 	var r := Fx.Ring.new()
 	r.max_r = radius

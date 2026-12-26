@@ -44,6 +44,7 @@ func setup() -> void: pass
 func tick() -> void: pass
 func on_hit(_h: Hit) -> bool: return false
 func on_toll(_from: Vector2) -> void: pass
+func on_gust(_d: Vector2) -> bool: return false          # a gust of the Bellows reaches it, blowing the way d (one of four)
 func on_push(_d: Vector2) -> void: pass
 func weight() -> int: return 0                         # on a floor plate: 0 nothing, 1 a body, 2 a crate
 func can_use() -> bool: return false

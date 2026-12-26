@@ -1244,19 +1244,22 @@ def rootbell_tree(t=0.):
 
 
 def root_gate(t=0.):
-    """a doorway grown of roots for the Rootbell Hollow (32x32, two cells, like the other dungeon doors). t 0 = roots knotted across it, 1 = drawn aside: only the frame stays, the floor shows through"""
+    """a doorway grown of roots for the Rootbell Hollow (48x32: the opening is the two cells in the middle, x 8 to 39, the posts stand on the wall beside it).
+    t 0 = roots knotted across it, 1 = drawn aside: only the frame stays, the floor shows through and nothing covers the way below the lintel"""
     from beasts import limb, tuft
-    p = Pic(32, 32, {'1': '#d8a870', '2': '#a07048', '3': '#704838', '4': '#483038', '5': '#2c1c30', 'g': '#b0c058', 'h': '#688840', 'i': '#3c5840', 'k': '#160c1a'},
+    p = Pic(48, 32, {'1': '#d8a870', '2': '#a07048', '3': '#704838', '4': '#483038', '5': '#2c1c30', 'g': '#b0c058', 'h': '#688840', 'i': '#3c5840', 'k': '#160c1a'},
             {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'g': 'i', 'h': 'i', 'i': 'k'})
     e = t * t * (3 - 2 * t)
-    limb(p, ((28, 31), (28.4, 18), (27.6, 7), (20, 3.6), (9, 3)), 6, 3.4, '2345'); limb(p, ((3.6, 31), (3.4, 18), (4.4, 6), (13, 3), (25, 3.6)), 6.4, 3, '1234')
-    # shut: three from each side, crossed; drawn aside they lie along the posts
-    for q, s, c in ((((5, 8), (13, 12), (19, 19), (27, 23)), -1, '2345'), (((27, 8), (19, 11), (13, 18), (5, 22)), 1, '2345'), (((5, 17), (12, 20), (18, 25), (26, 30)), -1, '1234'),
-                    (((27, 16), (20, 20), (13, 25), (6, 30)), 1, '2345'), (((9, 4), (13, 10), (14, 20), (18, 30)), -1, '1234'), (((22, 4), (19, 11), (17.6, 20), (12, 30)), 1, '1234')):
-        x0 = 16 + s * 10.6; away = ((x0, q[0][1]), (x0 + s * .8, q[0][1] + 5), (x0 - s * .4, q[0][1] + 9), (x0 + s * 1.4, min(30, q[0][1] + 13)))
+    # the frame: two trunks that reach for each other over the way
+    limb(p, ((43.6, 31), (43.4, 20), (44, 11), (41, 4.6), (31, 2.8), (17, 4.2)), 5.6, 2.6, '1234')
+    limb(p, ((4, 31), (4.4, 20), (3.6, 11), (7, 4.2), (17, 2.6), (31, 4)), 5.6, 2.6, '1234')
+    # shut: three from each side, crossed; drawn aside they lie on the posts
+    for q, s, c in ((((8, 7), (18, 11), (28, 18), (41, 22)), -1, '2345'), (((40, 7), (30, 10), (19, 17), (7, 21)), 1, '2345'), (((7, 16), (17, 19), (28, 25), (40, 30)), -1, '1234'),
+                    (((41, 15), (31, 19), (19, 25), (8, 30)), 1, '2345'), (((14, 4), (20, 10), (20, 20), (27, 30)), -1, '1234'), (((34, 4), (28, 11), (27, 20), (20, 30)), 1, '1234')):
+        x0 = 24 + s * 19.6; y0 = q[0][1] + 2; away = ((x0, y0), (x0 + s * 1.2, y0 + 5), (x0 - s * .6, y0 + 9), (x0 + s * .8, min(30, y0 + 13)))
         z = [(a + (x - a) * (1 - e), b + (y - b) * (1 - e)) for (a, b), (x, y) in zip(away, q)]
-        limb(p, z, 4.6 - e * 1.6, 2.2 - e * .6, c)
-    for x, y, w, h, c in ((6, 4, 4.6, 5, 'ghi'), (25.6, 4.4, 4, 5, 'hii')): tuft(p, x, y, w, h, *c)
+        limb(p, z, 4.8 - e * 2.2, 2.4 - e * .9, c)
+    for x, y, w, h, c in ((8, 4.6, 5, 5, 'ghi'), (39.6, 5, 4.6, 5, 'ghi')): tuft(p, x, y, w, h, *c)
     return p.tidy().edge('k').out()
 
 
@@ -1422,7 +1425,7 @@ def build():
     S('song_seam', 16, 14, still=song_seam(), glimmer=(8, [song_seam(i) for i in (1, 2, 3, 4, 5, 6)] + [song_seam()] * 14), cut=song_seam(0, 1))
     S('hollow_log', 14, 24, idle=hollow_log(), left=hollow_log(True))
     S('hollow_root', 16, 16, idle=hollow_root())
-    S('root_gate', 16, 32, shut=root_gate(0), opening=(8, [root_gate(v) for v in (.3, .55, .8, 1)]), open=root_gate(1))
+    S('root_gate', 24, 32, shut=root_gate(0), opening=(8, [root_gate(v) for v in (.3, .55, .8, 1)]), open=root_gate(1))
     for k in ('high', 'low'): S('singcap_' + k, 14, 31, still=singcap(k), sing=(7, [singcap(k, f) for f in (1, 2, 2, 3)]))
     S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
     S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))
