@@ -1,0 +1,116 @@
+// Bellfield (DESIGN, act 2; "How the world changes" in docs/WORLD.md). South: Saltry road. West: Thornwick. North: Old Road. East: Harrowdown. South-west: Millbrook.
+// One idea: the stones on the hill hum a tune; whoever rings it back opens the hill.
+//   first visit  the square, the fields, the stones in the clearing north-west
+//   seen early   the islet in the river (36,26, Eelskin), the cracked mound north-east (70,8, Burstfish), the ledge south-east (pit 68,29, Bellows)
+// WRITTEN SO FAR: ground, doors, houses, marks, people and signs. Stones, scenes, secrets, foes: plan in docs/handoff/world.md
+@map bellfield unit=20x12 theme=town music=bellfield title="Bellfield"
+@room fields at=0,0 size=4x3
+##################################~~~~########################::################
+##################################~~~~########################::################
+###..#..%%%%%%%%%%%%%%%%%%%%%%%%#.~~~~.####...#.*##..#.#.#..#.::.####......#..##
+##....%%%%%%%%%%%%%%%%%%%%%%%%%%%..~~~~....*.........*........::...%%%%%%%....##
+##...%%%%%%%%%%%%%%%%%%%%%%%%%%%%..~~~~.....www.............**::.%%%%%%%%%%%..##
+###..%%%%%%%%%%%%%%%%%%%%%%%%%%%%..~~~~.....ww......www.......::%%%%%===%%%%%###
+###..%%%%%%%%%%%%%%%%%%%%%%%%%%%%..~~~~*..............*.......::%%%%%===%%%%%.##
+##...%%........................%%.~~~~.......*................::.%%%%===%%%%..##
+##...%%.....,,,,,,,,,,,,,,,,,..%%.~~~~..............*.....*...::..%%%%,%%%%...##
+##...%%.....,,,,,,,,,,,,,,,,,..%%.~~~~........................::..ww.........###
+##...%%.....,,,,,,,,,,,,,,,,,..%%~~~~........HHHHH...HHHHH.www::.............###
+###..%%%%..........::........%%%%~~~~........HHHHH...HHHHH....::..............##
+##...%%%%..........::........%%%%~~~~....*..*HHcHH...HcHHH....::HHHHH.........##
+###............*...::...www......~~~~.........ccccccccccccccc.::HHHHH.........##
+##.................::...www.......~~~~.....*..ccccccccccccccc.::H:HHH........###
+###................::.............~~~~........ccccccccccccccc.::.:............##
+##.................::...........ww~~~~........ccccccccccccccc.::.:..*.........##
+::::::::::::::::::::::::::::::::::====::::::::ccccccccccccccc:::::::::::::::::::
+::::::::::::::::::::::::::::::::::====::::::::ccccccccccccccc:::::::::::::::::::
+###..........*::.........**.......~~~~........ccccccccccccccc.......*.........##
+##......www...::...*..............~~~~.....*..ccccccccccccccc.....FWWWWWWWWF..##
+###.FWWWWWWWF.::..FWWWWWWWWF......~~~~...........::...............FWWWWWWWWF.###
+###.FWWWWWWWF.::..FWWWWWWWWF.....~~~~~~~..HHHHH..::..HHHHH........FFFFFFFFFF..##
+###.FFFFFFFFF.::..FFFFFFFFFF....~~~~~~~~~.HHHHH..::..HHHHH........FWWWWWWWWF..##
+##..FWWWWWWWF.::..FWWWWWWWWF...~~~~~~~~~~.H:HHH..::..HH:HH........FWWWWWWWWF..##
+##..FWWWWWWWF.::..FWWWWWWWWF..~~~~~~~~~~~~.:::::::::::::.....................###
+##........ww..::..FFFFFFFFFF.~~~~~~...~~~~.......::............%%%%%%%%%%%%%%%##
+###...........::..FWWWWWWWWF.~~~~~~...~~~~~~~~~~~==~~~~~~~~~...%%%%%%%%%%%%%%%##
+###.FWWWWWWWF.::.............~~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~..%%%%%%%ddddd%%%##
+###.FWWWWWWWF.::..............~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~..dddddooddddd%%%##
+###.FFFFFFFFF.::.............~~~~~~~~~~~.........::.......~~~..dddddooddddd%%%##
+##..FWWWWWWWF.::..........~~~~~~~~~~~............::...ww..~~~..%%%%%%%ddddd%%%##
+##............::.....*....~~~~...............*...::...ww..~~~..%%%%%%%%%%%%%%%##
+##....#.##.#..::#..##..#..~~~~##.#...##...##.#..#::......#~~~##%%%%%%%%%%%%%%%##
+##############::##########~~~~###################::#######~~~###################
+##############::##########~~~~###################::#######~~~###################
+H: tile g=grass f=solid
++ 49,33 start
++ 49,35 door saltry_road/north id=south dir=d how=edge size=2x1
+// waiting for their maps (give the other map's door the id written here, or change it here)
+// + 62,0 door old_road/south id=north dir=u how=edge size=2x1
+// + 0,17 door thornwick/east id=west dir=l how=edge size=1x2
+// + 79,17 door harrowdown/west id=east dir=r how=edge size=1x2
+// + 14,35 door millbrook/north id=mill dir=d how=edge size=2x1
+// + the caves in the hill (bellfield_caves/c1 to c4), one for each stone tune
+// h_log2 has its door 14 px left of its middle, off=14,0 puts the door on the door cell
+// houses: Hobb the reeve, Miri's bakery, Tibb, Kit, Odo. Their doors stay shut until the interiors are made
++ 47,12 prop h_log1 solid=0
++ 54,12 prop h_log2 off=14,0 solid=0
++ 43,24 prop h_log2 off=14,0 solid=0
++ 55,24 prop h_log1 solid=0
++ 65,14 prop h_log2 off=14,0 solid=0
+// marks for the scenes and the map quest
++ 53,18 mark bellfield_square
++ 63,17 mark bellfield_east
++ 20,9 mark stones
+// ---- step 2: people and signs ----
+// what one sees from the doorstep, until the interiors are made
++ 47,12 sign door_hobb look=none
++ 54,12 sign door_miri look=none
++ 43,24 sign door_tibb look=none
++ 55,24 sign door_kit look=none
++ 65,14 sign door_odo look=none
+// shutters over the windows, origin = middle of the glass
++ 47,12 prop shutters off=-19,-15 solid=0 anim=closed if="act<3"
++ 47,12 prop shutters off=15,-15 solid=0 anim=closed if="act<3"
++ 55,24 prop shutters off=-19,-15 solid=0 anim=closed if="act<3"
++ 55,24 prop shutters off=15,-15 solid=0 anim=closed if="act<3"
++ 54,12 prop shutters off=38,-15 solid=0 anim=closed if="act<3"
++ 43,24 prop shutters off=38,-15 solid=0 anim=closed if="act<3"
++ 65,14 prop shutters off=38,-15 solid=0 anim=closed if="act<3"
+// people
++ 52,15 npc verger_b dir=d if="act<=2 !verger_gone"
++ 48,14 npc hobb dir=d
++ 55,14 npc miri dir=d
++ 25,10 npc odo dir=l
++ 57,20 npc kit dir=r
++ 58,20 prop barrel solid=12x8
++ 45,25 npc tibb dir=d
+// Kit's frog keeps its colour in the grey time
++ 59,20 prop frog anim=sit solid=0 if="act<16"
++ 59,20 prop frog anim=open solid=0 if="act>=16"
+// the little bell on its crooked post
++ 53,17 sign bell_bellfield look=smallbell
++ 51,20 sign sign_bellfield
++ 40,15 sign fair_stall look=stall:green
++ 12,9 sign stone_verse look=milestone:mossy
+// Vane's posters: all of them until act 5, then only the Reeve's; from act 14 the last one is a hat
++ 45,13 sign poster_bellfield look=poster_post:vane if="act<14"
++ 57,13 sign poster_bellfield look=poster_post:vane if="act<5"
++ 47,25 sign poster_bellfield look=poster_post:vane if="act<5"
++ 53,25 sign poster_bellfield look=poster_post:vane if="act<5"
++ 67,15 sign poster_bellfield look=poster_post:vane if="act<5"
++ 47,18 sign poster_bellfield look=goose:hat if="act>=14"
+// geese
++ 47,18 prop goose anim=idle solid=14x8 if="act<14"
++ 49,19 prop goose anim=peck solid=14x8
++ 57,16 prop goose anim=idle solid=14x8
++ 42,20 prop goose anim=peck solid=14x8
+// small things and trees
++ 60,13 prop flowers anim=pink solid=0
++ 50,13 prop flowers anim=red solid=0
++ 57,25 prop flowers anim=blue solid=0
++ 71,16 prop clothes solid=0
++ 58,12 prop barrel solid=12x8
++ 8,14 prop tree anim=oak
++ 28,15 prop tree anim=oak
++ 41,10 prop tree anim=oak
++ 55,31 prop tree anim=oak

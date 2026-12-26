@@ -42,7 +42,7 @@
 ##################~~~~##################
 + 39,8 door saltry/west id=east dir=r how=edge size=1x2
 // waiting for their maps
-// + 9,0 door bellfield/south id=north dir=u how=edge size=2x1
++ 9,0 door bellfield/south id=north dir=u how=edge size=2x1
 // + 0,23 door millbrook/east id=west dir=l how=edge size=1x2
 + 37,8 start
 + 33,7 sign sign_road_east

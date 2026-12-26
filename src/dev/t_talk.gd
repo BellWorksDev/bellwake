@@ -39,7 +39,7 @@ func play() -> void:
 	ok(bad == 0 and all > 500, "%d boxes fit 3 lines" % all)
 	var pim: Actor = await to("pim")
 	ok(tk.busy == 1 and m.hold == 1 and bx.on, "A in front of Pim opens the box, the world stands still")
-	ok(bx.who.portrait == "p_pim" and bx.pr.size == Vector2(48, 48), "portrait of 48")
+	ok(bx.who.portrait == "p_pim" and bx.pr.size == Vector2(Art.S.p_pim.w, Art.S.p_pim.h), "portrait in the size of its sheet")
 	ok(pim.an == "idle_d", "he turns to her")
 	await wait(4)
 	ok(not bx.full() and bx.n > 0, "letters come one after another")

@@ -187,6 +187,51 @@ again
 ?
 : Cut into the smallest stone: "Four of us listen. Say back what we say. We were lonely before you were clever."
 
+// seen from the doorstep, until the houses have rooms
+## talk door_hobb
+? act>=16
+: A grey room, a grey desk. The stamp hangs in the air an inch above the paper.
+? act>=14
+: The Reeve's desk is empty. A notice on the door says: "OUT. MAKING NOISE. BY ORDER."
+? act>=9
+: Letters in a neat pile, all to Reedmouth. No answers beside them.
+?
+: The Reeve's office. A stamp, a stove, and a carpet laid three deep so that nobody can hear him pace.
+
+## talk door_miri
+? act>=16
+: The buns on the rack are grey. They still smell very faintly of cinnamon.
+? act>=5
+: Warm air and cinnamon. On the counter lies a letter that begins "Dear sister, speak up".
+? act>=3
+: The bakery. A whole tray of buns lies on the floor, and nobody seems to mind.
+?
+: The bakery. The dough has been covered with four cloths, because it was rising too loudly.
+
+## talk door_tibb
+? act>=16
+: The needles lie crossed on the chair. The wool on them is grey.
+? act>=14
+: The basket by the chair is empty. There is not one scrap of wool left in the house.
+? act>=9
+: The scarf comes off the needles, crosses the floor and goes out past your feet.
+?
+: A chair, a lamp and a basket of wool. The knitting has no end yet, and Mother Tibb is in no hurry.
+
+## talk door_kit
+? act>=16
+: Two bowls on a grey table. A third, on the floor, is just the size for a frog.
+? act>=5
+: On a nail by the door hangs a ball of kite string, wound with great care.
+?
+: Boots by the door, all stuffed with straw so they won't clump. The smallest pair is muddy anyway.
+
+## talk door_odo
+? act>=16
+: A grey kettle over a grey fire. Through the wall you can feel the hill humming.
+?
+: Odo's kitchen. A row of pebbles on the sill, sorted by size. He taps each one in the evening, to say good night.
+
 // ---------------- Millbrook ----------------
 
 ## talk berta name=Berta sheet=miller voice=text_b hushed="act>=16"

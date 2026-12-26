@@ -93,10 +93,11 @@ class Person extends Thing:
 		shade = 12
 		Game.changed.connect(fresh)
 		Main.me.talk.ended.connect(fresh)
-		fresh()
+		_now()          # also on a map that opens in the middle of a scene
 	func fresh() -> void:
 		## the story moved on; never in the middle of a conversation
-		if Main.me.talk.busy: return
+		if not Main.me.talk.busy: _now()
+	func _now() -> void:
 		away = not Game.when(d.get("here", ""))
 		grey = d.get("hushed", "") != "" and Game.when(d.hushed)
 		visible = not away

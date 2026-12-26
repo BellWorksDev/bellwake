@@ -1,6 +1,6 @@
 """The small animals of the maps, seen from the side, facing right (the game mirrors them): python tools/art/critters.py [name ...]
 Drawn with draw.py like the bosses in beasts.py. DONE is what a plain run builds."""
-import sys
+import math, sys
 from draw import Pic
 from beasts import P
 from pix import sheet, save_meta
@@ -175,7 +175,7 @@ def b_frog():
     sheet('frog', A, 15, 20)
 
 
-MONK = {'k': '#181428', 'F': '#9c8c90', 'D': '#6c5c70', 'l': '#c8bcb4', 'h': '#ece4d8', 'r': '#e07868', 'R': '#a84850', 'v': '#58a0b8', 'V': '#d8e8f0', 't': '#f8f8f0', 'T': '#b8c4dc', 'b': '#4878c0'}
+MONK = {'k': '#181428', 'F': '#a09890', 'D': '#706860', 'l': '#d0c8c0', 'h': '#e8e0d8', 'r': '#f0a088', 'R': '#b84840', 'v': '#58a0b8', 'V': '#d8e8f0', 't': '#f8f8f0', 'T': '#b8c4dc', 'b': '#4878c0'}
 MONK_HEAD = ['....FFFFFF....', '..FFhhhhllFF..', '.FlhhllllllFD.', '.FlllrrrrllFD.', 'RFlrrrrrrrrFDR', 'rFlrkrrrrkrFDr', '.FlrkrrrrkrFD.', '.FFlrrRRrrlFD.', '..FFlrrrrlFD..', '...DFllllFD...']
 MONK_SHUT = {5: 'rFlrrrrrrrrFDr', 6: '.FlkkrrrrkkFD.'}
 MONK_BODY = ['...FlhhhhlF...', '..FlhhhhhhlFD.', '.FlFhhhhhhFlFD', '.FlFlhhhhlFlFD', '.FFrRlllhRrFDD', '.FlFFDllDFFlFD', '..rrrFDDFrrrD.']
@@ -184,14 +184,29 @@ MONK_BODY = ['...FlhhhhlF...', '..FlhhhhhhlFD.', '.FlFhhhhhhFlFD', '.FlFlhhhhlFl
 def monk(head=0, shut=0, bath=None, towel=0):
     """the smallest monkey of the hot lakes, from the front; bath 0..3: in the water up to its chin; towel: folded on its head"""
     p = Pic(26, 26, MONK); x = 6; y = 5 if bath is None else 10
-    if bath is None: p.rows(x, y + 9, MONK_BODY)
+    p.rows(x, y + 9, MONK_BODY if bath is None else MONK_BODY[:3])
     p.rows(x, y + head, [MONK_SHUT.get(n, r) if shut else r for n, r in enumerate(MONK_HEAD)])
     if towel: p.rows(x + 2, y + head - 3, ['.ttttttT..', 'tttttttttT', 'bbbbbbbbbT', 'tttttttTTT', '.TTTTTTTT.'][:4])
     p.tidy().edge('k')
+    if bath is not None:                                          # under the water line nothing shows; two rings run outward, steam rises
+        p.a[22:] = ' '; g = bath / 4
+        for r, c in ((9 + 2 * g, 'v'), (7.4 + 2 * g, 'V')):
+            for n in range(90):
+                t = n * math.tau / 90; i, j = round(12.5 + math.cos(t) * r), round(21 + math.sin(t) * r * .3)
+                if (n + bath * 4) % 30 > 7 and p.a[j, i] == ' ': p.a[j, i] = c
+        for i, j in ((3, 14), (22, 10)):
+            for n in range(3): p.a[j - bath - n, i + (0, 1, 1, 0)[(bath + n) % 4]] = 'V'
     return p.out()
 
 
-DONE = {'cat': b_cat, 'goose': b_goose, 'bird_wren': b_wren, 'frog': b_frog}
+def b_monkey_small():
+    A = {'sit': (3, [monk(), monk(), monk(1), monk(1), monk(), monk(shut=1)]),
+         'bathe': (3, [monk(bath=0), monk(bath=1), monk(bath=2, shut=1), monk(bath=3, shut=1)]),
+         'towel': (3, [monk(bath=0, shut=1, towel=1), monk(bath=1, shut=1, towel=1), monk(bath=2, shut=1, towel=1), monk(bath=3, towel=1)])}
+    sheet('monkey_small', A, 13, 21)
+
+
+DONE = {'cat': b_cat, 'goose': b_goose, 'bird_wren': b_wren, 'frog': b_frog, 'monkey_small': b_monkey_small}
 DRAFT = {}  # begun, built only when named
 
 
