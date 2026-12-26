@@ -247,10 +247,11 @@ const PLAIN := {       # what items.json may still lack; its own words come firs
 func give(kind: String, id: String) -> void:
 	## she holds it up: picture over her head, jingle, what it is and how to use it
 	if kind == "brass":
-		Game.gain(kind, id, int(id))
+		var n := int(float(id))                       # numbers in the text files come as 50.0
+		Game.gain(kind, id, n)
 		if t.skip: return
 		Snd.sfx("brass")
-		await t.say("You got *%s brass*." % id)
+		await t.say("You got *%d brass*." % n)
 		return
 	if not Game.gain(kind, id): return
 	if t.skip: return

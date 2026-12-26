@@ -74,7 +74,7 @@ K: tile g=sand f=solid
 + 0,9 door saltry_road/east id=west dir=l how=edge size=1x2
 // square
 + 20,11 prop well
-+ 20,10 prop well_lid solid=0 over=1
++ 20,10 prop well_lid solid=0 over=1 if="act<20"
 + 20,11 sign saltry_well look=none
 + 16,9 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
 + 16,9 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
@@ -94,6 +94,7 @@ K: tile g=sand f=solid
 + 25,7 sign poster_saltry look=poster:vane off=0,-6 if="act>=9 act<14"
 + 33,16 sign poster_saltry look=poster:vane off=0,-6 if="act>=9 act<14"
 + 18,7 sign poster_saltry look=poster:thanks off=0,-6 if="saltry_hushed"
++ 18,7 sign poster_saltry look=poster:bell off=0,-6 if="act>=20"
 + 24,11 prop stall anim=blue
 + 4,5 prop tree anim=oak
 + 13,5 prop tree anim=oak
@@ -101,7 +102,7 @@ K: tile g=sand f=solid
 + 37,6 prop tree anim=oak
 + 36,16 prop tree anim=oak
 + 5,15 prop tree anim=oak
-+ 12,13 prop clothes if="!osk_taken | act>=7 act<16"
++ 12,13 prop clothes if="!osk_taken | act>=7 act<16 | act>=20"
 + 33,11 prop flowers anim=pink
 + 12,17 prop barrel
 + 13,17 prop barrel
@@ -176,13 +177,13 @@ K: tile g=sand f=solid
 + 23,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
 + 25,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
 + 25,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
-+ 17,39 prop feast_table anim=pie solid=32x12 if="act>=14 !saltry_hushed"
-+ 19,39 prop feast_table anim=pie solid=32x12 if="act>=14 !saltry_hushed"
++ 17,39 prop feast_table anim=pie solid=32x12 if="act>=14 act<20 !saltry_hushed"
++ 19,39 prop feast_table anim=pie solid=32x12 if="act>=14 act<20 !saltry_hushed"
 + 17,39 prop feast_table anim=left solid=32x12 if="saltry_hushed"
 + 19,39 prop feast_table anim=left solid=32x12 if="saltry_hushed"
 // pier, bell and slip
-+ 19,36 prop harbour_bell anim=idle solid=44x12 if="!osk_taken"
-+ 19,36 prop harbour_bell anim=split solid=44x12 if="osk_taken"
++ 19,36 prop harbour_bell anim=idle solid=44x12 if="!osk_taken | act>=20"
++ 19,36 prop harbour_bell anim=split solid=44x12 if="osk_taken act<20"
 + 18,36 sign harbour_bell look=none size=3x1
 + 19,37 mark goal_harbour
 + 19,37 mark bell_front
@@ -223,35 +224,56 @@ K: tile g=sand f=solid
 + 21,38 npc osk dir=l if="saltry_hushed"
 // people: by day, on the evening of the bell, and as they stopped
 + 28,18 npc maud dir=d if="!cave_done"
-+ 15,36 npc maud dir=r if="cave_done !osk_taken | act>=14 !maud_moved"
++ 15,36 npc maud dir=r if="cave_done !osk_taken | act>=14 act<20 !maud_moved"
 + 12,10 npc pim dir=d if="!cave_done | osk_taken act<14"
-+ 22,39 npc pim dir=l if="cave_done !osk_taken | act>=14 !pim_moved"
++ 22,39 npc pim dir=l if="cave_done !osk_taken | act>=14 act<20 !pim_moved"
 + 16,35 npc dorrit dir=r if="cave_done !osk_taken"
-+ 17,35 npc dorrit dir=r if="act>=14 !saltry_hushed"
++ 17,35 npc dorrit dir=r if="act>=14 act<20 !saltry_hushed"
 + 34,10 npc granny dir=d if="!cave_done"
 + 15,38 npc granny dir=r if="cave_done !osk_taken"
-+ 14,38 npc granny dir=d if="act>=14"
++ 14,38 npc granny dir=d if="act>=14 act<20"
 + 9,21 npc joss dir=d if="!cave_done | osk_taken act<14"
 + 16,37 npc joss dir=r if="cave_done !osk_taken"
-+ 17,37 npc joss dir=d if="act>=14"
++ 17,37 npc joss dir=d if="act>=14 act<20"
 + 13,22 npc sella dir=l if="!cave_done | osk_taken act<14"
 + 24,35 npc sella dir=l if="cave_done !osk_taken"
-+ 23,35 npc sella dir=d if="act>=14"
++ 23,35 npc sella dir=d if="act>=14 act<20"
 + 14,19 npc bram dir=d if="!cave_done | osk_taken act<14"
 + 25,36 npc bram dir=l if="cave_done !osk_taken"
-+ 25,36 npc bram dir=d if="act>=14"
++ 25,36 npc bram dir=d if="act>=14 act<20"
 + 8,9 npc hanna dir=d if="!cave_done | act>=7 act<14"
 + 21,40 npc hanna dir=l if="cave_done !osk_taken"
-+ 20,41 npc hanna dir=d if="act>=14"
++ 20,41 npc hanna dir=d if="act>=14 act<20"
 + 22,8 npc innkeep dir=d if="!cave_done"
 + 24,40 npc innkeep dir=l if="cave_done !osk_taken"
-+ 24,40 npc innkeep dir=d if="act>=14"
++ 24,40 npc innkeep dir=d if="act>=14 act<20"
 + 6,11 npc gatekeeper dir=u if="!cave_done | osk_taken !saltry_hushed"
 + 22,35 npc gatekeeper dir=l if="cave_done !osk_taken"
 + 6,11 npc gatekeeper dir=u if="saltry_hushed"
 + 32,20 npc skipper dir=d if="!cave_done | osk_taken act<14"
 + 25,38 npc skipper dir=l if="cave_done !osk_taken"
-+ 25,38 npc skipper dir=d if="act>=14"
++ 25,38 npc skipper dir=d if="act>=14 act<20"
 + 18,14 npc lotte dir=r if="!cave_done | osk_taken act<14"
 + 17,40 npc lotte dir=r if="cave_done !osk_taken"
-+ 15,40 npc lotte dir=d if="act>=14"
++ 15,40 npc lotte dir=d if="act>=14 act<20"
+
+// after the ending: the feast is cleared, the bell hangs again, and everybody is back at his own work.
+// Pim is up at Lantern Cape (his mother says so); Osk is at home in the workshop
++ 17,39 prop feast_table anim=bare solid=32x12 if="act>=20"
++ 15,39 prop stools_stacked solid=14x8 if="act>=20"
+// Tobin's boat, on a string from Granny's hand
++ 17,30 prop toy_boat anim=water solid=0 if="given:boat act>=20"
++ 18,30 npc granny dir=l if="given:boat act>=20"
++ 34,10 npc granny dir=d if="!given:boat act>=20"
+// the other leaf of the west gate: a bench for two. People take no off=, so the bench is pushed under them (its cell is one row up, to be drawn first)
++ 13,21 prop gate_bench solid=0 off=-8,22 if="act>=20"
++ 12,22 npc sella dir=d if="act>=20"
++ 13,22 npc bram dir=d if="act>=20"
++ 28,18 npc maud dir=d if="act>=20"
++ 9,21 npc joss dir=d if="act>=20"
++ 8,9 npc hanna dir=d if="act>=20"
++ 22,8 npc innkeep dir=d if="act>=20"
++ 32,20 npc skipper dir=d if="act>=20"
++ 18,14 npc lotte dir=r if="act>=20"
+// the hen from the mainland, who gets seasick, and keeps well away from the water
++ 31,18 prop hen anim=sit solid=0 if="act>=20"

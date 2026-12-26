@@ -67,6 +67,8 @@ H: tile g=moor f=solid
 // THE NEW BRIDGE
 + 31,20 swap | open="act>=14" size=2x3
 + 33,19 sign sign_newbridge if="act>=14"
+// after the ending Goody Span leaves a lamp burning for the one who comes at night
++ 33,23 sign bridge_lamp look=lamp:lit if="act>=20"
 + 31,21 zone bridge_creak size=2x1 if="act>=14 act<15 !bridge_creaked"
 // THE ROCK IN THE GORGE: from the south by 9,21, on to the north by 10,15, back by 9,21 and 8,27
 + 9,21 post

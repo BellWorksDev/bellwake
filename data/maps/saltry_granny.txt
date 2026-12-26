@@ -21,7 +21,7 @@
 + 7,2 prop flower_jar
 // the windowsill
 + 10,3 prop table anim=idle
-+ 10,3 prop toy_boat anim=idle over=1 solid=0 off=0,-8 if="given:boat"
++ 10,3 prop toy_boat anim=idle over=1 solid=0 off=0,-8 if="given:boat act<20"
 + 10,3 sign granny_boat look=none
 // tea for two
 + 5,6 prop table anim=food if="act<14 | saltry_hushed"

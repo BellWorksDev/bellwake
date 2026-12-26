@@ -35,7 +35,9 @@
 + 5,6 npc osk id=osk dir=d if="!started | osk_awake !saltry_hushed"
 + 5,7 prop anvil
 + 7,8 prop smallbell id=small_bell anim=grey if="!osk_awake"
-+ 7,8 prop smallbell id=small_bell_done anim=idle if="osk_awake"
++ 7,8 prop smallbell id=small_bell_done anim=idle if="osk_awake act<20"
+// after the ending it hangs over the door (seen from inside, on the wall beside it)
++ 8,11 prop smallbell id=small_bell_door anim=idle solid=0 off=0,-3 if="act>=20"
 + 5,2 prop stove
 + 5,2 sign soup look=none
 + 3,2 prop shelf anim=bells

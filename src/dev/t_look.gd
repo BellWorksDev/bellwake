@@ -51,8 +51,10 @@ func meet(k: String, pic: String) -> void:
 	print("  %s: visible %s, drawn at %s, z %d, colour %s, anim %s, %s" % [k, who.is_visible_in_tree(), who.global_position, who.z_index, who.modulate, who.get("anim"), who.e])
 	var c := Vector2i((who.p / 16).floor())
 	var there := false
+	var doors := []                                                  # she would walk out through one
+	for en in w.room.ents: if en.k == "door": doors.append(Vector2i(en.x, en.y))
 	for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
-		if not await goto(c + d, 600): continue
+		if c + d in doors or not await goto(c + d, 600): continue
 		there = true
 		pl.face = Vector2(-d)
 		break

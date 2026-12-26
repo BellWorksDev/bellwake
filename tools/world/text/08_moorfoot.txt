@@ -58,6 +58,14 @@ again
 ?
 : *THE NEW BRIDGE. It creaks. It is meant to. Toll: one hello.*
 
+// beside the bridge, after the ending: for Vane, who is never named here
+## talk bridge_lamp
+?
+: A lamp, lit in broad daylight. A card hangs on it, in round letters: *For whoever comes at night.*
+: *The loud board is the fourth one. In case you're looking for it.*
+again
+: The oil is full to the brim. She must come out and fill it every morning.
+
 // first step on the new bridge, act 14
 ## scene bridge_creak
 > sfx ship_creak

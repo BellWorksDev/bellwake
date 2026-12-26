@@ -67,10 +67,13 @@
 // halfway: Hodd's seat
 + 27,22 sign road_mile look=milestone:mossy
 + 25,21 sign road_seat look=stump if="act<7"
-+ 25,21 sign road_seat look=flat_rock if="act>=7"
++ 25,21 sign road_seat look=flat_rock if="act>=7 act<20"
+// after the ending Hodd sits on it himself: the stone is drawn lower, under him (npc takes no off=)
++ 25,20 sign road_seat look=flat_rock off=0,14 if="act>=20"
 + 24,22 npc hodd if="act<14"
-+ 23,21 npc hodd if="act>=14 !saltry_hushed"
-+ 24,22 npc hodd if="saltry_hushed"
++ 23,21 npc hodd if="act>=14 act<20 !saltry_hushed"
++ 25,21 npc hodd if="act>=20"
++ 24,22 npc hodd if="saltry_hushed act<20"
 + 29,22 sign poster_road look=poster_post:vane if="act>=9 act<14"
 + 29,22 sign poster_road look=poster_post:torn if="act>=14 !saltry_hushed"
 + 29,22 sign poster_road look=poster_post:thanks if="saltry_hushed"
