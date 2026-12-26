@@ -19,6 +19,190 @@ def S(n, ox, oy, **anims):
     sheet(n, {k: (v if isinstance(v, tuple) else (0, [v])) for k, v in anims.items()}, ox=ox, oy=oy)
 
 
+# ---------------------------------------------------------------- in Nell's hands
+_BK = {'k': INK, 'R': '#e06858', 'r': '#b83838', 'q': '#782838', 'g': '#f8d060', 'L': '#d89858', 'l': '#a86838', 'd': '#683828', 'W': '#d8a868', 'w': '#906038',
+       'S': '#f0f0f8', 's': '#a8b0c8', 't': '#606880', 'H': '#f8c8a0', 'h': '#d08868'}
+_BD = ('...kkkkkkkkk...', '.kkRRRrRrrqqkk.', 'kHWrrrRgrrrqwHk', 'khhkqrrrrqqkhhk', '.kk.kkkkkkk.kk.')
+_BF = (('...kLLLlllddk..', '....kdddddddk..'), ('...kLLLlllddk..', '....kddddddk...'), ('....kLLllddk...', '.....kkkkkk....'))
+_BN = ('......kSsk.....', '......kSstk....', '.......kkk.....')
+_BU = ('.....kkkkkkkkkkk.....', '..kk.kRRRRrrrqqk.kk..', '.kHHkkrrrrrrrqqkkHhk.', '.kHhwwrrrrrrrqqwwhhk.', '.khhkkqqqqqqqqqkkhhk.', '..kk.kkkkkkkkkkk.kk..')
+_BV = ('.........kkk.........', '.........kSsk........', '........kSsstk.......', '.......kkkkkkkk......', '......kLLLllldk......', '......kddddddddk.....') \
+    + ('.....kLLLLllllldk....', '.....kddddddddddk....') * 5
+_BR = (('.kkk.', 'kRrqk', 'kRrqk', 'kHHhk', 'kHhhk', 'krrqk', 'krqqk', 'kqqqk', '.kkk.'),
+       (('kk.', 'Ldk', 'Ldk', 'Ldk', 'ldk', 'ldk', 'ddk', 'kk.', '...'), ('...', 'kk.', 'Ldk', 'Ldk', 'ldk', 'ddk', 'kk.', '...', '...'), ('...', '...', 'kk.', 'Ldk', 'ldk', 'kk.', '...', '...', '...')),
+       ('....', '....', 'kkk.', 'SSSk', 'ssk.', 'kk..', '....', '....', '....'))
+
+
+def nell_bellows(v, f):
+    """the Bellows held in the `use` pose, laid on Nell's own origin; f 0 open, 1 half, 2 squeezed: the plate stays in her hands, the nozzle is drawn in"""
+    im = Canvas(48, 40)
+    if v == 'r':
+        x = 33
+        for part in _BR[1][f:]: im.stamp(part, _BK, x, 24); x += 2
+        im.stamp(_BR[2], _BK, x, 24); im.stamp(_BR[0], _BK, 29, 24)
+    elif v == 'd': im.stamp(_BD + sum(_BF[f:], ()) + _BN, _BK, 17, 27)
+    else: im.stamp(_BV[:16 - 2 * f], _BK, 14, 9 + 2 * f); im.stamp(_BU, _BK, 14, 25)
+    return im
+
+
+def b_nell_bellows():
+    S('nell_bellows', 24, 40, **{v: (0, [nell_bellows(v, f) for f in range(3)]) for v in 'dru'})
+
+
+# ---------------------------------------------------------------- Galewick: what comes and goes with the story
+_GK = {'k': INK, 'G': '#a8d860', 'g': '#58a848', 'e': '#307048', 'B': '#a87848', 'b': '#704830', 'P': '#e89868', 'p': '#c06840', 'q': '#803c30', 's': '#483028', 'c': '#f8f0d8', 'C': '#d0b890',
+       'r': '#d84848', 'y': '#f0c050', 'u': '#5878c8', 'm': '#8c6040', 'n': '#583828', 'v': '#8070b8', 'V': '#504088', 'f': '#f8d0a8', 'F': '#d89878', 'w': '#f8f8f8', 'i': '#a8b0c8', 'I': '#606880'}
+_TREE = ('.......kkk......', '......kGGgk.....', '...kkkkGggkkk...', '..kGGgkggekGgk..', '..kGggekkkGggek.', '...kgeekbkggek..', '....kkkbbkkek...', '......kkBkbk....', '.......kBbk.....', '.......kBbk.....')
+_POT = ('...kkkkkBbkkk...', '..kPPsssbssppk..', '..kPPPppppppqk..', '...kkkkkkkkkk...', '...kPPpppppqk...', '...kPpppcccqk...', '....kPppcccqk...', '....kPppppqk....', '.....kkkkkk.....')
+_BED = ('.......kBbk.....', '......kkBbkk....', '..kkkmmmBbmmkkk.', '.kmmmmnmmmmnmmmk', '.knmmmmmnmmmmnnk', '..kknnnnnnnnkkk.')
+
+
+def young_tree(k):
+    """a tree of five leaves: `pot`, `pot_leaf` (one leaf has got as far as the rim), `planted` (a string on two pegs round it, a card)"""
+    im = Canvas(24, 24)
+    if k != 'planted':
+        im.stamp(_TREE, _GK, 4, 2); im.stamp(_POT, _GK, 4, 12)
+        if k == 'pot_leaf': im.rect(14, 5, 5, 6, (0, 0, 0), 0); im.stamp(('.kk', 'kGk', 'gek', 'kk.'), _GK, 16, 11); im.put(14, 7, INK); im.put(13, 8, INK)
+        return im
+    im.stamp(_TREE, _GK, 4, 1); im.stamp(_BED, _GK, 4, 11)
+    for x in (1, 20): im.rect(x, 12, 3, 7, INK); im.rect(x + 1, 13, 1, 5, _GK['B'])
+    for i in range(4, 20): im.put(i, 16 + (6 < i < 17) + (9 < i < 14), _GK['r'] if i % 5 else _GK['c'])
+    im.stamp(('kkkkkk', 'kcccck', 'kcrcCk', 'kccCCk', 'kkkkkk'), _GK, 9, 18)
+    return im
+
+
+def letter_piles():
+    """three piles of letters, each tied with kite string, all bows of one size"""
+    im = Canvas(28, 18)
+    def pile(x, y, n, col):
+        im.rect(x, y - 2 * n - 3, 11, 2 * n + 4, INK); im.rect(x + 1, y - 2 * n - 2, 9, 3, _GK['c']); im.rect(x + 1, y - 2 * n, 9, 1, _GK['C'])
+        for i in range(n): im.rect(x + 1 + i % 2, y - 2 * i - 1, 8, 1, _GK['c']); im.rect(x + 1, y - 2 * i, 9, 1, _GK['C'])
+        im.rect(x + 5, y - 2 * n - 2, 1, 2 * n + 2, _GK[col])
+        for dx, dy in ((-2, -1), (-2, 0), (-1, 0), (1, 0), (2, 0), (2, -1), (0, 0)): im.put(x + 5 + dx, y - 2 * n - 2 + dy, _GK[col])
+    pile(8, 11, 3, 'u'); pile(1, 16, 2, 'r'); pile(16, 16, 3, 'y')
+    return im
+
+
+_FACE = ('...............k...............', '..............kvk..............', '.............kvvVk.............', '............kvvvvVk............', '...........kvvvvvvVk...........', '..........kvvvvvvvvVk..........',
+         '.........kvvvVvvvVvvVk.........', '........kvvVffVvVffVvVk........', '.......kvvVfffffffffVvVk.......', '......kvvVkkfffffffkkVvVk......', '.....kvvVfkkkfffffkkkfVvVk.....', '....kvvVfffkkkfffkkkfffVvVk....',
+         '.....kvVffwwkkfffkkwwffVVk.....', '......kVffwkkfffffkkwffVk......', '.......kffwkkfffffkkwffk.......', '........kfffffffffffFFk........', '.........kffffkkkfffFk.........', '..........kffkfffkfFk..........', '...........kffffffFk...........',
+         '............kcccck.............', '.............krrk..............', '..............kk...............')
+
+
+def kite_nell(f=0):
+    """Pella's kite of Nell: her cross face, the eyebrows done twice; same measures and the same nod as `kite`"""
+    im = Canvas(32, 34); im.stamp(_FACE, _GK, 1, f)
+    for i in range(9): im.put(16 + int(3 * math.sin(i * .9 + f * 3)), 23 + f + i, _GK['c'] if i % 3 else _GK['r'])
+    return im
+
+
+def dead_leaves(k):
+    """fallen leaves, flat on the ground, blown against somebody's feet; three heaps that differ"""
+    im = Canvas(20, 9); c = ('#a88860', '#806048', '#c0a070', '#685048')
+    L = {'a': ((2, 5, 0), (6, 6, 1), (9, 4, 2), (13, 6, 0), (16, 4, 3)), 'b': ((1, 3, 1), (5, 5, 2), (10, 6, 0), (15, 5, 1)), 'c': ((3, 6, 2), (7, 4, 3), (11, 6, 0), (14, 3, 2), (17, 6, 1), (9, 1, 0))}[k]
+    for i, (x, y, q) in enumerate(L):
+        t = (('.LL', 'LLd', 'd..'), ('LL.', 'dLL', '..d'), ('.L.', 'LLd', '.d.'))[(i + len(L)) % 3]
+        im.stamp(t, {'L': c[q], 'd': '#483838'}, x - 1, y - 1)
+    return im
+
+
+def man_hat():
+    """a man's soft hat hanging by its brim on an iron hook (on a wall)"""
+    im = Canvas(16, 15)
+    im.stamp(('.......kk.......', '......kIik......', '.....kkIkkk.....', '....kBBBBbbk....', '...kBBBbBbbbk...', '...kBBBbBbbbk...', '...kBBBbbbbbk...', '...krrrrrrrVk...', '..kkVVVVVVVVkk..', '.kBBBBBBbbbbbbk.', '.kbbbbbbbbbbbnk.', '..kknnnnnnnnkk..', '....kkkkkkkk....'), {**_GK, 'V': '#883040'}, 0, 0)
+    return im
+
+
+def oil_can():
+    """the oil can for the mills, a red ribbon tied round it"""
+    im = Canvas(18, 17)
+    im.stamp(('...............kk.', '..............kik.', '.............kik..', '....kkk.....kik...', '...kiIIk...kik....', '...kkiIkk.kik.....', '..kk.kik.kkik.....', '.kIkkkikkkkk......', '.kIkwwiiiIkk......', '.kIkwiiiiiIk......', '..kkrrrrrrrk......', '..krrkrrkrrrk.....',
+              '..kkrrkrriIk......', '...krwirriIk......', '...kwiiiiIIk......', '...kkkkkkkkk......'), _GK, 0, 0)
+    return im
+
+
+def b_galewick_things():
+    S('young_tree', 12, 21, **{k: young_tree(k) for k in ('pot', 'pot_leaf', 'planted')}); S('letter_piles', 14, 16, idle=letter_piles())
+    S('kite_nell', 16, 32, idle=(4, [kite_nell(0), kite_nell(1)])); S('dead_leaves', 10, 6, **{k: dead_leaves(k) for k in 'abc'})
+    S('man_hat', 8, 13, idle=man_hat()); S('oil_can', 8, 15, idle=oil_can())
+
+
+# ---------------------------------------------------------------- the Galeworks: fans in the walls, the high window of the loft
+_FW = ('#583020', '#804828', '#a86838', '#c88c50', '#e8b878'); _FC = ('#907060', '#c8a888', '#f0e0b8', '#fff8e0'); _FD = ('#181028', '#282038', '#383050')
+
+
+def fan_disc(im, cx, cy, rx, ry, ph, blur=False):
+    """a wheel with four cloth blades in an iron ring; `ph` 0..1 is a quarter turn; rx < ry shows it from the side"""
+    for y in range(im.h if hasattr(im, 'h') else im.a.shape[0]):
+        for x in range(im.w if hasattr(im, 'w') else im.a.shape[1]):
+            u, v = (x + .5 - cx) / rx, (y + .5 - cy) / ry; d = math.hypot(u, v)
+            if d > 1: continue
+            t = (math.atan2(v, u) / (math.pi / 2) - ph) % 1; px = 1 / min(rx, ry)
+            if d > 1 - px: c = INK
+            elif d > 1 - 2.2 * px: c = IR[4] if u + v < -.3 else IR[1] if u + v > .5 else IR[2]
+            elif d > 1 - 3.2 * px: c = _FD[0]
+            else:
+                c = _FD[2] if v > .2 else _FD[0]
+                w = .56 - .1 * (1 - d)
+                if t < w: c = _FW[1] if t < .1 + .05 / max(d, .2) else _FC[0] if t > w - .1 else _FC[1] if u + v > .1 else _FC[2]
+                elif blur and t < w + .16: c = IR[1]
+            if d < 3.4 / ry: c = INK
+            if d < 2.4 / ry: c = GD[4] if u + v < 0 else GD[2]
+            im.put(x, y, c)
+
+
+def wall_fan(ph, blur):
+    """in the back wall, blowing towards us: 32x32, as wide and as high as a wall face of two cells"""
+    im = Canvas(32, 32); im.rect(0, 0, 32, 32, INK); im.rect(1, 1, 30, 30, _FW[2]); im.rect(1, 1, 30, 1, _FW[4]); im.rect(1, 1, 1, 30, _FW[3]); im.rect(30, 2, 1, 29, _FW[0]); im.rect(2, 30, 29, 1, _FW[0])
+    for x, y in ((3, 3), (27, 3), (3, 27), (27, 27)): im.rect(x, y, 2, 2, IR[1]); im.put(x, y, IR[4])
+    fan_disc(im, 16, 16, 14, 14, ph, blur); return im
+
+
+def wall_fan_side(ph, blur, left):
+    """in a side wall, two cells high: a wooden drum that stands out of the wall, the wheel in its mouth; `left` = it hangs on the right wall and blows left"""
+    im = Canvas(20, 36); a, b = (8, 0) if left else (0, 8)
+    im.rect(a, 1, 12, 34, INK); im.rect(a + 1 - (not left), 2, 11 + (not left) - left, 32, _FW[2])
+    for i in range(4): im.rect(a, 2 + 8 * i, 12, 1, _FW[3 if i else 4]); im.rect(a, 9 + 8 * i, 12, 1, _FW[1])
+    im.rect(a, 33, 12, 1, _FW[0]); im.rect(a + (8 if left else 2), 1, 2, 34, IR[2]); im.rect(a + (8 if left else 2), 1, 1, 34, IR[4])
+    fan_disc(im, 7 if left else 13, 18, 6.5, 18, 1 - ph if left else ph, blur); return im
+
+
+_SKY = {'storm': ('#282848', '#383860', '#505880', '#7880a0', '#a0a8c0'), 'grey': ('#585868', '#686878', '#808090', '#9898a0', '#b0b0b8'), 'clear': ('#4888d8', '#60a8e8', '#88c8f0', '#d8f0f8', '#f8f8f8')}
+
+
+def high_window(k, f=0, flash=False):
+    """the half-round window over Tall Agnes: 128x32, wider than the bell that hangs before it; clouds drift behind the bars"""
+    im = Canvas(128, 32); C = _SKY[k]; cx, cy = 64, 31
+    for y in range(32):
+        for x in range(128):
+            dx, dy = x + .5 - cx, cy - y - .5; d = math.hypot(dx / 63, dy / 30.5); e = (1 - d) * 30
+            if d > 1 and y < 31: continue
+            if y >= 28: c = INK if y == 31 or x in (0, 127) else _FW[4] if y == 28 else _FW[2] if y == 29 else _FW[1]
+            elif e < 1: c = INK
+            elif e < 2.2: c = _FW[4] if dx < 20 else _FW[3]
+            elif e < 3.6: c = _FW[2] if dx < 30 else _FW[1]
+            elif e < 4.4: c = INK
+            else:
+                X = (x + 4 * f) * math.pi / 64; h = math.sin(2 * X + .5) * 2.6 + math.sin(4 * X + y * .1) * 1.8 + math.sin(10 * X) * .8; q = y - 13 - h; q2 = y - 22 - math.sin(2 * X + 3) * 2 - math.sin(6 * X) * 1.5
+                if k == 'clear': c = C[4] if 0 < q < 3 else C[3] if 0 < q < 6 + h else C[1] if y < 14 else C[2]
+                else: c = C[4 if flash else 3] if 0 < q < 1.5 else C[2] if 0 < q < 6 else C[3 if flash else 1] if q < 0 else C[2] if 0 < q2 < 1.3 else C[1] if q2 > 0 else C[0]
+                r = math.hypot(dx / 63, dy / 30.5); a = math.degrees(math.atan2(dy / 30.5, dx / 63))
+                bar = min(abs(a - b) for b in (30, 60, 90, 120, 150)) * math.pi / 180 * r * 45
+                if r < .3: c = INK if r > .27 else _FW[3] if r > .2 else _FW[2]
+                elif bar < .9: c = _FW[2]
+                elif bar < 1.9: c = INK
+                elif abs(r - .63) < .022: c = _FW[3]
+                elif abs(r - .63) < .05: c = INK
+            im.put(x, y, c)
+    return im
+
+
+def b_galeworks_things():
+    S('wall_fan', 16, 32, spin=(14, [wall_fan(i / 4, True) for i in range(4)]), stop=wall_fan(.15, False))
+    S('wall_fan_side', 8, 16, spin_r=(14, [wall_fan_side(i / 4, True, False) for i in range(4)]), stop_r=wall_fan_side(.15, False, False), spin_l=(14, [wall_fan_side(i / 4, True, True) for i in range(4)]), stop_l=wall_fan_side(.15, False, True))
+    S('high_window', 64, 32, storm=(3, [high_window('storm', f) for f in range(16)]), grey=high_window('grey'), clear=(2, [high_window('clear', f) for f in range(16)]))
+
+
 # ---------------------------------------------------------------- Osk's house
 def folded_coat(im, x, y, label=True):
     """a small coat, folded square: two sleeves laid across, cuffs white with salt, a pinned label (15x9)"""
@@ -1381,6 +1565,7 @@ def singcap(kind='high', f=0):
 
 
 def build():
+    b_nell_bellows(); b_galewick_things(); b_galeworks_things()
     d = osk_drawer
     S('osk_drawer', 16, 20, locked=d(), opening=(8, [d(), d(3), d(6), d(8, 'spoon')]), spoon=d(8, 'spoon'), coat=d(8, 'coat'), fork=d(8, 'fork'), empty=d(8))
     S('tiny_coat', 8, 15, folded=tiny_coat('folded'), held=tiny_coat('held'))

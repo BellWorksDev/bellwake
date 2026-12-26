@@ -80,6 +80,9 @@ func tick() -> void:
 	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob", "line", "blow"]: _floor()
 	visible = inv == 0 or st in ["hop", "held", "zip", "kick"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
 	arm.z_index = 0 if face == Vector2.UP else 1
+	var under := st == "blow" and face == Vector2.UP          # the Bellows are in front of her, so behind the picture
+	if (arm.get_index() == 0) != under: move_child(arm, 0 if under else -1)
+	arm.material = spr.material if st == "blow" else null           # keeps its colours in a grey place, as she does
 	arm.queue_redraw()
 
 func turn(d: Vector2) -> void:
@@ -377,6 +380,9 @@ func _arm() -> void:
 		var q := Vector2(0, -20) if face != Vector2.UP else Vector2(0, -24)
 		var on := sn >= CHARGE_T and (sn / 4) % 2 == 0
 		_clap(q, Vector2(face.x * 0.7, -0.8).normalized(), on)
+	if st == "blow":                 # squeezed at once, drawn open again slowly
+		if face == Vector2.LEFT: arm.draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))
+		Art.draw(arm, "nell_bellows", suf(), 0 if sn <= 2 or sn > 18 else (1 if sn <= 4 or sn > 14 else 2), Vector2.ZERO)
 	if st != "swing" or combo > 3: return
 	var k := clampf(float(sn) / 8.0, 0, 1)
 	var a0 := face.angle()

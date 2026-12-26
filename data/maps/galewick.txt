@@ -138,18 +138,20 @@ H: tile g=moor f=solid
 + 13,19 prop kite anim=blue flat=1 solid=0
 + 15,19 prop kite anim=idle flat=1 solid=0
 // ---- what comes and goes with the story ----
-// Rilla's tree beside Perrin: in a jar, then in the ground (stand-in pictures until art has a tree in a pot)
-+ 16,12 sign perrin_tree look=flower_jar if="act>=14 act<20 post>=1"
-+ 16,12 sign perrin_tree look=bush if="act>=20 post>=1"
+// Rilla's tree beside Perrin: in its pot, one leaf on the rim in the last grey, then in the ground with a string round it
++ 16,12 sign perrin_tree look=young_tree:pot if="act>=14 act<16 post>=1"
++ 16,12 sign perrin_tree look=young_tree:pot_leaf if="act>=16 act<20 post>=1"
++ 16,12 sign perrin_tree look=young_tree:planted if="act>=20 post>=1"
+// Old Fenn's hat on the hook by Toller's door; it has given up going home
++ 35,11 prop man_hat anim=idle solid=0 off=0,-4 if="act>=14 post>=2 | act>=20"
+// Bodkin's oil can on the step of Number Four
++ 30,9 prop oil_can anim=idle solid=0 off=-5,-3 if="act>=20"
 // Fenn's chair by Toller's door
 + 35,12 sign fenn_chair look=chair:down if="act>=20"
 // the letters Lark sorts by the clock-house steps while everybody stands still again
-+ 26,11 sign lark_letters look=note:blue if="act>=16 act<20 post>=3"
-+ 26,11 prop note anim=gold solid=0 off=-7,-2 if="act>=16 act<20 post>=3"
-+ 26,11 prop note anim=red solid=0 off=7,-1 if="act>=16 act<20 post>=3"
-+ 27,11 prop note anim=blue solid=0 off=2,-3 if="act>=16 act<20 post>=3"
++ 26,11 sign lark_letters look=letter_piles if="act>=16 act<20 post>=3"
 // after the ending: Pella's kite of Nell, one of the two who counted, his kite in the pond, flowers by the gate
-+ 14,18 prop kite anim=idle high=1 solid=0 off=-6,-52 if="act>=20"
++ 14,18 prop kite_nell anim=idle high=1 solid=0 off=-6,-52 if="act>=20"
 + 12,30 npc verger_kite dir=l
 + 9,30 prop kite anim=blue flat=1 solid=0 if="act>=20"
 + 9,10 prop flowers anim=red solid=0 if="act>=20"

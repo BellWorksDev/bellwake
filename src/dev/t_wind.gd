@@ -293,8 +293,82 @@ func kicks() -> void:
 		await wait(80)
 		Game.drop("leap_" + f)
 
+func hands() -> void:
+	## the Bellows in her hands, all four ways, tick by tick
+	Game.s.items = ["bellows"]
+	Game.s.item = "bellows"
+	for d: Vector2 in [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.LEFT]:
+		await at("puff", 5, 3)
+		await wait(65)                    # she blinks for 60 ticks after arriving
+		pl.face = d
+		await press("b")
+		for i in [1, 3, 8, 16, 20]:
+			while pl.st == "blow" and pl.sn < i: await wait(1)
+			print("AT hands_%d%d_%02d " % [d.x, d.y, i], pl.get_global_transform_with_canvas().origin, " sn ", pl.sn, " ", pl.st)
+			await pic("hands_%d%d_%02d" % [d.x, d.y, i])
+		await wait(10)
+		ok(pl.st == "walk", "blown towards %s, she can walk again" % d)
+
+func blows() -> void:
+	## blown by the key: at a foe, out of the blow into a dash, at a wall, in the wind
+	Game.s.items = ["bellows"]
+	Game.s.item = "bellows"
+	await at("calm", 5, 5)
+	await wait(65)
+	var f := put("murmur", 9, 5)
+	await wait(2)
+	var x := f.p.x
+	var hp := f.hp
+	pl.face = Vector2.RIGHT
+	await press("b")
+	await wait(8)
+	await pic("blow_foe")
+	await wait(16)
+	ok(f.hp == hp and f.p.x - x > 6, "key: the Murmur goes %d px, health %d" % [f.p.x - x, f.hp])
+	f.gone = true
+	await at("calm", 5, 5)
+	await wait(65)
+	pl.face = Vector2.RIGHT
+	x = pl.p.x
+	await press("b")
+	await press("r")
+	await wait(2)
+	ok(pl.st == "blow", "R right away does not break the blow (%s)" % pl.st)
+	while pl.st == "blow" and pl.sn < 10: await wait(1)
+	await press("r")
+	await wait(2)
+	ok(pl.st == "hop", "R after tick 8 dashes out of it (%s)" % pl.st)
+	await wait(4)
+	await pic("blow_dash")
+	await wait(30)
+	ok(pl.st == "walk" and absf(pl.p.x - x) > 16, "dash out of the blow: %d px, then %s" % [pl.p.x - x, pl.st])
+	await at("calm", 2, 5)
+	await wait(65)
+	pl.face = Vector2.LEFT
+	await press("b")
+	await wait(3)
+	await pic("blow_wall")
+	await wait(30)
+	ok(w.room.rect.has_point(Vector2i(pl.p / 16)) and pl.st == "walk", "at a wall: over, she walks (%s)" % pl.st)
+	var left := 0
+	for a in w.acts: if a is Bellows.Gust and not a.gone: left += 1
+	ok(left == 0, "no gust is left at the wall")
+	await at("gale", 8, 3)
+	pl.face = Vector2.LEFT
+	await wait(65)
+	await at("gale", 8, 3)
+	x = pl.p.x
+	await press("b")
+	await wait(12)
+	await pic("blow_wind")
+	var mid := pl.p.x - x
+	await wait(16)
+	ok(pl.st == "walk", "in the wind: moved %d px while blowing, %d px after, %s" % [mid, pl.p.x - x, pl.st])
+
 func play() -> void:
 	await begin()
+	if OS.get_cmdline_user_args().has("blows"): await blows(); return
+	if OS.get_cmdline_user_args().has("hands"): await hands(); return
 	await vanes()
 	await draught()
 	await others()

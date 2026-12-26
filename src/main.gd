@@ -29,7 +29,16 @@ func _ready() -> void:
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	sv.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	sv.snap_2d_transforms_to_pixel = true
+	sv.transparent_bg = true           # only so does what is drawn over a coloured figure in a grey place turn grey again (alpha back to 1)
 	add_child(sv)
+	var under := CanvasLayer.new()
+	under.layer = -100
+	sv.add_child(under)
+	var void_ := ColorRect.new()
+	void_.color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
+	void_.set_anchors_preset(Control.PRESET_FULL_RECT)
+	void_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.add_child(void_)
 	var cl := CanvasLayer.new()
 	cl.layer = 1
 	sv.add_child(cl)
