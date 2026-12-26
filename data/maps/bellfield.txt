@@ -220,6 +220,6 @@ H: tile g=grass f=solid
 + 58,17 npc odo dir=l if="act>=14 act<16"
 + 50,16 npc tibb dir=d if="act>=14 act<16"
 // after the ending: Kit's kite on the first stone, Miri's pie for the road, Tibb's needles in the bean bed
-+ 14,9 prop kite anim=blue high=1 solid=0 off=-6,-52 if="act>=20"
++ 14,9 prop kite anim=blue high=1 solid=0 off=0,-24 if="act>=20"
 + 52,13 sign miri_table look=feast_table:pie if="act>=20"
 + 42,25 sign tibb_beans look=bush:green if="act>=20"

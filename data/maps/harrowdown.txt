@@ -112,7 +112,7 @@ H: tile g=grass f=solid
 + 5,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
 + 34,7 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
 // after the ending: flowers by Miss Linnet's chair
-+ 7,15 sign linnet_flowers look=flower_jar if="act>=20"
++ 8,15 sign linnet_flowers look=flower_jar if="act>=20"
 // secrets
 + 32,3 bush drop=brass:5
 + 33,3 bush
