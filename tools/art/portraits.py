@@ -231,7 +231,6 @@ def build():
     for m in MOODS: an[m] = (1, [cob(m)]); an[m + '_t'] = (1, [cob(m, True)])
     sheet('p_cob', an, 0, 0, colors=0)
     sheet('p_verger', {m: (1, [verger(m)]) for m in ('n', 'angry')}, 0, 0, colors=0)
-    sheet('p_captain', {m: (1, [verger(m, '#583048')]) for m in ('n', 'angry')}, 0, 0, colors=0)
     save_meta()
 if __name__ == '__main__':
     build()

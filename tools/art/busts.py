@@ -465,7 +465,74 @@ def cob(m='n', talk=False):
     return p.out()
 
 
-DONE = {'nell': nell, 'yesternell': yesternell, 'osk': osk, 'maud': maud, 'pim': pim, 'dorrit': dorrit, 'vane': vane, 'cob': cob}
+def captain(m='n', talk=False):
+    """Captain Merrow's Echo: the sea seen through an old officer; hat, coat and colours as in beasts.py echo_captain"""
+    p = Pic(64, 64, {'1': '#8cd8cc', '2': '#50a0a4', '3': '#30708a', '4': '#204a68', '5': '#162c48', 'k': '#0a1222', 'w': '#f0fff4', 'x': '#b4e4d4', 'y': '#78b4b4',
+                     'e': '#f4ff8c', 'g': '#f8e08c', 'h': '#c8984c', 'i': '#7a5438', 'r': '#b4605c', 's': '#703a4c'},
+            {'1': '4', '2': '4', '3': '5', '4': 'k', '5': 'k', 'w': '3', 'x': '3', 'y': '4', 'e': '3', 'g': 'i', 'h': 'i', 'i': 'k', 'r': 's', 's': 'k'})
+    hy = {'sad': 1, 'shock': -1}.get(m, 0)
+    # coat: light left shoulder, dark right one, wide lapels edged with gold
+    co = p.fill('3', '0,64! 0,53 6,47 17,43 47,43 58,47 64,54 64,64!')
+    p.fill('2', '0,64! 0,52 6,46 17,43 20,50 15,56 13,64!', co); p.fill('4', '49,43 64,50 64,64! 47,64! 51,55', co)
+    p.stroke('3', '8,64 9,58 6,53', 1.8, .6, co); p.stroke('5', '58,64 57,59 59,55', 1.6, .5, co)
+    p.fill('4', '16,42! 24,46 30,64! 21,64! 15,53', co); p.fill('5', '47,42! 41,47 36,64! 45,64! 49,54', co)
+    p.stroke('g', '15.5,45 16.5,53 22,64', 1.4, 1.4, co); p.stroke('h', '48.5,45 48,53 44,64', 1.4, 1.4, co)
+    for x, y in ((4, 48), (51, 48)):
+        l = x < 30; p.fill('h', '%g,%g %g,%g %g,%g %g,%g %g,%g' % (x - 4, y + 2, x, y - 2, x + 5, y - 3, x + 9, y, x + 8, y + 4)); p.rows(x - 3, y + 3, ['hihihihihi', 'h.h.h.h.h.', 'i.i.i.i.i.'])
+        if l: p.stroke('g', '%g,%g %g,%g %g,%g' % (x - 2, y, x + 2, y - 1.4, x + 6, y - 1.4), 1.6, 1)
+        else: p.stroke('g', '%g,%g %g,%g' % (x + 1, y - 1, x + 5, y - 1.6), 1, .6)
+    p.at(0, hy)
+    # long hair at the back, collar, skull and ear
+    ha = p.fill('x', '42,16 51,17 53,24 52.5,31! 54,36 50.5,43! 49,41 46,45! 42,42'); p.fill('y', '51,17 54,24 55,38 50,44 47,45 50.5,34', ha)
+    p.stroke('w', '46.5,32 48,37 46.5,43', .6, .6, ha, mid=2.2); p.stroke('w', '49.5,19 51.4,24 51,29', .5, .5, ha, mid=1.4); p.stroke('4', '50.6,31 51,36 49,42', .5, .5, ha, mid=1.2)
+    f = p.fill('y', '17,16! 47,16! 47.5,27 46,40 20,41 17,34 16.5,25')
+    p.fill('x', '20,21 25,21 24,23 19,24', f); p.fill('3', '39,16 49,16 49,40 40,40 42,31 42,23', f); p.fill('4', '44.5,20 49,20 49,36 44,36 45.6,29', f); p.fill('3', '16,15 48,15 48,20.5 33,20 17,21.5', f)
+    e = p.fill('y', '44.6,22 48.5,20 51,23 50,28 47.4,31.6 44.8,31'); p.stroke('4', '46.6,24 48.6,23.2 48.4,26 47,28.4', .9, 1, e); p.stroke('x', '45.6,22 48.4,21', 1, .8, e); p.stroke('3', '50.6,24 50,28 47.4,31', .6, 1, e)
+    # sockets, cheeks: hollow, tired
+    p.fill('3', '18,24 25,23.5 25,28 22,29.5 18.5,28', f); p.fill('3', '30,23.5 40,24 41,28 36,30 31,28', f); p.fill('x', '18,31 20.5,30.5 21.6,32 20,34 18,33.5', f); p.fill('x', '33,31.6 36.5,31.2 37,33 34,34', f); p.stroke('3', '18,34.6 21.6,36.2', .7, .7, f); p.stroke('3', '32.6,36 38.6,34.6', .7, 1, f)
+    p.thin('4', '40,29 42,31', f); p.thin('4', '40,27 43,27', f)
+    # beard: long, in three points like wet weed
+    be = p.fill('x', '17,33 20,36 26,35 33,35.5 39,35 43,30 45.5,24! 47.5,32 47.5,40 45,48 43,55! 39.5,52 36,57 33.5,63! 30,57 27,54.5 24,58! 20.5,51 18,46 15.5,40')
+    p.fill('y', '45.5,25 49,34 48,43 44,56 39,53 34,64 32,59 38,49 42,41 44,34', be); p.fill('w', '17,35 21,38 25,40 24,46 25,55 21,50 18,46 16,40', be)
+    for s, w in (('43,33 42,41 37,49 34,60', 1.7), ('46.5,33 45.5,41 42.5,52', 1.5), ('36,44 33,49 31,55', 1.3)): p.stroke('3', s, .4, .5, be, mid=w)
+    for s, w in (('21,40 22,47 24,56', 1.4), ('28,45 28.5,50 30,56', 1.4), ('18,38 18.5,43 20.5,49', 1.1)): p.stroke('y', s, .4, .5, be, mid=w)
+    for s, w in (('32,44 31.5,51 33,60', 1.6), ('40,37 39,43 36,47', 1.4), ('43.5,43 42.5,48 42.5,53', 1)): p.stroke('w' if s[0] != '4' else 'x', s, .4, .5, be, mid=w)
+    # mouth under the moustache
+    if talk and m == 'happy': p.fill('k', '22,40 33,40 31,44 27,46 24,44.5'); p.rows(24, 41, ['wwwwwww']); p.stroke('w', '23,46.6 27.5,48 32.5,45.6', .6, .6, mid=1.3)
+    elif talk and m == 'angry': p.fill('k', '22,41 33,41 34,45! 21.5,45!'); p.rows(24, 42, ['wwwwwwww']); p.stroke('w', '23,46.5 28,47.4 33,46.5', .6, .6, mid=1.3)
+    elif talk or m == 'shock': p.fill('k', '23.5,40 32,40 31,44.5 27.5,46 24.5,44'); p.fill('5', '26,43.5 30,43.5 28,45'); p.stroke('w', '24,46.4 28,47.6 32,46', .6, .6, mid=1.3)
+    elif m == 'happy': p.fill('5', '22.5,40 33,40 30,43.4 25.5,43.4')
+    elif m in ('sad', 'angry'): p.stroke('5', '23,44 27.5,42 32,44', .8, .8, mid=1.8); p.stroke('3', '25.5,46 30,46', .8, .8)
+    else: p.stroke('5', '23,42 27.5,42.8 33,42', .8, .6, mid=1.7); p.stroke('3', '25.5,45 30,45', .7, .7)
+    mu = p.fill('w', '26,35 29,36 34,36 39,39.5 42.5,46! 36,43 31,40.6 26.5,39.5 23,41 17.5,45! 18.5,39 21,36')
+    p.fill('x', '30,38 35,38.5 43,46 36,43 31,41', mu); p.thin('y', '26.5,37 26.5,39', mu); p.stroke('y', '31,40 36,42 41,45', .5, .8, mu); p.thin('x', '19.5,41 23,39', mu)
+    # nose: long and bent, lit on the left
+    no = p.fill('y', '25,23 28.5,23 30.5,28 31.5,32.5 30.5,35.5 27,37 22.5,36 21,33 23,29'); p.fill('x', '25,24 27.2,24 27.4,30 27,35 23,34.5 22.4,33 24,29', no)
+    p.stroke('3', '29,24 30.4,29 31.2,33 30,36 24,36.8', .8, 1, no, mid=1.6); p.rows(23, 31, ['.ww', '.w.']); p.rows(23, 35, ['4....4']); p.thin('4', '32,32 32,34')
+    # eyes: pale, with a yellow gleam in the pupil; heavy lids
+    if m in ('happy', 'shut'):
+        a, b = (['.kkk.', 'k..kk'], ['..kkkk.', '.kk..kk', 'k.....4']) if m == 'happy' else (['k...k', '.kkk.', '.44..'], ['k.....k', '.kkkkk.', '..444..'])
+        p.rows(18, 26, a); p.rows(32, 26, b)
+    elif m == 'shock': p.rows(18, 24, ['.kkk.', 'kwwwk', 'wkekw', 'wkkwx', '.xwx.']); p.rows(31, 24, ['..kkkk..', '.kwwwwk.', 'kwwkekwk', '.xwkkwx.', '..xxxx..'])
+    else: p.rows(18, 25, ['.kkkk', 'kkekk', 'wkkwx', '.444.']); p.rows(31, 25, ['..kkkkk.', '.kkekkkk', 'xwkkwwx.', '..4444.4'])
+    A, B = {'n': ('16.5,24 20,21 25,21.5', '30,21.5 35,20 42.5,24.5'), 'happy': ('17,22.5 20,19.5 25,21', '30,21 35,18.5 42,23'), 'sad': ('16.5,25 20,22 25,19', '30,19 35,21 42.5,26'),
+            'angry': ('17,20.5 21,22 26,24.5', '29.5,24.5 35,21.5 42,20.5'), 'shock': ('17,21 20,18.5 25,19.5', '30,19.5 35,17.5 42,21'), 'shut': ('16.5,25 20,22.5 25,23', '30,23 35,21.5 42.5,26')}[m]
+    for s in (A, B):
+        q = [tuple(map(float, u.split(','))) for u in s.split()]; g = lambda dx, dy: ' '.join('%g,%g' % (x + dx, y + dy) for x, y in q)
+        v = p.stroke('x', s, 2, 1.2, mid=3.4); p.stroke('w', g(-.5, -.8), 1, .8, v, mid=2); p.stroke('3', g(.5, 1.4), .6, .8, v)
+    # the hat across the head: two points, gold edge, cockade, the shine of wet cloth
+    p.at(0, max(hy, 0))
+    hat = p.fill('4', '2,23! 5,14 14,6.5 28,2 42,4.5 54,11 62.5,22.5! 52,19.5 40,17 26,16.6 12,19.5')
+    p.fill('3', '2,23 5,14 14,6 28,1.5 36,3 26,7 15,11.5 9,16 6,21', hat); p.stroke('2', '8,15.5 15,9.6 25,6', .8, .8, hat, mid=2.4)
+    p.fill('5', '63,23 52,20 40,17.6 24,17.4 36,14 46,13.6 50,8 62,16', hat); p.stroke('3', '41,8 48,11.5 54,16', .5, .5, hat, mid=1.4)
+    p.stroke('g', '3,21.5 6,14.5 14.5,7.4 28,3', 1.9, 1.7, hat); p.stroke('h', '28,3 41.5,5.4 53,11.8 61,21', 1.7, 1.7, hat); p.stroke('h', '4,21.5 13,18.4 26,15.8 40,16.2 52,18.6 61,21.8', .8, .8, hat, mid=1.1)
+    p.stroke('h', '27.5,10.5 27.5,15.5', 2.2, 1.6, hat); p.rows(24, 6, ['..xww..', '.xrrww.', 'xrssrwy', 'xrsgsry', 'xrsssry', '.xrrry.', '..yyy..'])
+    # drops from the points of the hat
+    p.rows(2, 25, ['x', '1']); p.rows(61, 25, ['x', '2']); p.rows(61, 31, ['1'])
+    return p.tidy().edge('k').out()
+
+
+DONE = {'nell': nell, 'yesternell': yesternell, 'osk': osk, 'maud': maud, 'pim': pim, 'dorrit': dorrit, 'vane': vane, 'cob': cob, 'captain': captain}
 
 
 def build(names=None):
