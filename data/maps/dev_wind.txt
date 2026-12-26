@@ -65,3 +65,19 @@ S: start dir=u
 + 8,4 brazier set=@fire_t lit=1 time=60 id=fire_t
 + 11,4 brazier set=@fire_o time=60 id=fire_o
 + 14,4 brazier set=wind_fire lit=1 id=fire_f
+@room puff at=0,2
+####################
+####################
+##................##
+##................##
+##....oo..ooo.....##
+##....oo..ooo.....##
+##....oo..ooo.....##
+##....oo..ooo.....##
+##................##
+##................##
+####################
+####################
++ 8,2 vane set=@p_near to=r id=p_near
++ 9,5 vane set=@p_far to=r id=p_far
++ 15,3 brazier set=@p_fire lit=1 id=p_fire

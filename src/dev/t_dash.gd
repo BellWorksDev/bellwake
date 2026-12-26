@@ -44,6 +44,6 @@ func one(d: String, out: String) -> void:
 			im.blit_rect(g, Rect2i(c - Vector2i(w.cam.floor()), size), cell * size)
 			m.speed = s
 	print(d, " way ", way, " dash ticks ", ticks, " highest ", high)
-	ok(way[-1] > 32 and way[-1] < 42, "dashes %s far enough" % d)
+	ok(way[-1] > 26 and way[-1] < 32, "dashes %s over one cell, not two: %s px" % [d, way[-1]])
 	ok(high <= 1.0, "stays on the ground")
 	if out: im.save_png(out + "-" + d + ".png")

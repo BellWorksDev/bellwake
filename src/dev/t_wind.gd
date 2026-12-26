@@ -196,9 +196,51 @@ func fires() -> void:
 	ok(not by("fire_f").on and not Game.flag("wind_fire"), "she comes back: that one is still out")
 	ok(by("fire_a").on and by("draw").gale > 0, "the one with a signal burns again")
 
+func breath() -> void:
+	## the Bellows themselves, pressed with B
+	Game.s.items = ["bellows"]
+	Game.s.item = "bellows"
+	await at("puff", 5, 2)
+	pl.face = Vector2.RIGHT
+	var a := by("p_near")
+	await press("b")
+	ok(pl.st == "blow", "B blows, %s" % pl.st)
+	await wait(4)
+	await pic("gust")
+	await wait(26)
+	ok(pl.st == "walk" and a.on, "the gust turned the vane three cells off, she can walk again")
+	await at("puff", 5, 5)
+	pl.face = Vector2.RIGHT
+	pl.p.x -= 12
+	await press("b")
+	await wait(30)
+	ok(by("p_far").on, "a gust flies over a pit")
+	await at("puff", 15, 5)
+	pl.face = Vector2.UP
+	await press("b")
+	await wait(14)
+	await pic("gust_fire")
+	await wait(24)
+	ok(not by("p_fire").on, "and puts out a fire")
+
+func gaps() -> void:
+	## the dash clears a hole of one cell and never one of two, not even from its very edge
+	for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		await at("puff", 5, 5)
+		var edge := Vector2(w.room.rect.position * 16) + Vector2(95.5 if d.x > 0 else 128.0, 88)
+		pl.p = edge
+		await wait(2)
+		pl.hop(d)
+		await wait(14)
+		print("dash from the edge: %.1f px, %s" % [absf(pl.p.x - edge.x), pl.st])
+		ok(pl.st == "fall", "a dash falls into a hole of two cells, %s" % pl.st)
+		await wait(80)
+
 func play() -> void:
 	await begin()
 	await vanes()
 	await draught()
 	await others()
 	await fires()
+	await breath()
+	await gaps()

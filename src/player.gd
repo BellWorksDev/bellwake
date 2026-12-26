@@ -3,9 +3,9 @@ extends Actor
 ## Nell.
 
 const WALK := 1.4
-const HOP_T := 12                      # the dash: ticks, first and last speed (together 34.5 px, a good two tiles)
-const HOP_V := 4.2
-const HOP_END := 1.55
+const HOP_T := 12                      # the dash: ticks, first and last speed (together 29.7 px, just under two tiles: a hole of two cells stops it)
+const HOP_V := 3.7
+const HOP_END := 1.25
 const SWING_T := 13
 const CHARGE_T := 40
 
@@ -62,6 +62,7 @@ func tick() -> void:
 		"swing": _swing()
 		"charge": _charge()
 		"hop": _hop()
+		"blow": _blow()
 		"ring":
 			pose("ring")
 			if sn >= 20: to("walk")
@@ -74,7 +75,7 @@ func tick() -> void:
 		"cob": pose("idle")
 		"door": _door()
 		"land": _landing()
-	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob", "line"]: _floor()
+	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob", "line", "blow"]: _floor()
 	visible = inv == 0 or st in ["hop", "held", "zip"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
 	arm.z_index = 0 if face == Vector2.UP else 1
 	arm.queue_redraw()
@@ -144,6 +145,7 @@ func _item() -> bool:
 	match Game.hand():
 		"cob": return Cob.start(w)
 		"moorline": return Moorline.start(w)
+		"bellows": return Bellows.start(w)
 	return false
 
 func leave(how: String, d: Vector2) -> void:
@@ -226,6 +228,13 @@ func _hop() -> void:
 	if sn >= HOP_T:
 		cool = 6
 		to("walk")
+
+func _blow() -> void:
+	## the Bellows: the gust leaves on the first tick, then she draws them open again
+	pose("use")
+	if sn == 1: Bellows.gust(self)
+	if sn > 8 and Ctl.just.r and cool == 0: hop(Ctl.dir() if Ctl.dir() != Vector2.ZERO else face); return
+	if sn >= Bellows.BREATH: to("walk")
 
 func swing() -> void:
 	to("swing")
