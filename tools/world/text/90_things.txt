@@ -32,6 +32,17 @@ short: Every room, drawn by the people who hung the bell.
 get: You found the *founder's plan*! Every room of this place is on it, and one coffee ring.
 how: Press {select} to look at it. It is only good for the place you found it in.
 
+// Keys of a dungeon. `get` of `key` is read every time one is found: keep it short.
+## item key
+name: Small key
+short: Fits any small lock in this place, once.
+get: You found a *small key*! It will open one lock here, and break off in it.
+
+## item bosskey
+name: Great key
+short: As long as her arm. There is only one door it could be for.
+get: You found the *great key*! Whoever cut it wanted one door here to stay shut.
+
 ## item bell_needle
 name: Bell needle
 short: It doesn't point north. It points at brass.

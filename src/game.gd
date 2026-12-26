@@ -14,6 +14,7 @@ signal changed                 # health, brass, item... : the HUD redraws
 var s: Dictionary = NEW.duplicate(true)
 var opt: Dictionary = SET0.duplicate(true)
 var slot := 0
+var den := ""                 # the map she is in: small keys, great key, plan and needle count only there
 var rng := RandomNumberGenerator.new()      # all gameplay chance goes through this, so tests repeat
 
 func _enter_tree() -> void:
@@ -82,7 +83,8 @@ func brass(n: int) -> void:
 	changed.emit()
 
 func gain(kind: String, id: String, k := 1) -> bool:
-	## the one way to get anything. False if she has it already. Things and shards are flags (`map`, `shard_pim`), four shards make a chime
+	## the one way to get anything. False if she has it already. Things and shards are flags (`map`, `shard_pim`), four shards make a chime.
+	## `key` (a small key) and `here` (great key, plan, needle) belong to the place she is in (`den`)
 	match kind:
 		"brass": brass(k); return true
 		"shard":
@@ -93,6 +95,11 @@ func gain(kind: String, id: String, k := 1) -> bool:
 		"thing":
 			if flag(id): return false
 			s.flags[id] = 1
+		"key": s.keys[den] = keys() + 1
+		"here":
+			if here(id): return false
+			if not s.maps.has(den): s.maps[den] = {}
+			s.maps[den][id] = 1
 		"item", "gear", "ribbon", "keep":
 			var l: Array = s[Cond.LISTS[kind]]
 			if id in l: return false
@@ -103,6 +110,16 @@ func gain(kind: String, id: String, k := 1) -> bool:
 		_:
 			push_error("gain: no kind '%s'" % kind)
 			return false
+	changed.emit()
+	return true
+
+func keys() -> int: return int(s.keys.get(den, 0))
+func here(id: String) -> bool: return s.maps.get(den, {}).has(id)
+
+func use_key() -> bool:
+	## a small key of this place breaks off in a lock
+	if keys() < 1: return false
+	s.keys[den] = keys() - 1
 	changed.emit()
 	return true
 

@@ -188,11 +188,11 @@ def door(kind, op=False):
         im.ellipse(16, 17, 8, 8, INK); im.ellipse(16, 17, 6.6, 6.6, '#68b0e8'); im.ellipse(16, 17, 4.4, 4.4, r[1]); im.ellipse(16, 17, 2.4, 2.4, '#c8f0f8')
     return im
 
-def way():
+def way(F=None):
     # an open gate: only posts and lintel, the floor of the passage shows through
-    im = Canvas(32, 32)
-    for x in (0, 27): im.rect(x, 0, 5, 32, INK); im.rect(x + 1, 1, 3, 30, ST[3]); im.rect(x + 1, 1, 1, 30, ST[5])
-    im.rect(0, 0, 32, 6, INK); im.rect(1, 1, 30, 3, ST[4]); im.rect(1, 3, 30, 1, ST[2])
+    im = Canvas(32, 32); F = F or ST
+    for x in (0, 27): im.rect(x, 0, 5, 32, INK); im.rect(x + 1, 1, 3, 30, F[3]); im.rect(x + 1, 1, 1, 30, F[5])
+    im.rect(0, 0, 32, 6, INK); im.rect(1, 1, 30, 3, F[4]); im.rect(1, 3, 30, 1, F[2])
     for x in range(6, 27, 4): im.rect(x, 5, 2, 3, IR[3]); im.rect(x, 7, 2, 1, INK)
     return im
 
@@ -456,7 +456,7 @@ def main():
     one('post', post(), oy=20); S('vane_prop', 16, 31, r=vane(0), d=vane(1), l=vane(2), u=vane(3)); one('crabhole', crabhole(), oy=10); S('crackwall', 8, 8, idle=crackwall(), top=crackwall(True)); S('hollow_tree', 11, 29, idle=deadtree()); S('hollow', 8, 8, idle=hollow(), top=hollow(True))
     S('brazier', 8, 27, lit=(8, [brazier(f) for f in range(4)]), out=brazier(0, False), blue=(8, [brazier(f, True, True) for f in range(4)]))
     S('chest', 8, 16, shut=chest(0), open=chest(1)); S('bigchest', 16, 26, shut=chest(0, True), open=chest(1, True))
-    S('door', 16, 32, plain=door('plain'), lock=door('lock'), boss=door('boss'), shut=door('shut'), seal=door('seal'), open=door('plain', True), way=way(), bossopen=door('boss', True))
+    S('door', 16, 32, plain=door('plain'), lock=door('lock'), boss=door('boss'), shut=door('shut'), seal=door('seal'), open=door('plain', True), way=way(), bossopen=door('boss', True), bossway=way(GD))
     S('stairs', 16, 32, up=stairs(1), down=stairs(0)); one('ladder', ladder(), oy=8)
     S('cave', 24, 40, idle=cave(), ash=cave('#786870'), snow=cave('#a0b0c8'), moor=cave('#a89078'))
     S('crate', 8, 18, idle=crate(), iron=crate(True)); one('barrel', barrel(), oy=17); S('pot', 7, 14, idle=pot(), blue=pot('#6888b8')); S('broken', 7, 6, pot=shards(), blue=shards('#6888b8'), green=stubs('#58a048', '#e8c890'), marsh=stubs('#78904c', '#d8c090'), moor=stubs('#907050', '#d8b888'), ash=stubs('#8c8490', '#c8c0c8'), snow=stubs('#c0d8e0', '#f0e8d8')); one('iceblock', iceblock(), oy=18)

@@ -1,4 +1,5 @@
 """Bosses drawn by hand (docs/ART.md, "the drawing standard"): one body with pose and weight, light from the upper left, every movement drawn anew."""
+import re
 import sys
 import math
 from math import sin, pi
@@ -1035,9 +1036,9 @@ VERGER = {'1': '#acacd0', '2': '#8080aa', '3': '#5e5c88', '4': '#443c64', '5': '
 VLINE = {'1': '4', '2': '4', '3': '5', '4': 'k', '5': 'k', 'a': 'c', 'b': 'c', 'c': 'k', 'w': 'y', 'x': 'y', 'y': '5', 'g': 'h', 'h': '5', 'r': '5'}
 
 
-def c_rope(p, q, sally=None, w=2.8, tail=1):
+def c_rope(p, q, sally=None, w=2.8, tail=1, steps=14):
     """his bell-rope through the points q (from the feet): strands twisted round each other; sally: from, to in shares of its length = the thick red and white grip"""
-    z = curve(p._p(P(*q)), False, 14); L = [0.]
+    z = curve(p._p(P(*q)), False, steps); L = [0.]
     for a, b in zip(z, z[1:]): L.append(L[-1] + math.dist(a, b))
     n = L[-1] or 1; tf, dx, dy = p.tf, p.dx, p.dy; p.tf = None; p.dx = p.dy = 0; body = p.a != ' '
     cut = lambda u, v: [k for k, l in zip(z, L) if u <= l / n <= v]
@@ -1280,7 +1281,149 @@ def b_sexton_crake():
     sheet('sexton_crake', A, 56, 78)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+# ------------------------------------------------------------------ The Ringer: a bell-ringer's empty clothes, hung up on four bell-ropes
+RINGER = {'w': '#f8ecc8', 'x': '#d4bc98', 'y': '#94787c', 'R': '#d8785c', 'r': '#a84848', 'q': '#682c44', 'g': '#e8b058', 'h': '#b07438', '3': '#7470a0', '4': '#4c4474', '5': '#2c2040', 'k': '#181226', 'a': '#f4ffff', 'b': '#90dcec', 'c': '#4484b0'}
+RLINE = {'w': 'y', 'x': '5', 'y': '5', 'R': 'q', 'r': '5', 'q': 'k', 'g': 'q', 'h': '5', '3': '5', '4': 'k', '5': 'k', 'a': 'c', 'b': 'c', 'c': '5'}
+R_LIMP = ['..kkkkkkkk...', '.kggggghhqk..', '.kgghhhhhqk..', '..kqqqqqqk...', '..kggghhhk...', '.kgggghhhqk..', '.kgggghhhhqk.', 'kggghhhhhhhk.', 'kgghhhhhhkhhk', 'kghhhhhhqkqhk', 'kgqghqhqqk.kk', 'kgqghqhqk....', 'kgqghqhqk....', 'khqghqqk.....', '.kkghqk......', '...kkk.......']
+R_FIST = ['..kkkkkkkk...', '.kggggghhqk..', '.kgghhhhhqk..', '..kqqqqqqk...', '.kggggghhhk..', 'kggggghhhhqk.', 'kgggghhhhhqkk', 'kgghhhhhhqkhk', 'kgkghkghkqhhk', 'kgkghkghkqhqk', 'kqkqqkqqkqqk.', '.kkkkkkkkkk..']
+
+
+def r_glove(p, x, y, s, fist=0, tied=1):
+    """leather glove hung up by its wrist; x,y = the middle of the hand, s = -1 left, 1 right in the picture; mirrored, but lit from the left on both"""
+    q = R_FIST if fist else R_LIMP
+    if s > 0: q = [''.join(m[::-1] if m[0] not in 'k.' else m for m in re.findall(r'[^k.]+|[k.]+', r[::-1])) for r in q]
+    x, y = round(x) - 6, round(y) - 6; p.rows(x, y, q)
+    if tied: p.rows(x + 1, y + 2, ['.kwxwxwxyk.', 'kwxyxyxyxyk', '.kkkkkkkkk.'])
+
+
+def r_cap(p, A, D, k):
+    """his cap with its middle at A,D, turned by k"""
+    c, s = math.cos(k), sin(k); p.tf = lambda x, y: (A + x * c - y * s, D + x * s + y * c)
+    p.fill('k', P((-9.6, 2), (0, .4), (9.6, 2), (8, 5.4), (0, 7), (-8, 5.4)))
+    m = p.fill('r', P((-10, 2.6), (-14, -2.4), (-12.4, -7), (-6, -10), (1, -10.4), (8, -9.4), (14, -5.6), (15.4, 0), (11.4, 3.4), (0, 4)))
+    p.fill('q', P((3, 6), (6, 0), (12, -3), (15, -7), (18, 0), (12, 6)), m); p.fill('R', P((-12.6, -3), (-11, -6.6), (-5, -9.2), (1, -9.4), (-1.4, -6.4), (-7, -4.4), (-10, -.6)), m)
+    p.stroke('q', P((0, -9), (-3, -5), (-3.6, 0)), 1, 1.6, m); p.stroke('q', P((3, -9), (8, -6), (9, -1)), .9, 1.8, m); p.stroke('R', P((3, -6.4), (5, -3)), 2, 1.2, m); p.stroke('w', P((-10.4, -5.6), (-7.4, -7.6)), 1.2, .8, m)
+    b = p.stroke('4', P((-10.4, 1), (-5, 3.4), (0, 4), (5, 3.4), (10.4, 1)), 4, None); p.stroke('3', P((-10, .4), (-5, 2.6), (1, 3)), 1.6, 1, b); p.stroke('k', P((-9.6, 3), (0, 6), (9.6, 3)), 1, None, b); p.rows(-1, -12, ['.gg.', 'ghhk', '.hk.'])
+    p.tf = None
+
+
+def r_light(p, x, y, r):
+    """the little light, all there ever was of him"""
+    p.fill('c', P((x - r - 1.6, y), (x - r * .6, y - r - .8), (x + r * .3, y - r * 1.5 - 1.8, 1), (x + r * .8, y - r - .4), (x + r + 1.6, y), (x, y + r + 1.4))); p.fill('b', P((x - r - .4, y), (x, y - r - .8), (x + r + .4, y), (x, y + r + .4))); p.fill('a', P((x - r + .5, y), (x, y - r + .3), (x + r - .5, y), (x, y + r - .7)))
+
+
+def ringer(t=0, n=4, L=(-31, 14), R=(31, 14), dx=0, dy=0, tilt=0., hat=(0, 0, 0), glow=1, kick=0., snap=0, slack=0, fist=''):
+    """n: ropes that still hold (4 all, 3 = the arm on the right cut, 2 both arms cut, 1 = only the left shoulder). L, R: hands, measured from the collar.
+    tilt: of the body; snap 1, 2 = the torn ends fly; fist: 'L', 'R'. The ropes leave the top edge at -31, -13, 13, 31 from the origin."""
+    X, Y = 64, 120; p = Pic(128, 128, RINGER, RLINE); ox, oy = X + dx + S(t) * 1.2, Y - 66 + dy + S(t * 2) * .6; ca, sa = math.cos(tilt), sin(tilt)
+    B = lambda x, y: (ox + x * ca - y * sa, oy + x * sa + y * ca); hl, hr = (ox + L[0], oy + L[1]), (ox + R[0], oy + R[1])
+    def tie(x, q): c_rope(p, [(x, -5), (x + (q[0] - x) * .5 + slack * (4 if x > X else -4), q[1] * .5), q], tail=0, steps=48)  # many steps: with few, a long straight rope loses its twist
+    tie(X - 13, B(-13, 3))
+    if n > 1: tie(X + 13, B(13, 3))
+    # legs: two empty trouser legs, the boots pull them straight; they swing a little after the body
+    p.tf = B; v = [S(t - .8 - i * .4) * .9 for i in range(3)]
+    for s in (-1, 1):
+        k = -tilt * .5 + S(t - .8) * .08 + kick * s; a = (s * 6, 30); D = lambda x, y: (a[0] + x * math.cos(k) - y * sin(k), a[1] + x * sin(k) + y * math.cos(k))
+        l = p.fill('4', P(D(-4.4, -4), D(4.4, -4), D(4.8, 8), D(4, 14, ), D(-4, 14), D(-4.8, 8))); p.fill('5', P(D(1.4, -4), D(6, -4), D(6, 16), D(1.8, 16), D(2.6, 8)), l); p.stroke('3', P(D(-3, 2), D(-3.4, 8), D(-2.4, 13)), 1.4, 1, l); p.stroke('5', P(D(-4, 9), D(0, 10.4)), 1, 1, l)
+        m = p.fill('h', P(D(-4, 12), D(4, 12), D(4, 16), D(3.4 + s * 1.6, 21), D(s * 2.6, 24.6), D(-3.4 + s * 1.6, 21.4), D(-4, 16))); p.fill('q', P(D(1.6, 11), D(6, 11), D(8, 20), D(3, 26), D(s * 2.4, 25), D(1.8 + s * .8, 19)), m)
+        p.stroke('g', P(D(-2.8, 15.6), D(-2.6 + s * 1.2, 20)), 1.8, 1.2, m); p.stroke('k', P(D(-4, 11.6), D(4, 11.6)), 1, None, m); p.stroke('g', P(D(-4, 13), D(1, 13)), 1.2, None, m); p.stroke('q', P(D(-4, 14.6), D(4, 14.6)), 1, None, m)
+    # smock: hangs from the belt in deep folds, the hem uneven
+    m = p.fill('x', P((-10.6, 22), (10.6, 22), (13.4 + v[0] * .4, 30), (16.6 + v[1], 37.6, 1), (11 + v[1], 36.6), (7.4 + v[1], 40.4, 1), (2.6 + v[1], 37.4), (-1.6 + v[2], 40.8, 1), (-6 + v[2], 37.2), (-10 + v[2], 40, 1), (-12.6 + v[2], 36.8), (-16.6 + v[2], 38.4, 1), (-13.4 + v[0] * .4, 30)))
+    for a, b, w in ((7.6, 13.4, 3.4), (2.6, 4.4, 2.6), (-3.4, -5, 2.4), (-8, -12, 1.8)): p.stroke('y', P((a, 26), ((a + b) / 2, 32), (b + v[1], 39)), 1, w, m)
+    for a, b, w in ((-10, -14.6, 2.4), (-5.6, -8.4, 2.4), (-.4, -1.4, 2.2)): p.stroke('w', P((a, 28), ((a + b) / 2, 33), (b + v[2], 39)), 1.2, w, m)
+    p.fill('y', P((-12, 26, 1), (12, 26, 1), (12, 29.4), (0, 28.6), (-12, 28.4)), m)
+    # waistcoat: nobody fills it, the cloth sags between the two shoulder ropes
+    m = p.fill('r', P((-6, 1), (-13, 0, 1), (-14.4, 5), (-12.4, 12), (-11.4, 25, 1), (0, 26.4), (11.4, 25, 1), (12.4, 12), (14.4, 5), (13, 0, 1), (6, 1), (0, 4)))
+    p.fill('q', P((5.4, 0), (16, -1), (16, 27), (7, 27), (8.6, 17), (6.4, 9)), m); p.fill('R', P((-12.6, .4), (-7, 2), (-6.4, 7), (-9.4, 9), (-13.4, 5)), m); p.stroke('R', P((-10.6, 13), (-9.6, 22)), 2.2, 1.4, m)
+    for y in (8, 14.6): p.stroke('q', P((-12, y), (-7.6, y + 5), (-1.4, y + 6.2)), 1, 1.7, m); p.stroke('k', P((12, y), (8, y + 5), (2, y + 6.2)), .9, 1.4, m); p.stroke('R', P((-10.4, y - 1), (-7, y + 3), (-3, y + 4.4)), 1, 1.4, m); p.stroke('r', P((11, y - 1.4), (7.4, y + 3)), 1.2, 1, m)
+    p.stroke('q', P((.6, 9), (.8, 17), (.6, 26)), 1.6, None, m)
+    b = p.stroke('h', P((-12.2, 24.4), (0, 26), (12.2, 24.4)), 4, None); p.stroke('g', P((-12, 23.4), (-4, 24.8), (1, 24.9)), 1.4, None, b); p.stroke('q', P((-12, 26.4), (0, 28), (12, 26.4)), 1.4, None, b); p.stroke('k', P((-11.4, 22), (0, 23.4), (11.4, 22)), 1, None, m)
+    p.rows(-3, 23, ['kgggk', 'gk5hg', 'gkkhg', 'khhhk'])
+    for y in (9, 13.4, 17.8): p.rows(-2, round(y) - 1, ['gg', 'hk'])
+    # the collar stands open like the rim of a jug and nobody is in it: its back seen from inside, the dark, the band in front
+    p.fill('y', P((-8.6, 0), (-7.6, -4.4), (0, -6.2), (7.6, -4.4), (8.6, 0), (0, 3))); p.stroke('x', P((-7.4, -4), (-4, -5.2), (0, -5.6), (4, -5.2), (7.4, -4)), 1.2)
+    o = p.fill('k', P((-7, -1.4), (-5, -3.4), (0, -4.2), (5, -3.4), (7, -1.4), (4.6, 1.4), (0, 2.4), (-4.6, 1.4)))
+    if glow > 1: p.stroke('4', P((-5, -.4), (0, .8), (5, -.4)), 1.6, None, o)
+    b = p.fill('x', P((-9, -3.4, 1), (-6, -.6), (0, 1), (6, -.6), (9, -3.4, 1), (9.6, 1.4), (6, 4), (0, 5.4), (-6, 4), (-9.6, 1.4))); p.stroke('w', P((-8.6, -2), (-5, .4), (0, 1.6)), 1.6, 1, b); p.fill('y', P((4, -2), (12, -5), (12, 5), (3, 7), (5, 2.6)), b)
+    p.stroke('q', P((-9.6, 2.6), (-6, 5), (0, 6.4), (6, 5), (9.6, 2.6)), 1.2, None, m); p.rows(-1, 2, ['gh', 'hk'])
+    for s, c in ((-1, 'R'), (1, 'r')): z = p.fill(c, P((s * 9.8, 1.6, 1), (s * 5.6, 5, 1), (s * 6.4, 11.6, 1), (s * 11.4, 6.6, 1))); p.stroke('q', P((s * 5.6, 5), (s * 6.4, 11.6), (s * 11.6, 6.6)), 1.1, None, z)
+    # sleeves and gloves
+    for s, h, F, tied in ((-1, hl, 'L', n > 2), (1, hr, 'R', n > 3)):
+        p.tf = None; a = B(s * 13, 5); w = (h[0], h[1] - 4); d = math.dist(a, w); g = max(0, 30 - d) * .35; e = ((a[0] + w[0]) / 2 + s * g, (a[1] + w[1]) / 2 + (4 if w[1] < a[1] + 16 else 0)); z = (a, e, w); O = lambda i, j: P(*[(x + i, y + j) for x, y in z])
+        p.stroke('5', P(*z), 11.4, 9, mid=13.4, on='wxyRrqghk345'); u = p.stroke('x', P(*z), 9.6, 7.4, mid=11.6); p.stroke('y', O(2.6, 2.6), 4.4, 3.4, u, mid=6); p.stroke('w', O(-2.2, -2.4), 3, 1.8, u, mid=3.4)
+        tx, ty = (w[0] - a[0]) / (d or 1), (w[1] - a[1]) / (d or 1)
+        for i, r in ((.3, 3.4), (.62, 4)): c = (a[0] + (e[0] - a[0]) * i * 2, a[1] + (e[1] - a[1]) * i * 2) if i < .5 else (e[0] + (w[0] - e[0]) * (i * 2 - 1), e[1] + (w[1] - e[1]) * (i * 2 - 1)); p.stroke('y', P((c[0] - ty * r - tx * 2, c[1] + tx * r - ty * 2), (c[0], c[1]), (c[0] + ty * r - tx, c[1] - tx * r - ty)), 1.6, .8, u)
+        p.fill('5', P(*[B(s * i, j) for i, j in ((9.4, 1), (13, -1.6), (17.6, 1.6), (17, 8), (13, 7), (10, 9))])); q = p.fill('r', P(*[B(s * i, j) for i, j in ((9.6, 1), (13, -.8), (16.8, 2), (16, 6.8), (13, 5.8), (10.4, 7.6))])); p.stroke('R' if s < 0 else 'q', P(B(s * 13 - 2, 1), B(s * 13 - 2.6, 5)), 2.4, 1.4, q)
+        q = B(s * 13, .6)
+        if n > 1 or s < 0: p.rows(round(q[0]) - 3, round(q[1]) - 3, ['.kwwk.', 'kwxxyk', 'kxykxk', '.kyyk.'])
+        r_glove(p, *h, s, F in fist, 0)
+        if tied: tie(X + s * 31, (h[0], h[1] - 5)); r_glove(p, *h, s, F in fist)
+    # torn ropes: one end above, one still on the clothes
+    if snap:
+        x, q = {3: (31, hr), 2: (-31, hl), 1: (13, B(13, 3))}[n]; s = 1 if x > 0 else -1
+        c_rope(p, [(X + x, -5), (X + x * 1.05, 8), (X + x + s * 6, 15 - snap * 3)]); c_rope(p, [(q[0], q[1] - 4), (q[0] + s * 4, q[1] - 14), (q[0] + s * 11, q[1] - 12 + snap * 4)])
+    # the cap floats over the collar, dark and empty inside
+    A, D = B(0, -20); A += hat[0]; D += hat[1] + S(t * 2 + 1) * .8; k = tilt + hat[2]; r_cap(p, A, D, k)
+    if glow: r_light(p, *B(0, -7.4), [0, 1.7, 2.7, 3.8][glow])
+    p.tf = None
+    return p
+
+
+def r_heap(k, light=None):
+    """the clothes come down: k 0 falling ... 1 flat on the floor; light: y, radius of the light that leaves them"""
+    p = Pic(128, 128, RINGER, RLINE).at(64, 120); h = 1 - k; q = lambda *a: P(*[(x, y - h * u, *c) for x, y, u, *c in a])
+    c_rope(p, [(-47, -3), (-40, -7), (-33, -3), (-38, 0), (-45, 0)], steps=30)
+    for s in (-1, 1):                       # boots, tipped over outwards
+        m = p.fill('h', P((s * 9, -9), (s * 16, -9), (s * 20, -6.6), (s * 27, -4.6), (s * 27.4, -1), (s * 20, 0), (s * 10, -1))); p.fill('q', P((s * 8, -3), (s * 19, -2.4), (s * 29, -2.4), (s * 28, 2), (s * 8, 2)), m); p.stroke('g', P((s * 12, -7.6), (s * 17, -7), (s * 22, -4.8)), 1.8, 1.2, m); p.stroke('k', P((s * 12.6, -10), (s * 12.2, 0)), 1, None, m)
+    m = p.fill('x', q((-25, -2, 0), (-22, -7, 6), (-14, -10, 18), (0, -11, 22), (14, -10, 18), (22, -7, 6), (25, -2, 0), (20, 1, 0), (14, -1, 0), (8, 1.4, 0), (1, 0, 0), (-6, 1.6, 0), (-13, -.4, 0), (-20, 1, 0)))
+    for a, b, w in ((13, 21, 3.4), (7, 11, 2.8), (-3, -3.4, 2.2), (-10, -16, 2.2)): p.stroke('y', q((a, -8, 14), ((a + b) / 2, -4, 6), (b, 1, 0)), 1.2, w, m)
+    for a, b, w in ((-13, -20, 2.4), (-6, -9, 2.4), (2, 4, 2)): p.stroke('w', q((a, -8, 14), ((a + b) / 2, -4, 6), (b, 0, 0)), 1.2, w, m)
+    m = p.fill('r', q((-17, -5, 6, 1), (-16, -10, 17), (-11, -14, 24, 1), (-4, -13, 23), (4, -13.6, 23), (12, -14, 24, 1), (16, -10, 17), (17, -5, 6, 1), (9, -3.6, 4), (0, -2.6, 3), (-9, -3.8, 4)))
+    p.fill('q', q((6, -15, 26), (20, -14, 24), (20, -3, 3), (9, -2, 3), (11, -7, 10)), m); p.stroke('R', q((-14, -10, 17), (-9, -12.6, 21), (-4, -11.6, 20)), 2.4, 1.4, m)
+    for a in (0, 1): p.stroke('q', q((-14, -8 + a * 2.4, 14 - a * 6), (-6, -7 + a * 2, 10 - a * 5), (0, -8.6 + a * 2.4, 12 - a * 6)), 1, 1.8, m); p.stroke('k', q((14, -9 + a * 2.6, 13 - a * 6), (8, -7 + a * 2, 10 - a * 5), (3, -8 + a * 2, 12 - a * 6)), .8, 1.4, m)
+    b = p.stroke('h', q((-17, -4.6, 5), (-8, -3.2, 3), (1, -2.4, 3), (9, -3.4, 3), (17, -4.6, 5)), 3.6, None); p.stroke('g', q((-16, -5.6, 5), (-8, -4.2, 3), (1, -3.4, 3)), 1.3, None, b); p.rows(-2, round(-5 - h * 3), ['kgggk', 'gk5hg', 'khhhk'])
+    p.fill('y', q((-10, -13, 23), (0, -17, 28), (12, -13, 23), (1, -10.4, 20))); o = p.fill('k', q((-7.6, -13.4, 23), (1, -15.6, 26), (9.4, -13.4, 23), (1, -11.8, 21))); p.stroke('x', q((-9.6, -12.6, 22), (1, -10.6, 19.6), (11.6, -12.6, 22)), 2.6)
+    for s in (-1, 1):                       # sleeves and gloves thrown out to the sides
+        z = [(s * 14, -9 - h * 20), (s * 22, -9 - h * 22), (s * (29 + k * 3), -4.6 - h * 15)]; O = lambda i, j: P(*[(x + i, y + j) for x, y in z])
+        p.stroke('5', O(0, .6), 11, 9, mid=11.6, on='wxyRrqghk345'); u = p.stroke('x', P(*z), 9, 7, mid=9.6); p.stroke('y', O(1, 2.6), 4, 3, u, mid=4.4); p.stroke('w', O(-1, -2.4), 2.6, 1.6, u, mid=3)
+        p.stroke('y', P((s * 22 - 2, -13 - h * 22), (s * 21, -8 - h * 21)), 1.6, .8, u)
+        x, y = z[-1]; r = ['.kkk....kk..', 'kggwkkkkggk.', 'kghxkgghhhqk', 'kghxkghhhhqk', 'khqykhqqhqk.', '.kkkkkkkqkhk', '........khqk', '.........kk.']; p.rows(round(x) - (9 if s < 0 else 3), round(y) - 4, [v[::-1] for v in r] if s < 0 else r)
+    p.at(); r_cap(p, 66 + k * 2, 120 - 19 - h * 34, .24 * k + .06)
+    if light: r_light(p, 65, *light)
+    return p
+
+
+def b_ringer():
+    """the boss of the Vigil of the Rope: cut loose rope by rope"""
+    g = lambda *a, **k: ringer(*a, **k).tidy().edge('k').out(); limp = lambda s, k=0: (s * (17 + k), 33); T = range(4)
+    hands = {4: {}, 3: dict(R=limp(1)), 2: dict(L=limp(-1), R=limp(1)), 1: dict(L=(-16, 34), R=(9, 36), tilt=.42, dx=-7, dy=3)}; A = {}
+    for n in (4, 3, 2, 1): A['idle%d' % n] = (5, [g(t, n, **{**hands[n], **(dict(tilt=.42 + S(t) * .1) if n == 1 else {})}) for t in T])
+    def pose(n, **k): return dict(dict(hands[n], n=n), **k)
+    for n in (4, 3, 2, 1):
+        A[f'hurt{n}'] = (0, [g(0, **pose(n, tilt=(.42 if n == 1 else 0) - .16, dx=hands[n].get('dx', 0) + 4, dy=-2, hat=(3, -5, .3), glow=3, kick=.25))])
+    for n in (3, 2, 1):  # the moment a rope tears
+        o = {3: dict(tilt=-.2, dx=-4), 2: dict(tilt=.2, dx=4), 1: dict(tilt=.75, dx=-10, dy=6)}[n]
+        A[f'cut{n}'] = (0, [g(0, snap=1, hat=(0, -8, -.3), glow=3, kick=.4, **pose(n, **o)), g(0, snap=2, hat=(2, -3, .2), glow=2, kick=.2, **pose(n, **{k: v * .5 if n > 1 else v * .8 for k, v in o.items()}))])
+    up = [((-31, -8), -2), ((-31, -22), -5)]
+    A['raise4'] = (0, [g(0, L=h, R=(-h[0], h[1]), dy=d, glow=2 + i, hat=(0, -i * 2, 0)) for i, (h, d) in enumerate(up)])
+    A['slam4'] = (0, [g(0, L=(-31, 34), R=(31, 34), dy=4, fist='LR', glow=3, hat=(0, -5, 0), kick=.2), g(0, L=(-31, 47), R=(31, 47), dy=10, fist='LR', glow=2, hat=(0, 3, 0), kick=.3)])
+    A['stuck4'] = (5, [g(t, L=(-31, 47 - S(t * 2) * .6), R=(31, 47 - S(t * 2) * .6), dy=10, fist='LR', tilt=S(t) * .07, hat=(S(t) * 2, 2, .15)) for t in T])
+    A['raise3'] = (0, [g(0, 3, L=h, R=limp(1, i), dy=d, tilt=-.06 - i * .06, glow=2 + i) for i, (h, d) in enumerate(up)])
+    A['slam3'] = (0, [g(0, 3, L=(-31, 34), R=limp(1, 4), dy=4, fist='L', tilt=-.1, glow=3, hat=(0, -5, 0)), g(0, 3, L=(-31, 47), R=limp(1, 0), dy=10, fist='L', tilt=-.16, glow=2, hat=(0, 3, 0), kick=.2)])
+    A['stuck3'] = (5, [g(t, 3, L=(-31, 47 - S(t * 2) * .6), R=limp(1), dy=10, fist='L', tilt=-.14 + S(t) * .05, hat=(S(t) * 2, 2, .2)) for t in T])
+    A['draw2'] = (0, [g(0, 2, L=(-13, 34), R=(20, 31), dx=8, dy=-2, tilt=-.22, glow=2), g(0, 2, L=(-6, 35), R=(24, 28), dx=16, dy=-6, tilt=-.42, glow=3)])
+    A['swing2'] = (0, [g(0, 2, L=(-8, 37), R=(28, 27), dx=9, dy=3, tilt=-.2, glow=3), g(0, 2, L=(-12, 38), R=(30, 24), dy=8, glow=3), g(0, 2, L=(-24, 27), R=(8, 36), dx=-10, dy=3, tilt=.26, glow=3), g(0, 2, L=(-31, 20), R=(4, 36), dx=-17, dy=-5, tilt=.48, glow=2)])
+    A['stuck2'] = (5, [g(t, 2, L=(-14, 36), R=(14, 36), dy=12, tilt=S(t) * .2, slack=1, hat=(S(t) * 3, 3, .25)) for t in T])
+    A['draw1'] = (0, [g(0, 1, L=(-20, 24), R=(-4, 34), tilt=.2, dx=-8, dy=-3, glow=2), g(0, 1, L=(-12, 20), R=(10, 21), tilt=.1, dx=-10, dy=-8, glow=3, hat=(0, 2, 0))])
+    A['whirl1'] = (12, [g(0, 1, L=l, R=r, tilt=q, dx=-9, dy=0, kick=k, glow=3) for l, r, q, k in (((-34, 8), (34, 10), .1, .5), ((-22, 14), (24, 4), .3, .3), ((-9, 20), (10, 18), .42, .1), ((-24, 5), (22, 14), .22, .3))])
+    A['stuck1'] = (5, [g(t, 1, L=(-14, 36), R=(6, 38), tilt=.6 + S(t) * .14, dx=-9, dy=12, hat=(-S(t) * 3, 4, .3)) for t in T])
+    d = lambda *a: r_heap(*a).tidy().edge('k').out()
+    A['fall'] = (8, [g(0, 1, L=(-25, -6), R=(25, -4), dy=6, tilt=.1, kick=.5, hat=(0, -8, .2), glow=3, snap=1), d(0), d(.55), d(1)])
+    A['free'] = (6, [d(1, z) for z in ((96, 2.6), (86, 3), (74, 3.2), (60, 3), (44, 2.2), (28, 1.4))]); A['heap'] = (0, [d(1)])
+    sheet('ringer', A, 64, 120)
+
+
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
 DRAFT = {}  # begun, built only when named
 
 

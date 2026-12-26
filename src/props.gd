@@ -25,6 +25,7 @@ static func make(k: String, en := {}) -> Actor:
 		"chest": return Chest.new()
 		"take": return Take.new()
 		"gate": return Gate.new()
+		"lock": return Lock.new()
 		"hollow": return Hollow.new()
 		"crackwall": return Crackwall.new()
 		"crabhole": return Crabhole.new()
@@ -43,18 +44,22 @@ static func find(en: Dictionary) -> Array:
 	var a: String = en.a
 	if a == "shard": return ["shard", str(en.get("id", "")).trim_prefix("shard_")]
 	if ":" in a: return Array(a.split(":"))
+	if a == "key": return ["key", a]
+	if a in HERE: return ["here", a]
 	if Art.has_anim("icon", "k_" + a): return ["keep", a]
 	if Art.has_anim("icon", "r_" + a): return ["ribbon", a]
 	if a in GEAR: return ["gear", a]
 	return ["item" if a in TOOLS else "thing", a]
 
+const HERE := ["bosskey", "founders_plan", "bell_needle"]      # good only in the place they were found in
 const GEAR := ["clapper", "tidefork", "eelskin", "songsteel", "boots", "lantern", "iron_moorline", "storm_bellows", "twin_burstfish", "tongue", "coat"]
 const TOOLS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
 
 static func has(f: Array) -> bool:
 	## has she got it already?
 	match f[0]:
-		"brass": return false
+		"brass", "key": return false
+		"here": return Game.here(f[1])
 		"shard": return Game.flag("shard_" + f[1])
 		"thing": return Game.flag(f[1])
 	return f[1] in Game.s[Cond.LISTS[f[0]]] or f[1] in Game.s.given
@@ -771,6 +776,66 @@ class Gate extends Thing:
 			if b.intersects(a.reach() if a is Crate else a.box()): return
 		Snd.sfx("door_shut")
 		put(false)
+
+class Lock extends Thing:
+	## two cells wide, shut for good until a small key of this place breaks off in it; boss=1: the great key, which she keeps.
+	## She only has to walk against it. Without the key it rattles, and the use button says what is missing
+	const TURN := 26                          # ticks the key is seen turning
+	var big := false
+	var turn := 0
+	var rattle := 0
+	var key: Sprite2D
+	func setup() -> void:
+		super()
+		big = e.has("boss")
+		if recall(): put()
+		else: play("boss" if big else "lock")
+	func put() -> void:
+		opened = true
+		solid = false
+		w.file(self)
+		play("bossway" if big else "way")
+	func can_use() -> bool: return not opened and turn == 0
+	func fits() -> bool: return Game.here("bosskey") if big else Game.keys() > 0
+	func use() -> void:
+		if fits(): start()
+		else:
+			shake()
+			Main.me.talk.steps([["tell", "It's locked. The hole is as big as her fist." if big else "It's locked. A small key would fit."]])
+	func on_push(_d: Vector2) -> void:
+		if opened or turn or Main.me.talk.busy: return      # comes once for every 18 ticks she pushes
+		if fits(): start()
+		else: shake()
+	func shake() -> void:
+		rattle = 10
+		Snd.sfx("bump")
+	func start() -> void:
+		if not big: Game.use_key()
+		remember()                               # paid is paid, even if she leaves while it still turns
+		turn = TURN
+		rattle = 0
+		pic = Vector2.ZERO
+		Snd.sfx("unlock")
+		key = Sprite2D.new()
+		key.texture = Art.tex("icon")
+		key.region_enabled = true
+		key.region_rect = Art.frame("icon", "bosskey" if big else "key")
+		key.position = Vector2(0, -25)          # above her head, or she would hide it
+		add_child(key)
+	func tick() -> void:
+		if rattle > 0:
+			rattle -= 1
+			pic.x = [0, 1, 0, -1][rattle % 4]
+		if turn == 0: return
+		turn -= 1
+		if turn == TURN - 10: key.rotation = PI / 4
+		if turn == TURN - 16: key.rotation = PI / 2
+		if turn > 0: return
+		key.queue_free()
+		for i in 4: w.puff("fx", "puff", p + Vector2(i * 8 - 12, -2))
+		Snd.sfx("door_open")
+		Snd.sfx("secret")
+		put()
 
 class Hollow extends Actor:
 	## closed, its cell is a wall of the place itself (taken from beside it) with fine cracks on it. It answers a Toll with a hollow knock,

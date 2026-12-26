@@ -239,6 +239,11 @@ static func icon(kind: String, id: String) -> String:
 	elif id == "songsteel": n = "clapper2"
 	return n if Art.has_anim("icon", n) else "none"
 
+const PLAIN := {       # what items.json may still lack; its own words come first
+	"key": {"get": "You found a *small key*! It fits any small lock in this place, and it breaks off in the first one."},
+	"bosskey": {"get": "You found the *great key*! It is as long as your arm. There is one door here with a hole that big."},
+}
+
 func give(kind: String, id: String) -> void:
 	## she holds it up: picture over her head, jingle, what it is and how to use it
 	if kind == "brass":
@@ -249,7 +254,7 @@ func give(kind: String, id: String) -> void:
 		return
 	if not Game.gain(kind, id): return
 	if t.skip: return
-	var it: Dictionary = t.data("items").get(id, {})
+	var it: Dictionary = t.data("items").get(id, PLAIN.get(id, {}))
 	var full: bool = kind == "shard" and int(Game.s.shards) % 4 == 0
 	t.box.close()
 	_hold_up(icon(kind, id))

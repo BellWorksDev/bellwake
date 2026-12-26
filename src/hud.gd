@@ -102,9 +102,12 @@ func _draw() -> void:
 		var tw := Art.width(t)
 		_img("hud", "brass", 0, Vector2(x - tw - 14, y))
 		Art.text(self, Vector2(x - tw, y + 1), t)
-	var k: int = Game.s.keys.get(m.world.map.id, 0) if m.world and m.world.map else 0
+	var ky := 5.0 + roundf(14.0 * slide)
+	if Game.here("bosskey"):
+		_img("hud", "bosskey", 0, Vector2(x - 12, ky))
+		x -= 16.0
+	var k := Game.keys()
 	if k > 0:
 		var t := str(k)
-		var y := 5.0 + roundf(14.0 * slide)
-		_img("hud", "key", 0, Vector2(x - Art.width(t) - 14, y))
-		Art.text(self, Vector2(x - Art.width(t), y + 1), t)
+		_img("hud", "key", 0, Vector2(x - Art.width(t) - 14, ky))
+		Art.text(self, Vector2(x - Art.width(t), ky + 1), t)

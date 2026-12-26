@@ -69,6 +69,30 @@ def i_shard(c):
 def i_key(c):
     for a in range(0, 360, 30): c.ball(5.4 + math.cos(math.radians(a)) * 2.6, 5 + math.sin(math.radians(a)) * 2.6, 0, 1.3, r=SI)
     c.limb((7.4, 7, 0), (12.8, 12.6, 0), 1.2, 1.2, SI); c.limb((10.4, 10.4, 0), (12.2, 8.8, 0), 1, 1, SI); c.limb((12.6, 12.4, 0), (14.2, 10.8, 0), 1, 1, SI)
+def i_great(c):
+    # the great key: a small bell for a handle, a thick shaft and a red glass in it
+    bell(c, 5.6, 7.4, 6.6, GO); c.group()
+    c.limb((7.4, 8, 0), (13, 13.2, 0), 1.5, 1.5, GO); c.limb((10, 11, 0), (12.4, 8.4, 0), 1.2, 1.2, GO); c.limb((12.6, 13, 0), (14.6, 10.6, 0), 1.2, 1.2, GO)
+    return lambda o: (o.rect(5, 4, 2, 2, '#d04838'), o.put(5, 4, '#f8b0a0'))
+def i_plan(c):
+    # the founder's plan: a sheet of blue drawing paper with rooms on it, rolled at both ends
+    c.slab([(2.4, 3.4), (13.6, 3.4), (13.6, 12.8), (2.4, 12.8)], 0, R('#4878b8', 5), (-.2, -.3, 1)); c.group()
+    for y in (3, 13): c.limb((2.6, y, 2), (13.4, y, 2), 1.4, 1.4, R('#e8d098', 5)); c.group()
+    def q(o):
+        w = '#e8f8f8'; o.rect(3, 4, 10, 8, '#305890')
+        for x, y, a, h in ((4, 5, 3, 3), (9, 5, 4, 2), (5, 9, 6, 2)): o.rect(x, y, a, 1, w); o.rect(x, y + h - 1, a, 1, w); o.rect(x, y, 1, h, w); o.rect(x + a - 1, y, 1, h, w)
+        o.rect(7, 6, 2, 1, w); o.put(5, 8, w)
+        o.rect(12, 9, 1, 2, '#f8d860')
+    return q
+def i_needle(c):
+    # the bell needle: a glass bowl in a brass ring, a red and white needle on a tiny bell
+    for a in range(0, 360, 20): c.ball(8 + math.cos(math.radians(a)) * 5.6, 8.6 + math.sin(math.radians(a)) * 5.4, 0, 1.3, r=BR)
+    c.group(); c.ball(8, 8.6, 0, 4.6, r=R('#d8e8e8', 4, dark=.75)); c.group(); c.ball(8, 1.8, 2, 1.7, r=GO)
+    def q(o):
+        for i, k in enumerate(('#a02828', '#d04838', '#e86850')): o.put(11 - i, 5 + i, k); o.put(11 - i, 6 + i, k)
+        for i, k in enumerate(('#787898', '#9898b0', '#585878')): o.put(7 - i, 9 + i, k); o.put(7 - i, 10 + i, k)
+        o.rect(7, 8, 2, 2, '#e8b840'); o.put(8, 9, '#885020')
+    return q
 def i_tongue(c): c.limb((8, 2, 0), (8, 9, 0), 1.2, 1.6, BR); c.group(); c.ball(8, 11, 2, 3.8, 3.6, r=BR); c.group(); c.ball(8, 2.2, 1, 1.8, r=BR)
 def i_map(c):
     p = R('#e8d098', 4); c.slab([(2, 4), (6, 2.6), (6, 12.6), (2, 14)], 0, p, (-.5, -.2, 1)); c.slab([(6, 2.6), (10, 4), (10, 14), (6, 12.6)], 0, p, (.5, -.1, 1)); c.slab([(10, 4), (14, 2.6), (14, 12.6), (10, 14)], 0, p, (-.5, -.2, 1))
@@ -111,7 +135,7 @@ KEEP = dict(shoe=k_shoe, specs=k_specs, boat=k_boat, watch=k_watch, harmonica=k_
 def icons():
     A = {'cob': i_cob, 'moorline': i_moor, 'bellows': i_bellows, 'burstfish': i_fish, 'brinesalt': i_salt, 'remembrancer': i_rem,
          'clapper1': i_clap(BR), 'clapper2': i_clap(R('#d85840', 5, light=1.6)), 'clapper3': i_clap(GL), 'tidefork': i_fork, 'eelskin': i_eel, 'boots': i_boots, 'coat': i_coat,
-         'lantern': i_lantern, 'shard': i_shard, 'key': i_key, 'tongue': i_tongue, 'map': i_map}
+         'lantern': i_lantern, 'shard': i_shard, 'key': i_key, 'bosskey': i_great, 'founders_plan': i_plan, 'bell_needle': i_needle, 'tongue': i_tongue, 'map': i_map}
     out = {k: (1, [I(f)]) for k, f in A.items()}
     for k, v in RIB.items(): out['r_' + k] = (1, [I(ribbon(*v))])
     for k, f in KEEP.items(): out['k_' + k] = (1, [I(f)])
@@ -138,6 +162,7 @@ def hud():
     P = {'y': '#f8d860', 'o': '#d89830', 'w': '#f8f8f8', 'g': '#a8b0c8', 'd': '#606888', 'r': '#e04838', 'b': '#58a8f0', 'n': '#383058'}
     a = {'chime': (1, [chime(i) for i in range(5)])}
     a['brass'] = (1, [pad(small(["..yy..", ".ywwy.", "ywyyoo", "yyyyoo", ".yooo.", "..oo.."], P), 12, 12)])
+    a['bosskey'] = (1, [pad(small([".yyyy..", "yy..yo.", "y.rr.o.", "yo..oo.", ".yooo..", "..yo...", "..yooo.", "..yo...", "..yoooo"], P), 12, 12)])
     a['key'] = (1, [pad(small([".www...", "w...w..", "w...w..", ".www...", "..g....", "..gg...", "..g....", "..ggg.."], P), 12, 12)])
     a['cursor'] = (6, [pad(small(r, P), 12, 12) for r in (["yy.....", "yyyy...", "wyyyyy.", "wwyyyyo", "yyyyoo.", "yyoo...", "oo....."], [".......", "yyyy...", "wyyyyy.", "wwyyyyo", "yyyyoo.", "yyoo...", "......."])])
     a['more'] = (4, [pad(small(["yyyyyyy", ".yyyyo.", "..yyo..", "...o..."], P), 12, 12), pad(small([".......", "yyyyyyy", ".yyyyo.", "..yyo..", "...o..."], P), 12, 12)])

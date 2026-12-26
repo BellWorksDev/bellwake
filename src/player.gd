@@ -74,7 +74,7 @@ func tick() -> void:
 		"door": _door()
 		"land": _landing()
 	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob"]: _floor()
-	visible = inv == 0 or st == "hop" or (inv / 3) % 2 == 0
+	visible = inv == 0 or st in ["hop", "held"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
 	arm.z_index = 0 if face == Vector2.UP else 1
 	arm.queue_redraw()
 

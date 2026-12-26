@@ -53,6 +53,7 @@ func open(id: String, view: Vector2, mark := "start", spot := Vector2.INF) -> vo
 	vs = view
 	Game.changed.connect(_stale)
 	map = Maps.load_map(id)
+	Game.den = map.id
 	grid = map.grid
 	scroll = map.o.has("scroll")
 	grid.z_index = -10

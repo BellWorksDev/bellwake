@@ -1,4 +1,4 @@
-"""The later bosses: Captain's Echo, Sexton Crake, the Ringer, the Keeper, the Undertow, the First Toll. See docs/ART.md."""
+"""The later bosses: the Keeper, the Undertow, the First Toll (the others are drawn anew in beasts.py). See docs/ART.md."""
 import math, sys
 import numpy as np
 from pix import *
@@ -19,150 +19,6 @@ def dissolve(im, q, rise=0):
 
 def star(im, x, y, c, r=2):
     im.line(x - r, y, x + r, y, c); im.line(x, y - r, x, y + r, c)
-
-
-# ------------------------------------------------------------------ the bell-rope (the Ringer hangs on it)
-def rope(c, pts, r=1.25, z=20, sally=None):
-    """A twisted bell-rope through the points; sally = (from, to) as shares of its length: the thick red and white grip."""
-    P = []
-    for i in range(len(pts) - 1):          # smooth curve through the points
-        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
-        n = max(2, int(math.dist(p1, p2) / 2.2))
-        for k in range(n):
-            u = k / n
-            P.append(tuple(.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u ** 3) for a, b, d, e in zip(p0, p1, p2, p3)))
-    P.append(pts[-1])
-    ro = ramp('#d8c8a0', 4); re = ramp('#b84850', 4)
-    c.group()
-    n = len(P) - 1
-    for i, (a, b) in enumerate(zip(P, P[1:])):
-        q = i / n
-        if sally and sally[0] <= q <= sally[1]:
-            c.limb((*a, z), (*b, z), r + 1.1, r + 1.1, re if (i // 2) % 2 else ro)
-        else:
-            c.limb((*a, z), (*b, z), r, r, ro, bias=-.28 if i % 2 else 0)
-
-
-# ------------------------------------------------------------------ The Ringer
-def ringer(t=0, n=4, L=(-31, 14), R=(31, 14), dx=0, dy=0, tilt=0, hat=(0, 0, 0), glow=1, kick=0, snap=0, slack=0):
-    """Empty ringer's clothes on ropes. n: ropes left (4 all, 3 = his arm on the right of the picture cut, 2 both arms cut, 1 = only the left
-    shoulder rope). L, R: hands from the collar. tilt: body angle. snap: 1 = torn end flies up. The ropes leave the top edge at -31, -13, 13, 31."""
-    W, H, X, Y = 128, 128, 64, 120
-    c = Clay(W, H)
-    li = ramp('#d8c8a0', 4); rd = ramp('#984840', 4); le = ramp('#a87038', 3); dk = ramp('#483c50', 3)
-    ox, oy = X + dx + S(t) * 1.2, Y - 66 + dy + S(t * 2) * .6
-    ca, sa = math.cos(tilt), S(tilt)
-    P = lambda x, y: (ox + x * ca - y * sa, oy + x * sa + y * ca)
-    # ropes
-    sl, sr = P(-13, 3), P(13, 3)
-    hl, hr = (ox + L[0], oy + L[1]), (ox + R[0], oy + R[1])
-    def tie(x, p, z):
-        m = (x + (p[0] - x) * .5 + slack * (4 if x > X else -4), p[1] * .5)
-        rope(c, [(x, -4), m, p] if slack else [(x, -4), p], r=1.5, z=z)
-    tie(X - 13, sl, -6)
-    if n > 1: tie(X + 13, sr, -6)
-    if n > 2: tie(X - 31, (hl[0], hl[1] - 5), 14)
-    if n > 3: tie(X + 31, (hr[0], hr[1] - 5), 14)
-    if snap:
-        x, p = {3: (31, hr), 2: (-31, hl), 1: (13, sr)}[n]
-        rope(c, [(X + x, -4), (X + x * 1.05, 10), (X + x * 1.25, 17 - snap * 3)], r=1.5, z=14)
-        rope(c, [(p[0], p[1] - 4), (p[0] + (4 if x > 0 else -4), p[1] - 14), (p[0] + (11 if x > 0 else -11), p[1] - 12 + snap * 4)], r=1.5, z=14)
-    # boots swing a little behind the body
-    for s in (-1, 1):
-        k = tilt * .5 + S(t - .8) * .08 + kick * s
-        a = P(s * 6, 34); b = (a[0] - S(k) * 13, a[1] + math.cos(k) * 11)
-        c.group().limb((*a, -2), (*b, -2), 4.2, 3.6, dk)
-        c.group().ball(b[0] + s * 1.5, b[1] + 3, 1, 5.6, 3.8, 4, le, rot=s * .15)
-    # smock
-    c.group().slab([P(-12, 1), P(12, 1), P(17, 37), P(9, 40), P(3, 37), P(-4, 40), P(-10, 37), P(-17, 39)], 0, li, n=(-.35, -.2, .9))
-    c.limb((*P(5, 24), 3), (*P(7, 37), 3), 1, 1.4, li, bias=-.25); c.limb((*P(-7, 25), 3), (*P(-9, 36), 3), 1, 1.2, li, bias=-.2)
-    # waistcoat, open at the neck
-    c.group().ball(*P(-6.5, 13), 6, 9, 14, 7, rd, rot=tilt + .1); c.ball(*P(6.5, 13), 6, 9, 14, 7, rd, rot=tilt - .1)
-    c.group().limb((*P(-12, 24), 13), (*P(12, 24), 13), 1.7, 1.7, le)
-    for i in range(3):
-        c.group().ball(*P(0, 9 + i * 5), 16, 1.3, 1.3, 1, li)
-    # collar: a ring with nothing in it
-    c.group().ball(*P(0, -1), 10, 11, 5.4, 6, li, rot=tilt)
-    c.group().ball(*P(0, -2.2), 17, 7.6, 3, 1, dk, rot=tilt, bias=-.6)
-    # sleeves and gloves
-    for s, h in ((-1, hl), (1, hr)):
-        a = P(s * 12, 5)
-        d = math.dist(a, h); sag = max(0, 30 - d) * .35
-        m = ((a[0] + h[0]) / 2 + s * sag, (a[1] + h[1]) / 2 + (3 if h[1] < a[1] + 16 else 0))
-        u = (h[0] + (m[0] - h[0]) * .3, h[1] + (m[1] - h[1]) * .3)
-        c.group().ball(a[0], a[1], 7, 5.6, 5.4, 5, li)
-        c.limb((*a, 7), (*m, 9), 4.8, 5.4, li); c.limb((*m, 9), (*u, 11), 5.4, 4.2, li)
-        c.group().limb((*u, 13), (h[0], h[1], 14), 4.4, 4.4, le)
-        c.group().ball(h[0], h[1] + 2, 16, 7, 6.6, 6, le); c.ball(h[0] - s * 5, h[1] - 1, 18, 2.6, 3.6, 2, le)
-    # cap, floating over the empty collar
-    q = tilt + hat[2]
-    hx, hy = P(0, -17); hx += hat[0]; hy += hat[1] + S(t * 2 + 1) * .8
-    Q = lambda x, y: (hx + x * math.cos(q) - y * S(q), hy + x * S(q) + y * math.cos(q))
-    c.group().ball(*Q(0, -1), 8, 12.5, 6, 8, rd, rot=q); c.group().ball(*Q(0, 3.6), 14, 9.5, 2.4, 4, dk, rot=q); c.group().ball(*Q(0, -7), 9, 1.8, 1.6, 2, li)
-    im = c.render()
-    if glow:                                # the only thing where a face should be
-        x, y = P(0, -7); r = [0, 1.6, 2.6, 4][glow]
-        im.ellipse(x, y, r + 1.4, r + 1.4, '#589cb8'); im.ellipse(x, y, r, r, '#c8f8f8')
-    return im
-
-
-def build_ringer():
-    A = {}
-    limp = lambda s, k=0: (s * (17 + k), 33)
-    hands = {4: {}, 3: dict(R=limp(1)), 2: dict(L=limp(-1), R=limp(1)), 1: dict(L=(-16, 34), R=(9, 36), tilt=.42, dx=-7, dy=3)}
-    def pose(n, **k):
-        d = dict(hands[n], n=n); d.update(k); return d
-    for n in (4, 3, 2, 1):
-        A[f'idle{n}'] = (5, [ringer(t, **pose(n, **({'tilt': .42 + S(t) * .1} if n == 1 else {}))) for t in T4])
-        sg = 1 if n != 2 else -1
-        A[f'hurt{n}'] = (0, [ringer(0, **pose(n, tilt=(.42 if n == 1 else 0) - .16, dx=hands[n].get('dx', 0) + 4, dy=-2, hat=(3, -5, .3), glow=3, kick=.25))])
-    for n in (3, 2, 1):                     # the moment a rope tears: two frames, then idle
-        o = {3: dict(tilt=-.2, dx=-4), 2: dict(tilt=.2, dx=4), 1: dict(tilt=.75, dx=-10, dy=6)}[n]
-        A[f'cut{n}'] = (0, [ringer(0, snap=1, hat=(0, -8, -.3), glow=3, kick=.4, **pose(n, **o)), ringer(0, snap=2, hat=(2, -3, .2), glow=2, kick=.2, **pose(n, **{k: v * .5 if n > 1 else v * .8 for k, v in o.items()}))])
-    up = [((-31, -8), -2), ((-31, -22), -5)]
-    A['raise4'] = (0, [ringer(0, L=h, R=(-h[0], h[1]), dy=d, glow=2 + i, hat=(0, -i * 2, 0)) for i, (h, d) in enumerate(up)])
-    A['slam4'] = (0, [ringer(0, L=(-31, 34), R=(31, 34), dy=4, glow=3, hat=(0, -5, 0), kick=.2), ringer(0, L=(-31, 47), R=(31, 47), dy=10, glow=2, hat=(0, 3, 0), kick=.3)])
-    A['stuck4'] = (5, [ringer(t, L=(-31, 47 - S(t * 2) * .6), R=(31, 47 - S(t * 2) * .6), dy=10, tilt=S(t) * .07, hat=(S(t) * 2, 2, .15)) for t in T4])
-    A['raise3'] = (0, [ringer(0, 3, L=h, R=limp(1, i), dy=d, tilt=-.06 - i * .06, glow=2 + i) for i, (h, d) in enumerate(up)])
-    A['slam3'] = (0, [ringer(0, 3, L=(-31, 34), R=limp(1, 4), dy=4, tilt=-.1, glow=3, hat=(0, -5, 0)), ringer(0, 3, L=(-31, 47), R=limp(1, 0), dy=10, tilt=-.16, glow=2, hat=(0, 3, 0), kick=.2)])
-    A['stuck3'] = (5, [ringer(t, 3, L=(-31, 47 - S(t * 2) * .6), R=limp(1), dy=10, tilt=-.14 + S(t) * .05, hat=(S(t) * 2, 2, .2)) for t in T4])
-    A['draw2'] = (0, [ringer(0, 2, L=(-13, 34), R=(20, 31), dx=8, dy=-2, tilt=-.22, glow=2), ringer(0, 2, L=(-6, 35), R=(24, 28), dx=16, dy=-6, tilt=-.42, glow=3)])
-    A['swing2'] = (0, [ringer(0, 2, L=(-8, 37), R=(28, 27), dx=9, dy=3, tilt=-.2, glow=3), ringer(0, 2, L=(-12, 38), R=(30, 24), dy=8, glow=3), ringer(0, 2, L=(-24, 27), R=(8, 36), dx=-10, dy=3, tilt=.26, glow=3), ringer(0, 2, L=(-31, 20), R=(4, 36), dx=-17, dy=-5, tilt=.48, glow=2)])
-    A['stuck2'] = (5, [ringer(t, 2, L=(-14, 36), R=(14, 36), dy=12, tilt=S(t) * .2, slack=1, hat=(S(t) * 3, 3, .25)) for t in T4])
-    A['draw1'] = (0, [ringer(0, 1, **{k: v for k, v in dict(L=(-20, 24), R=(-4, 34), tilt=.2, dx=-8, dy=-3).items()}, glow=2), ringer(0, 1, L=(-12, 20), R=(10, 21), tilt=.1, dx=-10, dy=-8, glow=3, hat=(0, 2, 0))])
-    A['whirl1'] = (12, [ringer(0, 1, L=l, R=r, tilt=q, dx=-9, dy=0, kick=k, glow=3) for l, r, q, k in (((-34, 8), (34, 10), .1, .5), ((-22, 14), (24, 4), .3, .3), ((-9, 20), (10, 18), .42, .1), ((-24, 5), (22, 14), .22, .3))])
-    A['stuck1'] = (5, [ringer(t, 1, L=(-14, 36), R=(6, 38), tilt=.6 + S(t) * .14, dx=-9, dy=12, hat=(-S(t) * 3, 4, .3)) for t in T4])
-    return A
-
-
-def heap(k, t=0, cap=1):
-    """The clothes come down: k 0 falling ... 1 flat on the floor."""
-    c = Clay(128, 128); X, Y = 64, 120
-    li = ramp('#d8c8a0', 4); rd = ramp('#984840', 4); le = ramp('#a87038', 3); dk = ramp('#483c50', 3)
-    h = 1 - k
-    for s in (-1, 1):
-        c.group().ball(X + s * 17, Y - 3, 0, 6.5, 3.8, 4, le, rot=s * .3)
-        c.group().ball(X + s * (27 + k * 5), Y - 5 - h * 14, 8, 7, 5.4, 5, le); c.limb((X + s * 12, Y - 8 - h * 24, 5), (X + s * (24 + k * 4), Y - 5 - h * 16, 5), 5, 4.4, li)
-    c.group().ball(X, Y - 6 - h * 8, 3, 22 - h * 5, 6 + h * 13, 8, li); c.ball(X - 11, Y - 4, 6, 9, 4, 4, li, bias=-.15); c.ball(X + 10, Y - 4, 6, 10, 4, 4, li)
-    c.group().ball(X - 5, Y - 9 - h * 15, 9, 11, 5 + h * 7, 6, rd, rot=.15); c.ball(X + 7, Y - 8 - h * 15, 9, 10, 5 + h * 7, 6, rd, rot=-.2)
-    c.group().ball(X + 1, Y - 13 - h * 25, 14, 8, 3.2, 4, li); c.group().ball(X + 1, Y - 13.6 - h * 25, 19, 5.4, 1.6, 1, dk, bias=-.6)
-    y = Y - 21 - h * 33 + (1 - cap) * 0
-    c.group().ball(X + 2 + k * 2, y + k * 3, 20, 12.5, 6, 8, rd, rot=.2 * k); c.group().ball(X + 1.4 + k * 2, y + 4.4 + k * 3, 26, 9.5, 2.4, 4, dk, rot=.2 * k); c.group().ball(X + 3 + k * 3, y - 6 + k * 3, 21, 1.8, 1.6, 2, li)
-    rope(c, [(X - 40, Y - 1), (X - 31, Y - 4), (X - 24, Y), (X - 34, Y + 1)], r=1.5, z=24)
-    return c.render()
-
-
-def spark(im, y, r):
-    im.ellipse(65, y, r + 1.4, r + 1.4, '#589cb8'); im.ellipse(65, y, r, r, '#c8f8f8')
-    return im
-
-
-def build_all_ringer():
-    A = build_ringer()
-    A['fall'] = (8, [ringer(0, 1, L=(-25, -6), R=(25, -4), dy=6, tilt=.1, kick=.5, hat=(0, -8, .2), glow=3, snap=1), heap(0), heap(.55), heap(1)])
-    A['free'] = (6, [spark(heap(1), y, r) for y, r in ((96, 2.6), (86, 3), (74, 3.2), (60, 3), (44, 2.2), (28, 1.4))])
-    A['heap'] = (0, [heap(1)])
-    sheet('ringer', A, 64, 120)
 
 
 # ------------------------------------------------------------------ The Keeper
@@ -617,7 +473,7 @@ def build_toll():
     sheet('toll_ring', dict(ring=(14, [toll_ring(q) for q in (0, .2, .4, .6, .8, 1)])), 64, 36)
 
 
-BUILD = dict(ringer=build_all_ringer, keeper=build_keeper, undertow=build_undertow, toll=build_toll)
+BUILD = dict(keeper=build_keeper, undertow=build_undertow, toll=build_toll)
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or BUILD:
