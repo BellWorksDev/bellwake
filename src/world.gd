@@ -1,0 +1,282 @@
+class_name World
+extends Node2D
+## One loaded map with everything alive in it. tick() is the only thing that moves the game on, so a script can play it.
+
+signal room_changed(r: Maps.Room)
+signal rang(bell: Actor)
+signal died
+
+const T := 16
+const EDGE := 48.0                    # rooms this close to the view are awake (open maps)
+const SLIDE := 32
+
+var map: Maps.Map
+var grid: Grid
+var pl: Player
+var scroll := false                   # open map: the camera runs over all rooms
+var acts: Array[Actor] = []
+var ys := Node2D.new()                # the actors, sorted by their feet
+var fx := Node2D.new()                # above them
+var mask := Node2D.new()              # black around the room
+var files := {}                       # bucket -> solid actors
+var room: Maps.Room
+var awake := {}                       # room name -> its actors
+var vs := Vector2(320, 180)
+var cam := Vector2.ZERO
+var bounds := Rect2()
+var t := 0
+var stop := 0                         # ticks of hit-stop left
+var quake := 0
+var sl := 0                           # ticks of room slide left
+var sl_from := Rect2()
+var sl_cam := Vector2.ZERO
+var sl_dir := Vector2.ZERO
+
+func open(id: String, view: Vector2, at := Vector2(-1, -1)) -> void:
+	vs = view
+	map = Maps.load_map(id)
+	grid = map.grid
+	scroll = map.o.has("scroll")
+	grid.z_index = -10
+	add_child(grid)
+	grid.build()
+	if Game.s.tide: grid.set_tide(true)
+	ys.y_sort_enabled = true
+	add_child(ys)
+	fx.z_index = 10
+	add_child(fx)
+	mask.z_index = 20
+	mask.draw.connect(_mask)
+	add_child(mask)
+	if at.x < 0: at = place("start")
+	pl = Player.new()
+	add(pl, at)
+	pl.safe = at
+	enter(map.room_at(at), false)
+	show_now()
+
+func place(k: String) -> Vector2:
+	## where the map has `+ x,y start NAME` (or plain start): the middle of that cell
+	for r in map.rooms:
+		for en in r.ents:
+			if en.k == k or (en.k == "start" and en.a == k): return Vector2(en.x * T + 8, en.y * T + 13)
+	push_error("no place %s in %s" % [k, map.id])
+	return Vector2(24, 24)
+
+# --- actors
+
+func add(a: Actor, at: Vector2) -> Actor:
+	a.w = self
+	a.p = at
+	acts.append(a)
+	ys.add_child(a)
+	a.setup()
+	if a.solid: file(a)
+	a.show_now()
+	return a
+
+func file(a: Actor) -> void:
+	for k in a.keys: files[k].erase(a)
+	a.keys.clear()
+	if a.gone or not a.solid: return
+	var b := a.box()
+	for y in range(int(b.position.y) >> 5, (int(b.end.y) >> 5) + 1):
+		for x in range(int(b.position.x) >> 5, (int(b.end.x) >> 5) + 1):
+			var k := y * 4096 + x
+			if not files.has(k): files[k] = []
+			files[k].append(a)
+			a.keys.append(k)
+
+func spawn(en: Dictionary, r: Maps.Room, n: int) -> void:
+	if en.k in ["start", "name"]: return
+	var a := Props.make(en.k)
+	if not a:
+		push_error("unknown thing '%s' in %s/%s" % [en.k, map.id, r.name])
+		return
+	a.e = en
+	a.room = r
+	a.id = "%s/%s/%d" % [map.id, r.name, n]
+	add(a, Vector2(en.x * T + 8, en.y * T + 13))
+	awake[r.name].append(a)
+
+func wake(r: Maps.Room) -> void:
+	if awake.has(r.name): return
+	awake[r.name] = []
+	for n in r.ents.size(): spawn(r.ents[n], r, n)
+
+func sleep(n: String) -> void:
+	for a: Actor in awake[n]:
+		if is_instance_valid(a): a.gone = true
+	awake.erase(n)
+
+func enter(r: Maps.Room, slide: bool) -> void:
+	if not r or r == room: return
+	if not scroll:
+		wake(r)
+		if slide:
+			sl = SLIDE
+			sl_from = bounds
+			sl_cam = cam
+		elif room: sleep(room.name)
+	bounds = Rect2(Vector2.ZERO, Vector2(grid.w, grid.h) * T) if scroll else Rect2(r.px())
+	room = r
+	cam = aim()
+	if scroll: _near()
+	Game.s.seen[map.id + "/" + r.name] = 1
+	room_changed.emit(r)
+
+func _near() -> void:
+	var v := Rect2(cam, vs).grow(EDGE)
+	for r in map.rooms:
+		if v.intersects(Rect2(r.px())): wake(r)
+		elif awake.has(r.name) and not v.grow(EDGE).intersects(Rect2(r.px())): sleep(r.name)
+
+func sweep() -> void:
+	for i in range(acts.size() - 1, -1, -1):
+		var a := acts[i]
+		if a.gone:
+			if a.solid: file(a)
+			acts.remove_at(i)
+			a.queue_free()
+
+# --- space
+
+func blocked(b: Rect2, who: Actor = null) -> bool:
+	for y in range(floori(b.position.y / T), floori((b.end.y - 0.01) / T) + 1):
+		for x in range(floori(b.position.x / T), floori((b.end.x - 0.01) / T) + 1):
+			if grid.wall(x, y) or grid.flag(x, y, Grid.F_SOLID): return true
+			if who and who.foe_walk and (grid.flag(x, y, Grid.F_NOFOE) or (not who.fly and Grid.over_kind[grid.g[y * grid.w + x]] != 0)): return true
+	if who and who.foe_walk and room and not scroll and not bounds.encloses(b): return true
+	for y in range(int(b.position.y) >> 5, (int(b.end.y) >> 5) + 1):
+		for x in range(int(b.position.x) >> 5, (int(b.end.x) >> 5) + 1):
+			for a: Actor in files.get(y * 4096 + x, []):
+				# something it is already inside of does not hold it, so nobody can be trapped
+				if a != who and not a.gone and a.box().intersects(b) and not (who and a.box().intersects(who.box())): return true
+	return false
+
+func over(q: Vector2) -> int:                # 0 land 1 deep water 2 hole 3 lava
+	var x := floori(q.x / T)
+	var y := floori(q.y / T)
+	return Grid.over_kind[grid.g[y * grid.w + x]] if grid.inside(x, y) and grid.ground(x, y) != "shallow" else 0
+
+func ground(q: Vector2) -> String: return grid.ground(floori(q.x / T), floori(q.y / T))
+func deco(q: Vector2) -> String: return grid.deco(floori(q.x / T), floori(q.y / T))
+
+func near(q: Vector2, who: Actor) -> Actor:       # the usable thing in front of her
+	var best: Actor
+	var bd := 20.0
+	for a in acts:
+		if a != who and not a.gone and a.can_use():
+			var b := a.box().grow(2)
+			var d := q.distance_to(q.clamp(b.position, b.end))
+			if d < bd: bd = d; best = a
+	return best if bd < 9.0 else null
+
+func strike(area: Rect2, h: Actor.Hit, seen := {}) -> int:
+	## hits everything in the area once (`seen` remembers across the frames of one swing); returns how many answered
+	var n := 0
+	for a in acts.duplicate():
+		if a == h.by or a.gone or seen.has(a) or (h.by and h.by.team and a.team == h.by.team): continue
+		if area.intersects(a.body()):
+			seen[a] = true
+			if a.on_hit(h): n += 1
+	return n
+
+func toll(from: Vector2, radius: float) -> void:
+	var r := Fx.Ring.new()
+	r.max_r = radius
+	add(r, from)
+
+func puff(sh: String, a: String, at: Vector2) -> void:
+	var f := Fx.Once.new()
+	f.sh = sh
+	f.a = a
+	add(f, at)
+
+func shake(n: int) -> void: if Game.opt.shake: quake = maxi(quake, n)
+
+func tide(high: bool) -> void:
+	Game.s.tide = high
+	grid.set_tide(high)
+	Snd.sfx("tide_high" if high else "tide_low")
+
+# --- time
+
+func tick() -> void:
+	t += 1
+	if quake > 0: quake -= 1
+	if stop > 0:
+		stop -= 1
+	elif sl > 0:
+		_slide()
+	else:
+		var i := 0
+		while i < acts.size():                  # may grow while running
+			var a := acts[i]
+			if not a.gone and not a.still:
+				a.tick()
+				a.at += 1
+			i += 1
+		sweep()
+		_edge()
+		if sl == 0: cam = aim()
+		if scroll and t % 8 == 0: _near()
+
+func _edge() -> void:
+	if scroll:
+		var r := map.room_at(pl.p)
+		if r and r != room: enter(r, false)
+		return
+	var c := pl.p - Vector2(0, 4)
+	if bounds.has_point(c): return
+	var d := Vector2(signf(c.x - bounds.position.x) if c.x < bounds.position.x or c.x >= bounds.end.x else 0.0,
+		signf(c.y - bounds.position.y) if c.y < bounds.position.y or c.y >= bounds.end.y else 0.0)
+	var r := map.room_at(c)
+	if r and r != room and not pl.busy():
+		sl_dir = d if d.x == 0 or d.y == 0 else Vector2(d.x, 0)
+		enter(r, true)
+	else:
+		pl.p = pl.p.clamp(bounds.position + Vector2(6, 9), bounds.end - Vector2(6, 1))
+
+func _slide() -> void:
+	sl -= 1
+	pl.p += sl_dir * (14.0 / SLIDE)
+	pl.at += 1
+	cam = sl_cam.lerp(aim(), 1.0 - float(sl) / SLIDE).round()
+	if sl == 0:
+		for n: String in awake.keys():
+			if n != room.name: sleep(n)
+		sweep()
+		pl.safe = pl.p
+
+func aim() -> Vector2:
+	var c := pl.p.round() - Vector2(0, 8) - (vs / 2).floor()
+	for ax in 2:
+		if bounds.size[ax] <= vs[ax]: c[ax] = floorf(bounds.position[ax] + (bounds.size[ax] - vs[ax]) / 2)
+		else: c[ax] = clampf(c[ax], bounds.position[ax], bounds.end[ax] - vs[ax])
+	return c
+
+func show_now() -> void:
+	## puts the state on the screen; called once per picture, however many ticks ran
+	var c := cam.floor()
+	if quake > 0: c += Vector2([0, 1, 0, -1][t % 4], [1, -1, -1, 1][(t / 2) % 4]) * (2 if quake > 10 else 1)
+	position = -c
+	for a in acts:
+		if not a.still or a.at == 0: a.show_now()
+	grid.show_view(Rect2(c, vs))
+	grid.mat.set_shader_parameter("anim_f", (t / 10) % 4)
+	grid.flush()
+	if not scroll: mask.queue_redraw()
+
+func _mask() -> void:
+	if scroll: return
+	var b := bounds
+	if sl > 0:
+		var k := 1.0 - float(sl) / SLIDE
+		b = Rect2(sl_from.position.lerp(bounds.position, k).round(), sl_from.size.lerp(bounds.size, k).round())
+	var v := Rect2(cam.floor(), vs).grow(8)
+	var c := Color(0.03, 0.03, 0.06)
+	mask.draw_rect(Rect2(v.position, Vector2(maxf(b.position.x - v.position.x, 0), v.size.y)), c)
+	mask.draw_rect(Rect2(b.end.x, v.position.y, maxf(v.end.x - b.end.x, 0), v.size.y), c)
+	mask.draw_rect(Rect2(v.position, Vector2(v.size.x, maxf(b.position.y - v.position.y, 0))), c)
+	mask.draw_rect(Rect2(v.position.x, b.end.y, v.size.x, maxf(v.end.y - b.end.y, 0)), c)

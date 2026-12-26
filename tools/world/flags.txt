@@ -1,0 +1,2 @@
+// Flags and counters set by the game code or by a map, not by a text: `name: who sets it`. `art_x: ...` = picture still to come from art.
+#sights: a map zone at each of the 5 sights of Pim's quest adds 1, once per sight

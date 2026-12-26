@@ -1,0 +1,261 @@
+class_name Player
+extends Actor
+## Nell.
+
+const WALK := 1.4
+const HOP_T := 15
+const HOP_V := 2.3
+const SWING_T := 13
+const CHARGE_T := 40
+
+var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held
+var sn := 0                           # ticks in this state
+var face := Vector2.DOWN
+var inv := 0                          # ticks nothing can hurt her
+var safe := Vector2.ZERO              # where a fall puts her back
+var combo := 0
+var link := 0                         # ticks left to go on with the combo
+var pushing := 0
+var cool := 0
+var kv := Vector2.ZERO
+var seen := {}
+var moved := false
+var arm := Node2D.new()
+
+func setup() -> void:
+	team = 1
+	hw = 5; bh = 7; wide = 5; tall = 15
+	shade = 14
+	skin("nell", "idle_d")
+	arm.draw.connect(_arm)
+	add_child(arm)
+
+func suf() -> String: return "d" if face == Vector2.DOWN else ("u" if face == Vector2.UP else "r")
+func pose(a: String, i := -1) -> void: play(a + "_" + suf(), face == Vector2.LEFT, i)
+func to(s: String) -> void: st = s; sn = 0
+func busy() -> bool: return st in ["fall", "sink", "dead"]
+
+func hold(on := true) -> void:        # story scenes take her over
+	if on: to("held"); pose("idle")
+	elif st == "held": to("walk")
+
+func tick() -> void:
+	sn += 1
+	if inv > 0: inv -= 1
+	if cool > 0: cool -= 1
+	if link > 0:
+		link -= 1
+		if link == 0: combo = 0
+	match st:
+		"walk", "swim": _walk()
+		"swing": _swing()
+		"charge": _charge()
+		"hop": _hop()
+		"ring":
+			pose("ring")
+			if sn >= 20: to("walk")
+		"hurt":
+			move(kv)
+			kv *= 0.86
+			if sn > 12: to("walk")
+		"fall", "sink":
+			if sn > 32: _back()
+	if st in ["walk", "swing", "charge", "ring", "hurt", "swim"]: _floor()
+	visible = inv == 0 or st == "hop" or (inv / 3) % 2 == 0
+	arm.z_index = 0 if face == Vector2.UP else 1
+	arm.queue_redraw()
+
+func turn(d: Vector2) -> void:
+	# keep looking the same way on a diagonal, as long as that key is still down
+	if d == Vector2.ZERO or (d.x != 0 and d.x == face.x) or (d.y != 0 and d.y == face.y): return
+	face = Vector2(d.x, 0) if d.x != 0 else Vector2(0, d.y)
+
+func step(d: Vector2, v: float) -> void:
+	moved = d != Vector2.ZERO
+	if not moved: pushing = 0; return
+	var hit := move(d.normalized() * v)
+	if hit == Vector2.ZERO or (d.x != 0 and d.y != 0): pushing = 0; return
+	# running into a corner: slip round it
+	var side := Vector2(d.y, d.x).abs()
+	for k in range(1, 8):
+		for s: float in [-1.0, 1.0]:
+			if free_at(p + d + side * s * k) and free_at(p + side * s):
+				p += side * s
+				pushing = 0
+				return
+	pushing += 1
+	if pushing % 18 == 0:
+		var b := box(p + d * 3)
+		for a in w.acts:
+			if a != self and a.solid and a.box().intersects(b): a.on_push(d)
+
+func _walk() -> void:
+	var d := Ctl.dir()
+	turn(d)
+	step(d, WALK * (0.75 if st == "swim" else 1.0))
+	if st == "swim": pose("swim"); return
+	if Ctl.just.r and cool == 0: hop(d if d != Vector2.ZERO else face); return
+	if Ctl.just.a:
+		var o := w.near(p + face * 8 - Vector2(0, 3), self)
+		Ctl.eat("a")
+		if o: pose("idle"); o.use()
+		else: swing()
+		return
+	if pushing > 8: pose("push")
+	elif moved: pose("walk")
+	else: pose("idle")
+
+func hop(d: Vector2) -> void:
+	to("hop")
+	turn(d)
+	kv = d.normalized() * HOP_V
+	inv = maxi(inv, HOP_T - 2)
+	Snd.sfx("hop")
+
+func _hop() -> void:
+	move(kv)
+	z = sin(PI * sn / HOP_T) * 9.0
+	pose("hop", mini(sn * 3 / HOP_T, 2))
+	if sn >= HOP_T:
+		z = 0
+		cool = 6
+		to("walk")
+		if w.over(p - Vector2(0, 3)) == 0: w.puff("fx", "puff", p)
+
+func swing() -> void:
+	to("swing")
+	combo = combo % 3 + 1
+	link = 0
+	seen = {}
+	Snd.sfx("swing%d" % combo)
+
+func _swing() -> void:
+	if sn < 5: move(face * (0.9 if combo < 3 else 1.6))
+	pose("swing", clampi(sn * 3 / SWING_T, 0, 2))
+	if sn >= 2 and sn <= 9:
+		var long := 25.0 if combo < 3 else 30.0
+		var c := p + Vector2(0, -8) + face * (long * 0.5 + 2)
+		var half := Vector2(long * 0.5, 15) if face.x != 0 else Vector2(15, long * 0.5)
+		var h := Hit.new("clapper", int(Game.s.clapper) * (2 if combo == 3 else 1), face, 3.0 if combo < 3 else 5.0, self)
+		if w.strike(Rect2(c - half, half * 2), h, seen) > 0: w.stop = 3 if combo < 3 else 6
+	if sn >= 9 and Ctl.just.a and combo < 3: swing(); return
+	if sn >= SWING_T:
+		link = 14
+		to("charge" if Ctl.held.a else "walk")
+
+func _charge() -> void:
+	var d := Ctl.dir()
+	step(d, WALK * 0.55)
+	pose("charge")
+	if sn == 6: Snd.sfx("toll_charge")
+	if sn == CHARGE_T:
+		Snd.sfx("bell_small")
+		w.puff("fx", "hit", p + Vector2(0, -20))
+	if not Ctl.held.a:
+		if sn >= CHARGE_T:
+			Snd.sfx("toll")
+			w.toll(p - Vector2(0, 4), 76.0)
+			w.shake(5)
+			combo = 0
+			to("ring")
+		else: to("walk")
+	elif Ctl.just.r and cool == 0: hop(d if d != Vector2.ZERO else face)
+
+func _floor() -> void:
+	var k := w.over(p - Vector2(0, 3))
+	if st == "swim" and k != 1: to("walk")
+	if k == 0:
+		if w.t % 10 == 0 and st == "walk" and free_at(p): safe = p
+	elif k == 1:
+		if Game.gear("eelskin"):
+			if st != "swim": to("swim"); w.puff("splash", "idle", p)
+		else:
+			to("sink")
+			Snd.sfx("water_splash")
+			w.puff("splash", "idle", p)
+			spr.visible = false
+	else:
+		to("fall")
+		play("fall")
+		Snd.sfx("fall" if k == 2 else "lava_hiss")
+
+func _land(q: Vector2) -> bool: return free_at(q) and w.over(q) == 0 and w.over(q - Vector2(0, 3)) == 0
+
+func _dry(q: Vector2) -> Vector2:
+	## the safe spot, or if the tide has taken it the nearest free cell; the search never passes a wall
+	if _land(q): return q
+	var c0 := Vector2i((q - Vector2(0, 4)) / 16)
+	var seen := {c0: true}
+	var todo: Array[Vector2i] = [c0]
+	var i := 0
+	while i < todo.size() and i < 1200:
+		var c := todo[i]
+		i += 1
+		var x := Vector2(c * 16) + Vector2(8, 12)
+		if _land(x) and w.bounds.has_point(x): return x
+		for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+			var e := c + d
+			if not seen.has(e) and w.grid.inside(e.x, e.y) and not w.grid.wall(e.x, e.y):
+				seen[e] = true
+				todo.append(e)
+	return q
+
+func _back() -> void:
+	safe = _dry(safe)
+	p = safe
+	spr.visible = true
+	to("walk")
+	pose("idle")
+	inv = 60
+	lose(2)
+
+func lose(n: int) -> void:
+	Game.s.hp = maxi(Game.s.hp - n, 0)
+	Game.changed.emit()
+	if Game.s.hp == 0:
+		to("dead")
+		play("dead")
+		w.died.emit()
+
+func on_hit(h: Hit) -> bool:
+	if inv > 0 or st in ["held", "dead", "fall", "sink"]: return false
+	Snd.sfx("hurt")
+	w.stop = 4
+	w.shake(8)
+	kv = h.dir.normalized() * h.push
+	z = 0
+	inv = 50
+	to("hurt")
+	pose("hurt")
+	lose(maxi(1, h.dmg / 2) if Game.gear("coat") else h.dmg)
+	return true
+
+func _arm() -> void:
+	## the clapper and its streak; her own frames only move the arm
+	if st == "charge":
+		var q := Vector2(0, -20) if face != Vector2.UP else Vector2(0, -24)
+		var on := sn >= CHARGE_T and (sn / 4) % 2 == 0
+		_clap(q, Vector2(face.x * 0.7, -0.8).normalized(), on)
+	if st != "swing" or combo > 3: return
+	var k := clampf(float(sn) / 8.0, 0, 1)
+	var a0 := face.angle()
+	var s := 1.0 if combo != 2 else -1.0
+	var o := Vector2(0, -9)
+	var a := a0 + s * lerpf(-1.5, 1.4, k)
+	var long := 18.0 if combo < 3 else 22.0
+	if sn <= 11:
+		for i in 9:
+			var b := a - s * i * 0.17
+			if (b - a0) * s < -1.6: break
+			var c: Color = [Color("ffffff"), Color("fff0b0"), Color("f0b850"), Color("b87840")][mini(i / 2, 3)]
+			for r in range(int(long) - 6 + i / 2, int(long) + 3 - i / 3, 2):
+				arm.draw_rect(Rect2((o + Vector2.from_angle(b) * r).round() - Vector2.ONE, Vector2(2, 2)), c)
+	_clap(o, Vector2.from_angle(a), false, long)
+
+func _clap(o: Vector2, d: Vector2, lit: bool, long := 12.0) -> void:
+	for r in range(5, int(long) - 2): arm.draw_rect(Rect2((o + d * r).round() - Vector2.ONE, Vector2(2, 2)), Color("6b4a34"))
+	var q := (o + d * long).round()
+	arm.draw_rect(Rect2(q - Vector2(3, 2), Vector2(6, 4)), Color("5a3a20"))
+	arm.draw_rect(Rect2(q - Vector2(2, 3), Vector2(4, 6)), Color("5a3a20"))
+	arm.draw_rect(Rect2(q - Vector2(2, 2), Vector2(4, 4)), Color("fff8d0") if lit else Color("d89c40"))
+	arm.draw_rect(Rect2(q - Vector2(1, 2), Vector2(1, 1)), Color("fff0b0"))

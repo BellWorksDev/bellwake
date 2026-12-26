@@ -1,0 +1,335 @@
+// People, signs and things in Saltry, for the whole story. The newest state comes first.
+
+## talk osk name=Osk sheet=osk portrait=p_osk voice=text_c hushed="osk_taken !osk_awake | saltry_hushed" here="act<14 | osk_awake"
+? saltry_hushed
+: Osk's hand is still held out. It is the hand you were dancing with.
+? act=14 osk_awake
+self happy: Say something. Go on, anything. I want to feel it.
+nell: Your soup is terrible.
+self happy: HA! Right through the back teeth!
+again
+self: You were never borrowed, Nell. Whatever that mirror told you. You were ours.
+? osk_taken act>=8
+: Osk's voice is gone for good, ground into the mud at Reedmouth. Vane made sure you watched.
+: His hands are cold. You rub them until they aren't.
+? osk_taken act>=6
+: Osk stands where he stepped in front of you. Someone has put a scarf round his neck.
+? osk_taken
+: Osk is grey from his boots to his eyebrows. His mouth is still open on the next word.
+again
+: "The fork is in the..." In the what?
+? bell_hung
+self happy: Go on, then. Ring her. I'll put my teeth on the post.
+? cave_done
+self: The bell's at the end of the pier. So am I, most days. Come on.
+? clapper_lost
+self: Cave's under the slip, east of the pier. Mind the wet stones. Mind the dry ones too.
+again
+self: You're still here. The clapper isn't. See the trouble?
+? started
+self: Meet me by the slip, end of the pier. And eat something. There's soup.
+?
+self: Hm.
+
+## talk maud name="Maud Pell" sheet=maud portrait=p_maud voice=text_b hushed="maud_hushed" here="!maud_moved | act=14"
+? act=14
+self happy: The hush lifted at six minutes past seven. I've written it down twice, once for me.
+? act>=12
+self: Kilnmarket. All of it. My hand hurts, Nell, and the page still isn't long enough.
+? act>=9
+self: The *Ismere*. Captain, twelve passengers. I wrote those names.
+self: I never asked why no bell rang.
+self angry: I am a harbourmaster. It was the only question there was, and I never asked it.
+? act>=6
+self: You turned the tide. Twelve years I've had boats on blocks.
+self: Six of them floated off this morning.
+self happy: I have never been so pleased to be so badly inconvenienced.
+? act>=5
+self sad: Galewick, the whole town. I had a cousin there. Tell me Agnes rang, at least.
+nell: She rang.
+self: Then go home a minute. You look like a dropped plate. And look in on Osk.
+? act>=4
+self: Thornwick's wood went green, the carter says. And a boy went grey.
+self: I've put them on the same line.
+? act>=2
+self: West road, Bellfield, then the wood at *Thornwick*. I'll have someone sit with Osk.
+again
+self: Nobody pays you to look worried. That's my post. Go on.
+? osk_taken
+> call maud_sends
+? act>=1
+self: So you have the clapper. Osk is on the pier, telling everyone he isn't nervous.
+?
+self: Good evening, Nell. Two boats out, two boats in, nobody drowned. That's a good page.
+again
+self: This book has every soul the sea took off Carrow. I dust it. It seems the least one can do.
+
+## talk pim name=Pim sheet=pim portrait=p_pim voice=text_a here="!pim_moved | act=14" hushed="pim_hushed"
+? act=14
+self happy: You did it you did it you DID it! I danced with Maud! She counts out loud!
+? sights>=5 !shard_pim
+self happy: That's five! That's a whole MAP! Nobody ever finished anything with me before.
+self: Here. I found it in the dry well. Well. Near it. All right, I was *in* it.
+> give shard pim
+> set shard_pim
+? shard_pim act>=9
+self: I've been watching the road with my sword. If grey people come, I'm going to be tall.
+? shard_pim
+self: I copied the map out four times. One for you, one for me, one for Osk when he wakes up.
+again
+self: The fourth is in case Mum washes my trousers.
+? pim_map sights>=3
+self happy: More than half! I put a sea monster in the corner. There isn't one. It just looked empty.
+? pim_map sights>=1
+self: Oh, that's GOOD. Wait, how tall? Taller than Maud? I'm drawing it taller than Maud.
+again
+self: Five sights makes a proper map. Look for things people would *point* at.
+? pim_map
+self: Five things worth pointing at! Standing stones count. Cows don't. I already did cows.
+? act>=2
+self: Are you going to fight him? I'd fight him. I have a sword. It's a bit of a chair.
+self: Mum says I can't come. So will you look at things for me? I'm making a *map*.
+ask self n: You tell me what you saw and I'll draw it. Five sights. Deal?
+- Deal.
+  self happy: DEAL! Spit on it! No? All right. A polite deal.
+  > set pim_map
+- Later, Pim.
+  self sad: That's what people say when they mean no.
+? osk_taken
+self sad: I had my sword, Nell. I had it in my hand, and I didn't do anything.
+nell: Nor did it work when I tried.
+? act>=1
+self shock: Were there bones? Was there treasure? Is that crab TALKING?
+again
+self: I'm not scared of the dark. I'm just in charge of the lamp.
+?
+self: When I'm bigger I'm going in the Sea Cave. When I'm a *lot* bigger.
+
+## talk dorrit name=Dorrit sheet=dorrit portrait=p_dorrit voice=text_a here="!dorrit_moved"
+? act=14
+self happy: Half price tonight, my duck. Don't spread it about. I have a reputation.
+? act>=11
+self: I sold a kettle to a woman in Kilnmarket, Tuesday. Good kettle. She never got to boil it.
+> shop dorrit
+? act>=5
+self: I had eleven stops on my round, my duck. Now I've ten.
+self: Buy something. I'd like to be busy.
+> shop dorrit
+? osk_taken
+self sad: He mended my cart wheel for a song. Actually, for a song. I have a dreadful voice.
+> shop dorrit
+?
+self happy: Dorrit's! If I haven't got it, you don't need it. If you need it, it just went up.
+> shop dorrit
+again
+self: Back again, my duck? My prices missed you.
+> shop dorrit
+
+## talk granny name="Granny Ebb" sheet=granny voice=text_b hushed=saltry_hushed
+? saltry_hushed
+: Granny Ebb faces the sea. If you lean in close, you can almost hear it: "...home for tea."
+? keep:boat !given:boat
+nell: I found this in the Sea Cave. There's a name on it. *Tobin.*
+self shock: He carved that. He was six. He got the mast on crooked and wouldn't be told.
+self sad: I told him it wouldn't float. That's the last thing I told him. Isn't that a thing to say.
+> call memory_boat
+self happy: It floated, then. It floated for twelve years. Oh, you clever, crooked boy.
+> return boat
+> give shard boat
+? given:boat
+self: I put it on the windowsill, where it can see the water.
+? act=14
+self happy: I've danced on this pier with three husbands and a bishop. Move over.
+? act>=6
+self: The sea's breathing again. In and out, like somebody asleep in the next room.
+? osk_taken
+self: That man took his hat off to me. He took his *hat* off. And then he did that.
+? act>=1
+self: Did something move in the water, down there? No. No, it wouldn't. Not any more.
+?
+self: My Tobin went on the ferry to see the bells. I still keep his tea warm. Silly, isn't it?
+again
+self: It's no trouble. The kettle's on anyway.
+
+## talk joss name="Old Joss" sheet=gramps voice=text_c hushed=saltry_hushed
+? saltry_hushed
+: Old Joss has fallen quiet in the middle of a story. It is the first time anyone can remember.
+? act=14
+self happy: Did I tell you about the time a girl rang five bells? I have to practise. I'll be telling it for years.
+? act>=9
+self: So he tied the bell. All these years I've been telling it wrong. I said it was a whale.
+? act>=6
+self: Low tide! I left a boot out there in the year of the big herring. Keep an eye out.
+? act>=3
+self: They say Little Sorrel rang and every tree sat up. I believe it. My knee got better.
+? osk_taken
+self: I've got forty stories about Osk Harrow. Come and hear one when you can stand it.
+?
+self: Sit, sit! Did I tell you about the whale that ate the lighthouse?
+again
+self: It was a small lighthouse.
+
+## talk sella name=Sella sheet=fisher2 voice=text_b hushed=saltry_hushed
+? saltry_hushed
+: Sella's net is half mended. The needle is still between her fingers.
+? act=14
+self happy: Fish pie for everybody. I've been saving that sentence for twelve years.
+? act>=6
+self happy: Tide's in, tide's out! I'd forgotten I'm good at this!
+? osk_taken
+self: He never sent a bill, you know. Osk. He'd say "I felt like mending something."
+?
+self: A flat sea is a lazy sea. Fish just hang there and look at you. It's like being judged.
+again
+self: You've got soup on your scarf.
+
+## talk bram name=Bram sheet=fisher1 voice=text_c hushed=saltry_hushed
+? saltry_hushed
+: Bram stands beside Sella. Their shoulders are touching. That, at least, he can't take.
+? act=14
+self happy: I'm going to ask Sella to dance. In a minute. Is my hat straight?
+? act>=6
+self: Float's up when the sea's high, down on the mud when it's low. You could walk across, if you timed it.
+? act>=2
+self: Funny thing. The *posts* on the old pier: they rattled when you rang that bell. Try a Toll near any stone.
+?
+self: Shh. I'm fishing.
+again
+self: No, I haven't caught anything. I said fishing. I didn't say catching.
+
+## talk hanna name=Hanna sheet=farmwife voice=text_a hushed=saltry_hushed
+? saltry_hushed
+: Hanna has one arm out behind her, where Pim would be. He isn't there. He got away.
+? act=14
+self happy: Have you seen Pim? Tell him he can stay up. Tell him just this once. Tell him twice.
+? act>=9
+self: Pim sleeps in his boots now. I pretend not to notice. He pretends not to be frightened.
+? osk_taken
+self sad: I sang to Pim last night with the shutters closed. *Quietly.* I was ashamed of being quiet.
+?
+self: If you see my Pim, it's bedtime. It's been bedtime for an hour.
+
+## talk innkeep name=Tolly sheet=miller voice=text_c hushed=saltry_hushed
+? saltry_hushed
+: Tolly is polishing a mug. He has nearly got it clean.
+? act=14
+self happy: Every bed full! I'm sleeping in the bath, and I have never been happier.
+?
+self: The *Dry Oar*. Beds, broth and gossip. The gossip's free.
+ask self n: A bed is *5 brass*. You look like you need it.
+- Rest (5 brass)
+  if brass>=5
+    > add brass -5
+    > call rest_inn
+    self: You talk in your sleep. Hardly a word I'd repeat.
+  else
+    self: You're short. Ah, sit by the fire, then. It costs me nothing.
+- Any gossip?
+  if act>=9
+    self: Two men in grey took my best table and counted the guests. Out loud. Then they wrote it down.
+  else
+    if act>=5
+      self: No kites over Galewick. You could see them from the roof, on a clear day. I've stopped going up.
+    else
+      if osk_taken
+        self: Lamp burns in the big house on the Old Road. Nobody lives there. So who lights it?
+      else
+        self: There's a tapping in the dry well at night. I've put a lid on it. That's my whole plan.
+- No, thank you.
+
+## talk gatekeeper name=Garrick sheet=watcher voice=text_c hushed=saltry_hushed
+? saltry_hushed
+: Garrick still has one hand up. *Halt.* Nobody did.
+? act=14
+self happy: Gate's open. It's staying open. I've taken it off, in fact. I'm sitting on it.
+? act>=9
+self: I've had orders in lovely handwriting: shut the gate, let nobody shout. I lit my pipe with them.
+? act>=2
+self: Road's open to you. Swing at the thimbles from the side. They're all hat.
+? osk_taken
+self: I was ten steps away. Ten. I've been counting them ever since.
+self: See Maud, in the *harbour office*. She's asking for you.
+?
+self: Road's shut after dark. Osk's orders, and Maud's, and mine if anybody asks.
+
+## talk skipper name="Skipper Anwen" sheet=sailor voice=text_b hushed=saltry_hushed
+? saltry_hushed
+: Skipper Anwen is looking at the horizon as if it owes her money.
+? act=14
+self happy: Tomorrow I sail for the mainland. Tonight I couldn't find my own feet.
+? act>=16
+self: Lantern's lit on the Cape. Whoever's up there, they're still up.
+? act>=6
+self happy: She floats! Look at her! Twelve years a shed, and she's a *ship* again!
+? osk_taken
+self: He walked up the pier, but no boat brought him. I'd have seen. So where did he come *from*?
+?
+self: Finest ship on a sea that doesn't move. I keep chickens in her.
+
+## talk lotte name=Lotte sheet=girl voice=text_a hushed=saltry_hushed
+? saltry_hushed
+: Lotte was playing statues. She is winning.
+? act=14
+self happy: I shouted "BUM" and nobody told me off!
+? act>=6
+self: I found a crab, but it doesn't talk. I think yours is broken.
+? osk_taken
+self: Mum says whisper. So I'm whispering. ~Is he coming back?~
+?
+self: Hop on the planks that go *bonk*. Not the ones that go *crack*.
+
+## talk poster_saltry
+? act>=16
+: "Thank you for your quiet." The ink is still wet.
+? act>=2
+: A poster, in beautiful handwriting: *Please keep quiet. People are resting.* It is signed *A. V.*
+again
+: Somebody has drawn a moustache on the *V*. The somebody was about Pim's height.
+?
+: "Bell-hanging tonight at the pier! Bring a stool. No singing until I say so. O. Harrow"
+
+## talk sign_saltry
+?
+: *Saltry.* West: Bellfield. North: the Old Road. East: the sea, whether you like it or not.
+
+## talk sign_slip
+?
+: "Sea Cave. Slippery. Dark. Damp. Not for children." Under it, in chalk: "says who"
+
+## talk drawer
+? tidefork_found
+: Osk's drawer. It smells of oil and pipe smoke.
+? act>=6
+> call osk_drawer
+?
+: Osk's drawer. It is locked. It has always been locked.
+again
+: You asked about it once. He said, "Spoons."
+
+## talk soup
+? act>=6
+: The pot is clean. Someone from the town has been in to sweep.
+? osk_taken
+: The soup is still warm.
+?
+: Osk's soup. You can stand a spoon in it. You can probably stand an anvil in it.
+
+## talk harbour_bell
+? osk_taken
+: The harbour bell is split from crown to rim. Twelve years of work. It took him one breath.
+? bell_hung
+> call harbour_ring
+?
+: The harbour bell, bright as a new coin. She has everything but a clapper.
+
+## talk nell
+?
+: That's you.
+
+## talk cob name=Cob sheet=cob portrait=p_cob voice=text_a
+?
+self: Yes, I'm very handsome. Was there anything else?
+
+## talk vane name="Aldric Vane" sheet=vane portrait=p_vane voice=text_b
+?
+self: Shh.

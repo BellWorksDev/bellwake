@@ -1,0 +1,242 @@
+// Acts 0 and 1: dusk in Saltry, the Sea Cave, the harbour bell, Vane's first visit
+
+## scene prologue
+> music prologue 0
+> fade out 1 black
+> fx story_bells
+: On the island of Carrow, the sea used to listen.
+: Every dusk five great bells rang along its shores, and a sixth answered them from the hill.
+: Then the tide turned. And out on the tide, softly, went the memories of the dead.
+> fx story_wake
+: They called it the *Wake*. It was how you said goodbye.
+> fx story_silent
+: Twelve years ago, in one night, the bells fell silent.
+: No tide has turned since. What should have left has stayed, and it is thickening into fog.
+> fx story_saltry
+: But in Saltry, at the edge of all that quiet, somebody is still hammering.
+> fade out 60 black
+> music "" 2
+> map saltry_workshop bed
+
+## scene start
+> anim nell sleep
+> fade in 60 black
+> sfx clang
+> wait 40
+> sfx clang
+> wait 30
+osk: Nell. I can feel you snoring through the floor.
+> anim nell ""
+> emote nell !
+> music map
+osk happy: Up. Tonight's the night. She's finished.
+> go osk shop_bell n
+> face osk d
+osk: Twelve years I've been mending the harbour bell. Tonight she hangs.
+nell: Will she ring?
+osk: I'm deaf, girl. You'll have to tell me.
+> set started
+
+## scene osk_drop
+> go osk slip_top n
+> face osk d
+osk: Clapper goes in last. Hold the lamp. Steady. Steady...
+> shake 2 20
+> sfx step_boards
+osk shock: Blast these knees!
+> fx clapper_rolls
+> sfx clang
+> wait 30
+> sfx clang
+> wait 40
+> sfx water_splash
+> emote nell ...
+osk sad: Down the slip and into the *Sea Cave*. Twelve years, and I drop it.
+nell: I'll get it.
+osk: That hole's too tight for me and too wet for sense. You see grey fog, you come back.
+osk: You hear me? I can make another clapper. I can't make another you.
+> set clapper_lost
+
+## scene road_shut
+> face nell l
+gatekeeper: Road's shut after dark, Nell. Grey's been seen as near as Millbrook.
+> go nell road_back n
+
+## scene cave_enter
+> music cave 1
+: Water drips. Somewhere below, something is humming one long note.
+> emote nell ?
+
+## scene cave_clapper
+> cam clapper_spot 40
+> wait 30
+> cam nell 30
+: The clapper lies on a flat rock. Beside it sits a small brass handbell with a crack down its side.
+> give gear clapper
+> wait 20
+> sfx cob_out
+> show cob clapper_spot
+> emote cob !
+cob angry: Put that down! I was sitting next to it!
+nell shock: The bell talks.
+cob: The bell does *not* talk. I talk. The bell is where I live.
+> anim cob idle
+cob happy: Cob. Hermit crab, bachelor, and the finest voice on this coast.
+nell: It says something inside. *N. V.*
+cob shock: Don't read the walls! That's private! That's... the maker. Some maker. Who cares.
+> shake 2 40
+> sfx murmur
+> emote cob !
+cob: Ah. That's the other one who lives here. It doesn't have a voice. It wants one.
+> set met_cob
+
+## scene bigmurmur_start
+> music "" 0
+> cam boss 40
+> sfx murmur
+: The fog pulls itself together. It has too many mouths, and none of them make a sound.
+cob shock: You can't hit fog! Make a *noise* at it! Hold {a}, then let go!
+> fight bigmurmur
+
+## scene boss_bigmurmur_end
+> wait 40
+: The fog comes apart like wet paper. For a moment there is a smell of bread, and a woman laughing.
+> wait 30
+nell: It was somebody.
+cob sad: It was somebody's Tuesday. That's all they are, you know. Days that never got to leave.
+> wait 20
+cob: Well! You have a stick, no sense and a good ear. I'm coming with you.
+nell: Why?
+cob happy: You're warm, and your pocket is at a convenient height.
+> give item cob
+> set cave_done
+> act 1
+
+## scene harbour_ready
+> music "" 1
+> go osk bell_side n
+> face osk l
+osk happy: Ha! There's my girl. Wet as a sock. Give it here.
+> sfx clang
+> wait 30
+osk: That's her hung. Now. I built her, but you found her tongue. You ring her.
+maud: It's gone dusk. Whole town's watching, Osk. If it only clanks, I shall write that down.
+pim happy: Do it, Nell! Do it do it do it!
+> set bell_hung
+
+## scene harbour_ring
+> go nell bell_front n
+> face nell u
+> anim nell ring
+> wait 30
+> jingle j_bell
+> flash white
+> shake 3 40
+> fx tide_breath
+> wait 120
+granny shock: The water. Look at the water!
+maud: It moved. A hand's width. I saw it. I'm writing it down.
+> sfx cheer
+> emote pim !
+osk happy: I felt that! Right up through my teeth! Oh, that's a good bell.
+> music festival 0
+osk: Twelve years, Nell. I'd forgotten what it's *for*.
+> wait 60
+> call visit_saltry
+
+## scene visit_saltry
+> music visit 0
+> tint dusk 60
+> wait 40
+> emote pim ...
+> show vane pier_end
+> cam vane 60
+> wait 40
+> go vane pier_mid slow
+vane: Good evening. Please, don't stop on my account.
+> cam nell 40
+vane: No, that is not honest. Do stop. I came a long way to ask it.
+maud shock: Aldric Vane. The Carilloneur.
+vane: Mistress Pell. You still keep your book. I am glad. Somebody should.
+osk: I can't hear you, sir, but I know that coat. You played for my wedding.
+vane sad: I did. She had a yellow ribbon. I remember everything, Master Harrow. It is my whole trouble.
+> go vane bell_front slow
+> go &nell bell_side fast
+vane: This is beautiful work. I am sorry about it.
+> anim vane cast_u
+> sfx vane_magic
+> wait 40
+> sfx crack
+> shake 4 40
+> fx harbour_bell_splits
+osk shock: NO!
+> fx clapper_falls
+> emote nell !
+> music visit 0
+> anim nell up
+nell angry: Leave it alone!
+> fx nell_swings_at_vane
+> sfx swing1
+> wait 20
+> sfx swing2
+> wait 20
+> sfx swing3
+> wait 40
+vane: Quite finished? You have a strong arm. And no manners. That is his fault, I expect.
+> go osk before_nell fast
+> face osk vane
+osk angry: You want to shut somebody up, you start with me.
+> wait 50
+vane: Thank you. I had hoped someone would offer.
+> anim vane take
+> sfx vane_magic
+> music "" 0
+> fx voice_out osk
+> wait 60
+osk sad: Nell. The fork is in the...
+> fx voice_in_glass
+> sfx bell_small
+> hush osk
+> wait 90
+nell shock: Osk?
+> wait 60
+nell sad: Osk.
+> wait 60
+vane: He is not hurt. He is not anything. You will find it is very restful.
+> sfx bell_small
+> anim vane ""
+vane: I am sorry about the noise. It will not happen again.
+> go vane pier_end slow
+> hide vane fade
+> cam nell 60
+> music sorrow 1
+> wait 60
+cob sad: Nell. Pick up the clapper.
+> wait 40
+cob: Pick it up. He didn't take that. He didn't even *look* at it.
+> set osk_taken
+
+## scene maud_sends
+> face maud nell
+maud: Sit. No? Then stand, and listen. I will say this once, because my voice is going to shake.
+maud: Five *Tidebells* rang the Wake. Rootbell, Galeworks, Cloister, Kilnheart, Rimeglass.
+maud: He stilled them all, the night the ferry went down. Yours is the first bell I've heard since.
+maud: And for one breath the sea *moved*. So they aren't dead.
+maud: They're waiting for someone rude.
+nell: If I ring all five?
+maud: Then the hush has nothing left to stand on. And I should think Osk will want his supper.
+maud sad: I've written nine hundred names in this book.
+maud: I won't write his. Do you understand me?
+nell angry: I'll ring them so loud he hears it in his teeth.
+maud happy: Which "he"?
+nell: Both.
+maud: Take the west road. Bellfield first, then the wood at *Thornwick*.
+maud: Somebody there knows the way in.
+> give thing map
+> act 2
+> card "Part One" "The Quiet"
+> music map
+
+## boss bigmurmur
+name: Big Murmur
+title: All the days that never left

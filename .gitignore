@@ -1,0 +1,38 @@
+# Godot cache and the local copy of the export tools
+.godot/
+.toolchain/
+.android/
+android/
+
+# Finished builds and signing keys never go into the repository
+builds/
+export/
+*.apk
+*.aab
+*.apk.idsig
+*.exe
+*.pck
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env*
+export_credentials.cfg
+
+# Private work notes (they quote private messages and hold local paths)
+.claude/
+CLAUDE.md
+docs/
+tools/handoff.py
+tools/g.py
+
+# Leftovers
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini
