@@ -1,4 +1,4 @@
-"""The later bosses: the Undertow, the First Toll, and the faint look of the Keeper (the others are drawn anew in beasts.py). See docs/ART.md."""
+"""The later bosses: the First Toll, and the faint look of the Keeper (the others are drawn anew in beasts.py). See docs/ART.md."""
 import math, sys
 import numpy as np
 from pix import *
@@ -8,16 +8,6 @@ T4 = [i * math.pi / 2 for i in range(4)]
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
 
 
-def dissolve(im, q, rise=0):
-    """Take away a share q of the pixels in an even pattern, more at the bottom; what is left drifts up."""
-    o = im.copy()
-    ys, xs = np.mgrid[0:im.h, 0:im.w]
-    lim = q * 1.5 - (1 - ys / im.h) * .5
-    o.a[(BAYER[ys % 4, xs % 4] < lim)] = 0
-    return Canvas(im.w, im.h).blit(o, 0, -rise) if rise else o
-
-
-# ------------------------------------------------------------------ The Keeper
 def faint(im):
     """The Keeper out of the light: cold blue tones, the hem worn away, only an ember left in the lantern."""
     r = [snap(c) for c in ('#202848', '#304068', '#486090', '#7090b8', '#a0c0d8')]
@@ -28,189 +18,6 @@ def faint(im):
     ys, xs = np.mgrid[0:im.h, 0:im.w]
     o.a[(ys > 82) & (BAYER[ys % 4, xs % 4] < (ys - 82) / 26)] = 0
     return o
-
-
-# ------------------------------------------------------------------ the Undertow
-WATER, FOAM, LAMP, WOOD = '#3088a0', '#d0e8e8', '#e8b040', '#906040'
-
-
-def undertow(t=0, h=1.0, lip=0, mouth=0, eyes=2, dx=0, swirl=0, droop=0):
-    """The wave that took the ferry, seen from the front: two ferry lanterns for eyes under a curling crest, a broken plank of the ship across
-    its brow. h: height. lip: how far the crest hangs forward (it comes down over the face). mouth: 0..1 the whirl opens. eyes 0 out .. 3 wide."""
-    W, H, X, Y = 144, 112, 72, 100
-    c = Clay(W, H)
-    wa = ramp(WATER, 5); fo = ramp(FOAM, 3); la = ramp(LAMP, 3); wo = ramp(WOOD, 3)
-    dp = wa[:3]; nails = []
-    X += dx
-    top = Y - 78 * h + S(t) * 1.5
-    below = lambda x, y: y < Y
-    # the body: a broad hump, and flanks that run up to the crest
-    c.group().ball(X, Y, 0, 54, Y - top - 6, 11, wa, clip=below)
-    for i in range(-5, 6):
-        if abs(i) < 2: continue
-        s = 1 if i > 0 else -1; k = abs(i)
-        x0 = X + i * 11 + s * 2; x1 = X + i * 7.6
-        y1 = top + 14 + (k - 2) * 7 * h
-        a = S(t - k * .9) * 2
-        c.limb((x0, Y - 3, 14 - k), (x0 - s * 3 + a, (Y + y1) / 2, 17 - k), 5.5, 5, wa, bias=.1 if k % 2 else -.14)
-        c.limb((x0 - s * 3 + a, (Y + y1) / 2, 17 - k), (x1, y1, 16 - k), 5, 4, wa, bias=.1 if k % 2 else -.14)
-    # the hollow under the crest
-    cy = top + 38 * h
-    c.group().ball(X, cy + 7 * h, 16, 29, 34 * h, 3, dp, bias=-.55)
-    for r in (1, 2):                                               # light lines that turn in the hollow
-        for k in range(5):
-            a = k * 1.257 + swirl * r + t * .25; b = a + .7
-            f = lambda a: (X + math.cos(a) * (6 + 9 * r), cy + 9 * h + S(a) * (5 + 9 * r) * h, 20)
-            c.limb(f(a), f((a + b) / 2), 1.3, 1, wa, bias=-.2); c.limb(f((a + b) / 2), f(b), 1, .5, wa, bias=-.2)
-    if mouth:
-        c.group().ball(X, cy + 11 * h, 21, 5 + 9 * mouth, 1.5 + 8.5 * mouth, 1, dp, bias=-.9)
-        mx, my = 6 + 11 * mouth, 3 + 11 * mouth
-        c.group()
-        for arm in range(3):                                       # three arms of foam that wind into it
-            for k in range(7):
-                a = arm * 2.094 + swirl + k * .28; q = 1 - k * .1
-                c.ball(X + math.cos(a) * mx * q, cy + 11 * h + S(a) * my * q, 23, 2.7 - k * .28, 2.3 - k * .22, 2, fo)
-    # the lanterns
-    for s in (-1, 1):
-        ex, ey = X + s * 11, cy - 5 * h + droop * 3 + S(t + s) * .8
-        c.group().ball(ex, ey - 5, 27, 4.6, 2.2, 3, wo); c.limb((ex, ey - 9, 26), (ex, ey - 6, 26), 1, 1, wo)
-        c.group().ball(ex, ey, 26, 4.8, 5, 3, la if eyes else dp); c.group().ball(ex, ey + 5, 27, 3.8, 1.6, 3, wo)
-    # the crest: one lip of water that curls over in drips, foam along its back
-    P = []
-    for i in range(-10, 11):
-        k = abs(i) / 2
-        P.append((X + i * 4.7, top + 9 + k * k * 1.75 * h + S(t + i / 2) * 1.2 + lip * (22 - k * 3), k))
-    c.group()
-    for x, y, k in P: c.ball(x, y, 26 - k, 7.5, 8, 8, wa, bias=.05)
-    for n, (x, y, k) in enumerate(P):
-        if n % 2: continue
-        L = (12 + (5 if n % 4 else 0) - k * 1.4) + lip * 8; s = (x > X) - (x < X)
-        c.limb((x, y + 3, 28 - k), (x - s * 2 + S(t + n) * 1.5, min(y + L, Y - 1), 28 - k), 4.2, .8, wa, bias=.05)
-    c.group()
-    for n, (x, y, k) in enumerate(P):
-        c.ball(x, y - 4.5 + (n % 3 == 1) * 1.5, 31 - k, 5 + (n % 3 == 0) * 1.2, 3.4 + (n % 3 == 0) * 1.2, 4, fo)
-    # a plank of the ferry stuck in it
-    a = (X + 25, top + 24 * h + lip * 14); b = (X + 46, top + 1 * h + lip * 10)
-    c.group().slab([(a[0] - 3, a[1] - 3), (b[0] - 5, b[1] + 1), (b[0] - 2, b[1] + 1), (b[0] - 1, b[1] - 4), (b[0] + 4, b[1] + 4), (a[0] + 4, a[1] + 4)], 36, wo, bias=-.3)
-    for k in (.3, .72): x, y = a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k; nails.append((x, y))
-    # foam where it meets the floor
-    for i in range(-6, 7):
-        c.group().ball(X + i * 9 + S(t + i) * 1.4, Y - 1 + (i % 2) * 1.5, 34, 6, 3.4 + S(t * 1 + i * 2) * .6, 4, fo)
-    im = c.render()
-    for x, y in nails: im.put(int(x), int(y), wo[0])
-    if eyes:
-        for s in (-1, 1):
-            ex, ey = X + s * 11, cy - 5 * h + droop * 3 + S(t + s) * .8
-            if eyes == 1: im.rect(ex - 4, ey - 3, 9, 3, wo[0]); continue
-            im.ellipse(ex, ey, 1.2 + eyes * .7, 1.4 + eyes * .8, '#f8f8e0')
-    return im
-
-
-def undertow_hand(t=0, up=1.0, open=.6, bend=0, fish=None, lean=0, puff=0, ring=0):
-    """One of its two hands, the one on the right of the picture (main mirrors it for the other). up: how far it stands out of the water.
-    open: 0 a fist .. 1 spread wide. bend: 0 upright, palm to us .. 1 curled right over, knuckles on the floor. fish: a Burstfish
-    in the palm (frame number). puff: the fish swells. ring: 0..1 splash that runs out along the floor."""
-    W, H, X, Y = 80, 96, 40, 78
-    c = Clay(W, H); wa = ramp(WATER, 5); fo = ramp(FOAM, 3); la = ramp(LAMP, 3)
-    below = lambda x, y: y < Y + 1
-    hx = X + lean * 10 + S(t) * 1.2; hy = Y - 44 * up + bend * 34 * up + S(t + 1) * 1; z = 16 + bend * 12
-    top = Y - 40 * up
-    # the arm: a twisted column of water
-    mx, my = X + lean * 5, (Y + hy) / 2 if bend < .4 else hy - 18
-    c.group().limb((X, Y - 8, 4), (mx, my + 6, 8), 10.5, 8, wa); c.limb((mx, my + 6, 8), (hx, hy + 4, z - 4), 8, 7.5, wa)
-    for k in range(3):
-        a = k * 2.1 + t; c.limb((X + S(a) * 7, Y - 2, 12), (mx + S(a + 1) * 5, my + 8, 16), 1.8, 1.4, wa, bias=.22)
-    # palm and fingers
-    pw = 11 + open * 1.5 + bend * 3
-    c.group().ball(hx, hy, z, pw, 10.5 - bend * 2, 7, wa); c.ball(hx, hy + 1, z + 4, 6.5, 6, 4, wa, bias=-.22)
-    dn = -1 if bend < .5 else 1
-    for k in range(4):
-        a = (k - 1.35) * (.24 + open * .24) + lean * .25
-        L = (17, 20, 18.5, 15)[k] * (.52 + .48 * open) * (1 - abs(bend - .5) * .1); w = S(t + k * .8) * 1.2
-        x0, y0 = hx + (k - 1.4) * 6, hy + dn * 6
-        x1, y1 = x0 + S(a) * L * .55, y0 + dn * math.cos(a) * L * .55
-        x2, y2 = x0 + S(a) * L * (.7 + .3 * open) + w, y0 + dn * math.cos(a) * L * (.35 + .65 * open)
-        c.group().limb((x0, y0, z + 1), (x1, y1, z + 4 + (1 - open) * 4), 4, 3.7, wa, bias=.06); c.limb((x1, y1, z + 4 + (1 - open) * 4), (x2, y2, z + 4 + (1 - open) * 8), 3.7, 2.2, wa, bias=.06)
-        c.group().ball(x2, y2, z + 6 + (1 - open) * 8, 2.8, 2.6, 2, fo)
-    a = .5 + open * .8; x1, y1 = hx - pw + 1 - S(a) * 6, hy + 2 - math.cos(a) * 5
-    c.group().limb((hx - pw + 3, hy + 4, z + 3), (x1, y1, z + 6), 4.2, 3.4, wa, bias=.06); c.limb((x1, y1, z + 6), (x1 + (1 - open) * 9, y1 - 7, z + 7 + (1 - open) * 7), 3.4, 2.2, wa, bias=.06)
-    c.group().ball(x1 + (1 - open) * 9, y1 - 7.5, z + 9 + (1 - open) * 7, 2.7, 2.6, 2, fo)
-    # foam round the wrist and where it comes out of the water
-    for k in range(-3, 4): c.group().ball(X + k * 5 + S(t + k), Y + (k % 2) * 1.5, 34, 4.4, 2.8 + S(t + k * 2) * .5, 3, fo)
-    if ring:
-        for k in range(12):
-            a = k * .5236; r = 14 + ring * 20
-            c.group().ball(hx + math.cos(a) * r, Y + S(a) * r * .28 - (1 - ring) * 8 * abs(S(a * 2)), 36 + S(a) * 3, 4.4 - ring * 2, 3.6 - ring * 1.6, 3, fo)
-    im = c.render()
-    if fish is not None:                                           # the Burstfish of props.py, drawn in this sheet's colours
-        d = Clay(28, 28); k = (6, 6.8)[fish] + puff * 3; d.ball(14, 14, 0, k, k - .4, 6, ramp(LAMP, 3)); f = d.render()
-        for a in range(0, 360, 45): f.put(int(14 + (k + 1) * math.cos(math.radians(a))), int(14 + (k + 1) * math.sin(math.radians(a))), INK)
-        f.ellipse(14, 17, 4, 2.4, fo[-1])
-        for x in (11, 16): f.rect(x, 11, 3, 3, fo[-1]); f.put(x + 1, 12, INK)
-        f.rect(13, 16, 3, 1, INK)
-        im.blit(f, int(hx) - 14, int(hy) - 15 + int(bend * 6))
-    return im
-
-
-def splash(n, W=64, H=48, X=32, Y=40):
-    """A hand that bursts: a crown of water that jumps up and falls apart. n 0..3."""
-    c = Clay(W, H); wa = ramp(WATER, 5); fo = ramp(FOAM, 3); q = n / 3
-    if n < 3: c.group().ball(X, Y - 3, 0, 13 - n * 2, 6 - n * 2, 5, wa)
-    for k in range(9):
-        a = -math.pi * (k + .5) / 9; r = (12, 21, 26, 28)[n] * (1 if k % 2 else .8)
-        x, y = X + math.cos(a) * r, Y - 2 + S(a) * r * (1, 1.2, 1.05, .5)[n]
-        if n < 2: c.group().limb((X + math.cos(a) * 6, Y - 3, 4), (x, y, 6), 4 - n, 2, wa)
-        c.group().ball(x, y, 10, 3.6 - n * .6, 3.6 - n * .6, 3, fo if k % 2 else wa)
-    for k in range(-3, 4): c.group().ball(X + k * (5 + n * 1.3), Y + (k % 2) * 1.5, 20, 4.4 - n * .8, 2.8 - n * .5, 3, fo)
-    return c.render()
-
-
-def roller(t):
-    """The low wave it sends across the floor, seen from the front as it comes down the screen."""
-    W, H, X, Y = 64, 40, 32, 34
-    c = Clay(W, H); wa = ramp(WATER, 5); fo = ramp(FOAM, 3)
-    for i in range(-5, 6):
-        k = abs(i); y = Y - 22 + k * k * .55 + S(t + i) * 1.2
-        c.limb((X + i * 5, Y - 2, 4), (X + i * 5, y + 3, 8 - k * .5), 4, 4, wa, bias=.1 if (i + round(t / 1.571)) % 2 else -.12)
-        c.limb((X + i * 5, y + 3, 10), (X + i * 5 + S(t + i * 2), y + 10, 12), 3.4, .8, wa)
-    c.group()
-    for i in range(-5, 6): c.ball(X + i * 5, Y - 23 + abs(i) ** 2 * .55 + S(t + i) * 1.2, 16, 4.6, 3 + (i % 2), 4, fo)
-    for i in range(-5, 6): c.group().ball(X + i * 5.2 + S(t + i), Y - 1 + (i % 2), 18, 3.8, 2.6, 3, fo)
-    return c.render()
-
-
-def build_undertow():
-    U, D = undertow, undertow_hand
-    A = {}
-    A['idle'] = (5, [U(t) for t in T4])
-    A['move'] = (7, [U(t, 1 + .03 * S(t), dx=S(t) * 5) for t in T4])
-    A['drag_wind'] = (0, [U(0, .97, eyes=1), U(.8, .92, eyes=3, mouth=.25, swirl=.3), U(1.6, 1.0, eyes=3, mouth=.6, swirl=.7)])
-    A['drag'] = (9, [U(t, 1.03 + .02 * S(t), eyes=3, mouth=1, swirl=t / 3) for t in T4])
-    A['crash_wind'] = (0, [U(0, .9), U(1, 1.06, -.15, eyes=3), U(2, 1.12, -.25, eyes=3), U(3, 1.12, -.2, eyes=3)])
-    A['crash'] = (0, [U(0, 1.0, .5, eyes=3), U(1, .74, 1.1, eyes=0), U(2, .6, 1.0, eyes=0), U(3, .72, .5, eyes=1)])
-    A['hurt'] = (0, [U(0, .94, dx=3, eyes=1, droop=1), U(2, .97, dx=-2, eyes=1, droop=.5)])
-    A['stun'] = (4, [U(t, .8 + .02 * S(t), .25, eyes=1 if i % 2 else 2, droop=2) for i, t in enumerate(T4)])
-    last = [U(0, .9, eyes=1, dx=3, droop=1), U(1, .8, .3, eyes=3, dx=-3), U(2, .62, .5, eyes=1), U(3, .46, .4, eyes=1), U(4, .32, .2, eyes=0), U(5, .2, .1, eyes=0)]
-    A['die'] = (0, last + [dissolve(last[-1], .4, 2), dissolve(last[-1], .8, 4)])
-    sheet('undertow', A, 72, 100)
-    B = {}
-    B['idle'] = (5, [D(t, 1, .6) for t in T4])
-    B['open'] = (6, [D(t, 1.04, 1) for t in T4])
-    B['hold'] = (6, [D(t, 1, .2, fish=i % 2) for i, t in enumerate(T4)])
-    B['swell'] = (12, [D(t, 1, .3 + .1 * (i % 2), fish=i % 2, puff=(.3, 1)[i % 2]) for i, t in enumerate(T4)])
-    B['slam_wind'] = (0, [D(0, .85, .5), D(1, 1.08, .3, lean=.25), D(2, 1.16, .05, lean=.35), D(3, 1.16, .02, lean=.3)])
-    B['slam'] = (0, [D(0, 1.05, .05, bend=.6), D(1, 1, .05, bend=1), D(1, .98, .05, bend=1, ring=.4), D(1, 1, .05, bend=1, ring=1)])
-    B['lift'] = (0, [D(2, .9, .3, bend=.55), D(3, .9, .5)])
-    B['grab_wind'] = (0, [D(0, 1.05, 1, lean=.4), D(1, 1.1, 1, lean=.7)])
-    B['grab'] = (0, [D(0, 1, .9, lean=-.3), D(1, .94, .4, lean=-.8), D(2, .92, .05, lean=-.9)])
-    B['throw_wind'] = (0, [D(0, .95, .25, fish=0, lean=.4), D(1, .85, .2, fish=1, lean=.8)])
-    B['throw'] = (0, [D(2, 1.08, .8, lean=-.4), D(3, 1.05, 1, lean=-.8), D(4, 1, .7, lean=-.3)])
-    B['hurt'] = (0, [D(0, .95, 1, lean=.5), D(2, .92, .8, lean=-.3)])
-    B['rise'] = (0, [D(0, .3, .1), D(1, .6, .2), D(2, 1.08, .9), D(3, 1, .7)])
-    B['sink'] = (0, [D(0, .85, .4), D(1, .55, .15), D(2, .28, .05)])
-    sheet('undertow_hand', B, 40, 78)
-    sheet('undertow_burst', dict(burst=(0, [splash(n) for n in range(4)])), 32, 40)
-    sheet('undertow_wave', dict(roll=(9, [roller(t) for t in T4])), 32, 34)
 
 
 # ------------------------------------------------------------------ the First Toll
@@ -342,7 +149,7 @@ def build_toll():
     sheet('toll_ring', dict(ring=(14, [toll_ring(q) for q in (0, .2, .4, .6, .8, 1)])), 64, 36)
 
 
-BUILD = dict(undertow=build_undertow, toll=build_toll)
+BUILD = dict(toll=build_toll)
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or BUILD:

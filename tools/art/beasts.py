@@ -1603,7 +1603,249 @@ def b_lamp_keeper():
     sheet('lamp_keeper_faint', {k: (f, [faint(i) for i in q]) for k, (f, q) in A.items() if k not in ('held', 'hurt', 'fall', 'out')}, 72, 104)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer, 'lamp_keeper': b_lamp_keeper}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+# ------------------------------------------------------------------ the Undertow
+SEA = {'1': '#a0e0dc', '2': '#50b0c0', '3': '#2c7ca0', '4': '#1e4c7c', '5': '#182850', 'w': '#f4fcf4', 'v': '#b0d0e0', 'a': '#fffce0', 'b': '#f8d060', 'c': '#d08030', 'h': '#a87048', 'i': '#643c3c', 'k': '#181226'}
+SLINE = {'1': '4', '2': '5', '3': '5', '4': 'k', '5': 'k', 'w': '4', 'v': '5', 'a': 'c', 'b': 'i', 'c': 'k', 'h': 'k', 'i': 'k'}
+
+
+def u_froth(p, line, w=4., t=0, seed=0, up=1., inside=None):
+    """foam along a line: one ragged mass, its lobes of very different sizes, the shadow on the side away from the light; up: how far the lobes stand out"""
+    q = curve([(x, y, 0) for x, y in line], False, 10); d = [0.]
+    for a, b in zip(q, q[1:]): d.append(d[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    def at(s):
+        s = min(max(s, 0), d[-1]); i = next(i for i in range(1, len(d)) if d[i] >= s or i == len(d) - 1); a, b = q[i - 1], q[i]; l = d[i] - d[i - 1] or 1
+        k = (s - d[i - 1]) / l; return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, (b[1] - a[1]) / l, -(b[0] - a[0]) / l
+    size = (9, 5, 12, 7, 4, 10, 6, 13, 5, 8); o, u, cut = [], [], []; s = 0.; i = seed
+    while s < d[-1] - 1:
+        n = min(size[i % 10], d[-1] - s); e = min(s, d[-1] - s, 12) / 12 * .6 + .4; r = (w * .55 + n * .34 * up + S(t + i * 1.7) * .7) * e
+        x, y, nx, ny = at(s); o.append((x + nx * w * .3 * e, y + ny * w * .3 * e, 1)); cut.append((x, y, nx, ny, e))
+        for k, f in ((.22, .82), (.52, 1.), (.82, .8)): x, y, nx, ny = at(s + n * k); o.append((x + nx * r * f, y + ny * r * f))
+        s += n; i += 1
+    s = 0.; i = seed + 4
+    while s < d[-1] - 1:
+        n = min(size[i % 10] * 1.1, d[-1] - s); e = min(s, d[-1] - s, 12) / 12 * .6 + .4; r = (w * .3 + n * .22 + S(t + i) * .5) * e
+        x, y, nx, ny = at(s); u.append((x - nx * w * .2 * e, y - ny * w * .2 * e, 1)); x, y, nx, ny = at(s + n * .5); u.append((x - nx * r, y - ny * r)); s += n; i += 1
+    m = p.fill('w', P(*o, (*at(d[-1])[:2], 1), *u[::-1]), inside); sh = m.copy(); sh[:-2, :-1] &= m[2:, 1:]; sh[-2:] = False
+    p.a[m & ~sh] = 'v'
+    for x, y, nx, ny, e in cut[1:]: p.stroke('v', P((x + nx * w * .4, y + ny * w * .4), (x - nx * w * .1 + .8, y - ny * w * .1 + .6)), 1.2, .8, m)
+    return m
+
+
+def u_lantern(p, x, y, s, eyes):
+    """a ferry lantern that looks: its roof is the brow (falls towards the middle), s -1 left, 1 right; eyes 0 out, 1 shut, 2 lit, 3 flaring"""
+    x, y = round(x), round(y); f = lambda *a: P(*[(x + s * q[0], y + q[1], *q[2:]) for q in a])
+    if eyes > 1:                                # its light on the water round it
+        r = 9.5 if eyes > 2 else 7.4; p.fill({'5': '4', 'k': '5'}, P(*[(x + math.cos(i * pi / 4) * r, y + .5 + sin(i * pi / 4) * (r + 1)) for i in range(8)]))
+    p.fill('k', f((-6, -5, 1), (6.4, -8, 1), (6, 6), (5, 8.4, 1), (-4, 8.4, 1), (-5.4, 6)))
+    g = p.fill('5' if not eyes else 'i' if eyes == 1 else 'b', f((-4.4, -4, 1), (4.6, -6, 1), (4.4, 5, 1), (-3.8, 5, 1)))
+    if eyes > 1:
+        p.fill('c', f((2.8, -8, 1), (6, -8, 1), (6, 6, 1), (2.6, 6, 1)) if s > 0 else f((-6, -8, 1), (-2.8, -8, 1), (-2.4, 6, 1), (-6, 6, 1)), g); p.fill('a', P((x - 1.5, y - 3.2), (x + 1, y - 3), (x + 1.8, y), (x + .8, y + 3), (x - 1.6, y + 3), (x - 2.6, y)) if eyes == 2 else P((x - 2, y - 4.4), (x + 1.8, y - 4.4), (x + 3, y), (x + 1.6, y + 4.4), (x - 2, y + 4.4), (x - 3.4, y)), g)
+        p.stroke('k', P((x, y - 1.6), (x, y + 1.8)), 1.7, 1.5, g)
+    elif eyes == 1: p.stroke('c', f((-3.6, 2, 1), (4, 1, 1)), 1.6, None, g)
+    m = p.fill('h', f((-6.4, -2.6, 1), (-4.6, -5.6), (0, -8), (5, -9.6), (7, -7, 1), (0, -4.6))); p.fill('i', f((-7, -1, 1), (8, -5.4, 1), (8, -8, 1), (0, -5.8), (-6, -3.8, 1)), m)
+    p.stroke('h', f((-4, 6.4, 1), (4.6, 6.4, 1)), 2, None); p.stroke('i', f((-4, 7.4, 1), (4.6, 7.4, 1)), 1)
+
+
+def undertow(t=0, h=1.0, lip=0, mouth=0, eyes=2, dx=0, swirl=0, droop=0, spray=0, eat=0, seed=0):
+    """the wave that took the ferry: h height, lip how far the crest has fallen over the face, mouth the whirl, eyes 0 out .. 3 flaring"""
+    p = Pic(144, 112, SEA, SLINE); X, Y = 72 + dx, 100; f = 1 + (1 - h) * .1; b = S(t) * 1.4 * h
+    q = lambda *a: P(*[(X + x * f, Y - u * h - b * u / 80, *c) for x, u, *c in a])
+    CR = [(-46, 32), (-45, 48), (-37, 63), (-22, 75), (-4, 81), (15, 80), (32, 72), (43, 58), (46, 40)]
+    if lip < 0: CR = [(x * (1 - lip * .5), u) for x, u in CR]
+    if spray: u_drops(p, [(X + s * (44 + 17 * spray + i * 5), Y - (10 + i * 9) * spray + i * 2, 2.6 - i * .4, s, -.9 + spray * .5) for s in (-1, 1) for i in range(3)])
+    body = p.fill('3', q((-63, -2, 1), (-60, 9), (-53, 24), *CR, (52, 26), (59, 10), (63, -2, 1)))
+    # the water is drawn up from the floor into the crest, in long streams
+    for i, x, m, e, u, c, w in ((0, -59, -52, -42, 46, '2', 6), (1, -50, -45, -36, 60, '2', 5), (2, -55, -48, -40, 52, '1', 2.2), (3, -44, -40, -33, 62, '4', 3), (4, -38, -37, -30, 60, '2', 3), (5, 60, 53, 44, 48, '4', 7), (6, 52, 47, 38, 62, '4', 5),
+                                (7, 55, 49, 42, 56, '5', 2.2), (8, 47, 42, 34, 64, '2', 2.4), (9, 40, 38, 30, 62, '5', 3)):
+        a = S(t - i * .9) * 1.6; p.stroke(c, q((x, -2), (m + a, u * .42), (e, u)), w * .8, .8, body, mid=w)
+    back = p.fill('3', q((-40, 50), (-24, 72), (0, 79), (24, 72), (40, 50), (0, 30)), body) if lip > .2 else None
+    if back is not None:                        # the crest has gone forward: its back shows above it
+        p.fill('2', q((-44, 44), (-28, 74), (0, 84), (18, 80), (-4, 74), (-20, 62), (-30, 44)), back)
+        for x, e, c, w in ((-14, -24, '1', 2.4), (2, 0, '2', 3), (12, 18, '4', 3.4), (21, 32, '4', 4)): p.stroke(c, q((x * .6, 79), (x, 66), (e, 40)), .8, w, back)
+    # the hollow: a throat of dark water, its walls ribbed
+    fall = lip * 34; o = 1 - .5 * min(lip, 1)
+    hol = p.fill('5', q((-31, 3, 1), (-34, 20), (-32, 38 * o + 2), (-23, 56 * o), (-6, 64 * o), (10, 64 * o), (25, 55 * o), (33, 38 * o + 2), (34, 18), (31, 3, 1)), body)
+    p.fill('k', q((-19, 6), (-23, 26), (-17, 46), (0, 54), (17, 46), (23, 26), (19, 6)), hol)
+    if lip < .7:
+        for i, (x, m, e, u) in enumerate(((-30, -31, -20, 52), (-25, -27, -15, 50), (30, 31, 21, 52), (25, 27, 16, 50))): p.stroke('4' if i in (0, 2) else '5', q((x, 4), (m + S(t + i) * .8, 24), (e, u)), 1, .7, hol, mid=2)
+        mx, my, r = X, Y - 21 * h - 3 * mouth, S(t) * .5
+        if mouth:                               # the whirl: three arms of foam wind into a black eye
+            R, V = 9 + 14 * mouth, 5 + 13 * mouth * min(h, 1); c = [(mx + math.cos(i * pi / 5) * R, my + sin(i * pi / 5) * V) for i in range(10)]
+            w = p.fill('4', P(*c), hol); p.fill('5', P(*[(mx + (x - mx) * .7, my + (y - my) * .7) for x, y in c]), w)
+            for j in range(3):
+                g = lambda k, z=0: (mx + math.cos(j * 2.094 + swirl + k * .42) * R * (1.02 - k * .115 - z), my + sin(j * 2.094 + swirl + k * .42) * V * (1.02 - k * .115 - z))
+                p.stroke('3', P(*[g(k, .1) for k in range(8)]), 3.4 * mouth + 1, .8, hol); p.stroke('w', P(*[g(k) for k in range(7)]), 2.6 * mouth + .8, .7, hol, mid=2.2 * mouth + .6)
+            p.fill('k', P(*[(mx + (x - mx) * .24, my + (y - my) * .24) for x, y in c]), hol)
+        else:                                   # at rest: a sullen mouth, a line of light water that sags at the ends
+            z = 2 if eyes == 1 or droop else 0
+            p.stroke('4', P((mx - 13, my + 5 + z), (mx - 7, my + r), (mx, my - 1.4 + r), (mx + 7, my + r), (mx + 13, my + 5 + z)), 1.4, 1.2, hol, mid=4.6); p.stroke('3', P((mx - 12, my + 3.6 + z), (mx - 6, my - 1.4 + r), (mx, my - 2.6 + r), (mx + 6, my - 1.2 + r)), .8, .7, hol, mid=1.6)
+            p.stroke('4', P((mx - 6, my + 8), (mx, my + 7), (mx + 7, my + 8.4)), .8, .7, hol, mid=1.6)
+        for s in (-1, 1): u_lantern(p, X + s * 13, Y - (41 - droop * 2) * h - lip * -8 + S(t + s) * .8, s, eyes)
+    # the crest: its lip hangs over the face in claws of water
+    dn = lambda i: fall * (1 - abs(i - 4) / 5.2) if lip >= 0 else fall * .1
+    L = [(x * (1 + .04 * lip), u - dn(i) - (5 if 0 < i < 8 else 0)) for i, (x, u) in enumerate(CR)]; at = lambda k: curve([(x, u, 0) for x, u in L], False, 10)[min(int(k * 80), 79)]
+    m = p.fill('3', q(*L, *[(x * .82, u - 11 - 3 * lip) for x, u in L[::-1]]), body if lip <= 0 else None)
+    for i, (k, w, l, s) in enumerate(((.1, 7, 15, 3), (.21, 8, 13, 4), (.31, 9, 17, 4), (.42, 7, 9, 3), (.52, 9, 14, 1), (.62, 7, 8, -3), (.71, 9, 16, -4), (.82, 8, 12, -4), (.91, 7, 16, -3))):
+        x, u = at(k); l = l + lip * 9 + 6; z = S(t - i * .8) * 1.3; tip = (x * .84 + s + z, max(u - 6 - l, 2)); a = ((x * .9 - w * .62, u - 2, 1), (x * .86 - w * .4, u - 6 - l * .45), (*tip, 1), (x * .88 + w * .3, u - 6 - l * .5), (x * .9 + w * .62, u - 2, 1))
+        c = p.fill('3', q(*a)); p.stroke('k' if lip < .6 else '5', q((x * .88 + w * .55, u - 5), (x * .88 + w * .35, u - 6 - l * .5), tip), 1.2, .8, None, on='5k4'); m |= c
+        p.stroke('2', q((x * .9 - w * .2, u - 2), (x * .87 - w * .15, u - 6 - l * .4), tip), w * .55, .8, c); p.stroke('1', q((x * .9 - w * .3, u - 4), (x * .87 - w * .3, u - 6 - l * .35)), 1.6, .8, c)
+        p.stroke('4', q((x * .9 + w * .5, u - 3), (x * .88 + w * .28, u - 6 - l * .45), (tip[0] + .4, tip[1] + 3)), 1.8, .7, c)
+    # the broken plank of the ferry in it
+    a = -.92 + (1 - h) * .75 + S(t + 1) * .03; x, y = X + 33 * f, Y - (62 - lip * 14) * h - b; g = lambda *z: P(*[(x + i * math.cos(a) - j * sin(a), y + i * sin(a) + j * math.cos(a), *c) for i, j, *c in z])
+    if h > .1:
+        m = p.fill('h', g((-9, -5.4, 1), (20, -5, 1), (22, -2.4, 1), (27, -3.6, 1), (24, .4, 1), (28, 2.6, 1), (21, 5, 1), (-9, 5.4, 1))); p.fill('i', g((-9, 2.4, 1), (12, 2.8, 1), (24, 1.6, 1), (30, 6, 1), (-9, 7, 1)), m)
+        p.stroke('i', g((-4, -1.6), (6, -.8), (16, -2)), .7, .7, m, mid=1.3); p.stroke('b', g((2, -4.4), (12, -4.2), (19, -4)), .8, .7, m, mid=1.3)
+        for i in (4, 15): z = (x + i * math.cos(a), y + i * sin(a)); p.rows(int(z[0]), int(z[1]), ['kv', 'kk'])
+    # foam on the crest and where the wave stands on the floor
+    k = lambda *z: [(X + x * f, Y - u * h - b * u / 80) for x, u in z]
+    top = u_froth(p, k(*L), 5.4, t, 1, 1.15)
+    if h > .5 and lip < .8:
+        for i, (x, u, r) in enumerate(((-29, 83, 1.5), (-8, 92, 1.8), (7, 90, 1.1), (-41, 73, 1.1))): u += S(t + i * 1.3) * 1.6 - max(h - 1, 0) * 70; c = p.fill('w', P(*[(X + x * f + math.cos(j * pi / 3) * r, Y - u * h + sin(j * pi / 3) * r) for j in range(6)]))
+    u_froth(p, k((-64, 0), (-50, 1.6), (-34, -1), (-18, .6), (0, -2), (18, .4), (34, -1.4), (50, 1), (64, 0)), 5, t, 5, .8)
+    p.a[108:] = ' '
+    return p.eat(eat, seed) if eat else p
+
+
+def u_drops(p, spots, c='w'):
+    """thrown water: (x, y, size, dx, dy) with a tail that shows where it comes from"""
+    for x, y, r, dx, dy in spots:
+        l = math.hypot(dx, dy) or 1; ux, uy = dx / l, dy / l
+        p.fill(c, P((x - ux * r * 3, y - uy * r * 3, 1), (x - uy * r, y + ux * r), (x + ux * r, y + uy * r), (x + uy * r, y - ux * r)))
+
+
+def u_jet(p, a, b, c, w, lit=True):
+    """a tongue of water from a over b to the tip c, foam at the tip"""
+    m = p.stroke('3', P(a, b, c), w, w * .3); p.stroke('4', P((a[0] + w * .3, a[1]), (b[0] + w * .3, b[1]), c), w * .4, .7, m)
+    if lit: p.stroke('1', P((a[0] - w * .22, a[1]), (b[0] - w * .24, b[1]), c), w * .3, .7, m)
+    r = w * .34 + .8; p.fill('w', P((c[0] - r, c[1] + r * .4), (c[0] - r * .5, c[1] - r), (c[0] + r * .7, c[1] - r * .9), (c[0] + r * 1.1, c[1] + r * .5), (c[0], c[1] + r * 1.3))); p.fill('v', P((c[0] + r * .4, c[1] + r * .9), (c[0] + r, c[1]), (c[0] + r, c[1] + r)), None, 'w')
+
+
+def u_fish(p, x, y, puff, blink=0):
+    """the Burstfish in its grip, in this sheet's colours"""
+    r = 6.2 + blink * .7 + puff * 3; e = [(x + math.cos(i * pi / 5) * r, y + sin(i * pi / 5) * r * .94) for i in range(10)]
+    for i in range(10):
+        a = i * pi / 5 + .3; p.stroke('k', P((x + math.cos(a) * (r - 1), y + sin(a) * (r - 1)), (x + math.cos(a) * (r + 2.2), y + sin(a) * (r + 2.2))), 1.8, .8)
+    m = p.fill('b', P(*e)); p.fill('c', P((x + r, y - r * .4), (x + r * .55, y + r * .35), (x - r * .4, y + r * .8), (x, y + r * 1.4), (x + r * 1.4, y + r)), m)
+    p.fill('w', P((x - r * .5, y + r * .5), (x, y + r * .3), (x + r * .45, y + r * .5), (x, y + r * .95)), m); p.fill('a', P((x - r * .7, y - r * .3), (x - r * .3, y - r * .8), (x, y - r * .75), (x - r * .4, y - r * .35)), m)
+    X, Y = round(x), round(y); p.rows(X - 4, Y - 3, ['ww..ww', 'wk..kw', 'ww..ww'] if puff < .5 else ['.w..w.', 'wkwwkw', '.w..w.']); p.rows(X - 1, Y + 1, ['kk'])
+
+
+def u_folded(p, hx, hy, l, t=0):
+    """four fingers of a closed fist, side by side, l long, each with its own light and a dark gap to the next"""
+    for k in (3, 0, 2, 1):
+        x = hx - 10.4 + k * 7; y = hy + (1.6, 0, .2, 1.8)[k] + S(t + k) * .3; m = p.fill('3', P((x - 3.9, y + 2.4), (x - 2.4, y - .6), (x + 2.2, y - .6), (x + 3.9, y + 2.4), (x + 3.7, y + l - 2.4), (x + 1.8, y + l), (x - 1.8, y + l), (x - 3.7, y + l - 2.4)), None, ' 12345wvk')
+        p.fill('4', P((x + 4, y + 1), (x + 1.8, y + 4), (x + 1.6, y + l - 3), (x - 4, y + l - 1.6), (x, y + l + 1), (x + 5, y + l)), m); p.fill('2', P((x - 4, y + 2), (x, y - 1), (x + 2, y + 1.4), (x - 1, y + 3), (x - 1.8, y + l - 3), (x - 4, y + l - 4)), m)
+        p.fill('1', P((x - 2.6, y + 2.6), (x - 1, y + .6), (x + 1, y + .8), (x - 1, y + 2.4), (x - 1.8, y + 5)), m)
+        if k: p.stroke('5', P((x - 3.6, y + 2.6), (x - 3.5, y + l - 2)), 1.1, 1, None, '1234')
+
+
+def undertow_hand(t=0, up=1.0, open=.6, bend=0, fish=None, lean=0, puff=0, ring=0):
+    """the hand on the right of the picture (mirrored for the other), palm to us, thumb on the inner side. up: how far out of the water; open 0 a fist .. 1 spread;
+    bend 0 upright .. 1 the fist on the floor; fish a Burstfish in the palm (0, 1); puff how far it swells; ring 0..1 the spray that runs out"""
+    p = Pic(80, 96, SEA, SLINE); X, Y = 40, 78; hx = X + lean * 10 + S(t) * 1.2; up = min(up, 1.18 - max(0, open - .6) * .55); hy = Y - 44 * up + bend * 34 * up + S(t + 1); low = bend * 5
+    back = [(X + sin(i * .5236) * 0 + math.cos(i * .5236) * (14 + ring * 20), Y + sin(i * .5236) * (4 + ring * 6) - (1 - ring) * 7, i * .5236) for i in range(12)]
+    if ring: u_drops(p, [(x, y - 3 * (i % 2), 2.8 - ring * 1.3 + .5 * (i % 2), math.cos(a), sin(a) * .4 - (1 - ring)) for i, (x, y, a) in enumerate(back) if sin(a) < -.1])
+    # the arm: a rope of water that twists up out of the foam
+    mx = X + lean * 3 + S(t + 2) * 1.4 + bend * 4; my = Y - 20 * up - bend * 16; q = P((X, Y + 5), (X + S(t) * .6, Y - 5), (mx, my), (hx + bend * 2, hy + 6 - bend * 12))
+    arm = p.stroke('3', q, 27, 14, None, mid=15.4) if bend < .8 else p.fill('3', P((hx - 11, hy + 4), (hx - 11, hy - 10), (hx - 5, hy - 20), (hx + 4, hy - 22), (hx + 12, hy - 14), (hx + 13, hy + 4)))
+    if bend >= .8:                              # it comes over towards us: we see its back, foreshortened
+        for i, (o, c, w) in enumerate(((-8, '2', 5), (-4.4, '1', 2), (-.6, '4', 2.4), (3, '2', 2.4), (8, '4', 6), (11, '5', 2.4))): p.stroke(c, P((hx + 2 + o * .5, hy - 22), (hx + o * .95, hy - 13), (hx + o, hy + 3)), w * .6, w, arm)
+    else:
+      for i, (o, c, w) in enumerate(((-7, '2', 4), (-3.4, '1', 1.8), (0, '4', 2.4), (3, '2', 2.2), (6.6, '4', 4.6), (8.6, '5', 2))):
+        z = S(t - i * 1.1) * 1.4; p.stroke(c, P((X + o * 1.5, Y + 4), (mx + o * .75 + z, my + 7), (hx + o * .5 + 3 - bend * 2, hy + 5 - bend * 12)), w, .8, arm, mid=w * .9)
+    # fingers, each in three joints that roll towards us; the far parts first
+    cu = (1 - open) ** 1.45; cu = min(cu, .2) if fish is not None else cu; F = []
+    for k in range(4):
+        a = (k - 1.4) * (.15 + open * .25) + lean * .25 + S(t + k * .8) * .05; L = (19, 23, 21, 16)[k]; x, y = hx + (k - 1.45) * 6.3 * (1 - .06 * bend), hy - 5 - abs(k - 1.4) * -1.1; q = [(x - sin(a) * 3, y + 4), (x, y)]; f = 0
+        for j, (part, turn) in enumerate(((.44, .75), (.32, 1.15), (.24, 1.0))):
+            f += turn * cu * 1.12; x += sin(a) * L * part * math.cos(f); y -= math.cos(a) * L * part * math.cos(f) - sin(f) * L * part * (.3 + .3 * cu); q.append((x, y))
+        F.append((q, k))
+    def finger(q, k):
+        w = 7.4 if k < 3 else 6.6; m = p.stroke('3', P(*q), w, w * .62, None, mid=w * .98); d = lambda o: P(*[(x + o, y) for x, y in q])
+        p.stroke('4', d(w * .3), w * .36, .8, m); p.stroke('2', d(-w * .2), w * .3, .8, m); p.stroke('1', P(*[(x - w * .27, y + .5) for x, y in q[1:4]]), 1.2, .8, m)
+        (x, y), (u, v) = q[-1], q[-2]; l = math.hypot(x - u, y - v) or 1; ux, uy = (x - u) / l, (y - v) / l; e = w * .42; g = lambda i, j: (x + ux * i - uy * j, y + uy * i + ux * j)
+        
+        if cu > .55: p.fill('1', P(g(-1, -e * .6), g(2, -e * .4), g(2, e * .4), g(-1, e * .3)), m); return
+        c = p.fill('w', P(g(-2.6, -e), g(-1, -e * 1.25), g(2.4, -e * .7), g(3, e * .5), g(0, e * 1.3), g(-3.4, e), g(-1.4, 0))); s = c.copy(); s[:-1, :-1] &= c[1:, 1:]; p.a[c & ~s] = 'v'
+    if bend >= .8:                              # the fist on the floor: back of the hand, four knuckles in front
+        m = p.fill('3', P((hx - 14, hy + 6), (hx - 13, hy - 4), (hx - 6, hy - 9), (hx + 5, hy - 9), (hx + 13, hy - 4), (hx + 15, hy + 6), (hx, hy + 10))); p.fill('2', P((hx - 14, hy + 4), (hx - 13, hy - 5), (hx - 5, hy - 10), (hx + 5, hy - 9), (hx - 3, hy - 4), (hx - 8, hy + 4)), m)
+        p.stroke('1', P((hx - 11, hy - 1), (hx - 7, hy - 6), (hx + 1, hy - 7.4)), 1.8, .8, m); p.fill('4', P((hx + 15, hy - 4), (hx + 9, hy), (hx + 8, hy + 8), (hx + 16, hy + 8)), m)
+        u_folded(p, hx, hy - 1, 12, t)
+        finger([(hx - 11, hy - 3), (hx - 14, hy), (hx - 16, hy + 4), (hx - 14, hy + 8)], 3)
+    elif cu < .62: [finger(*f) for f in (F if fish is None else F[1:3])]
+    w = 13 + open * 1.5 + bend; r = 11 - bend; g = lambda *a: P(*[(hx + x * w / 13, hy + y * r / 11, *c) for x, y, *c in a])
+    if bend < .8:
+        pal = p.fill('3', g((-11, -7), (-4, -10.4), (6, -10), (12, -6), (12, 2), (8, 9), (0, 11.4), (-8, 9), (-12.4, 2)))
+        p.fill('2', g((-12, -8), (0, -12), (8, -9), (0, -6), (-6, 0), (-7, 8), (-13, 4)), pal); p.fill('4', g((13, -6), (7, -1), (6, 6), (-3, 10), (4, 13), (13, 8)), pal)
+        p.fill('4', g((-4, -2), (1, -4.6), (6, -2), (5, 3), (0, 5), (-4, 2.6)), pal); p.fill('5', g((-1, -1), (2, -2.4), (4, 0), (2, 2.6), (-1, 2)), pal)
+        p.stroke('1', g((-9, -4), (-4, -7.6), (3, -8)), 1.5, .8, pal); p.stroke('1', g((-9.4, 3), (-7.4, 6.4)), 1.4, .8, pal)
+        if fish is not None: u_fish(p, hx + 1, hy - 4 + bend * 6, puff, fish)
+        for f in (F[0], F[3]) if fish is not None else []:             # the outer fingers close over it
+            (x, y), (u, v) = f[0][1], f[0][-1]; d = 1 if f[1] == 0 else -1; finger([(x - d * 3, y + 5), (x - d * 4, y - 2), (x - d * 2.6, y - 9 - puff), (x + d * 3, y - 11 - puff * 2)], f[1])
+        if cu >= .62: u_folded(p, hx, hy - 11, 14, t)
+        a = .5 + open * .75; x, y = hx - w + 2.4, hy + 5; u, v = x - sin(a) * 9, y - math.cos(a) * 9; k = cu * 13; finger([(x + 3, y + 3), (x, y), (u, v), (u + k * .8 - open * 2, v - 6 + cu * 3)], 3)
+    # foam where it stands in the water
+    b = 15 + ring * 5; u_froth(p, [(X - b, Y + 1), (X - b * .4, Y + 3), (X + b * .4, Y + 3), (X + b, Y + .6)], 5, t, 2, .9)
+    if ring: u_drops(p, [(x, y + 5, 3 - ring * 1.2 + .5 * (i % 2), math.cos(a), sin(a) * .5 - (1 - ring)) for i, (x, y, a) in enumerate(back) if sin(a) >= -.1])
+    return p
+
+
+def undertow_burst(n):
+    """a hand that bursts: a crown of water that jumps up and falls apart, n 0..3"""
+    p = Pic(64, 48, SEA, SLINE); X, Y = 32, 40; J = ((-1., .5), (-.72, .86), (-.36, .74), (.04, 1.), (.4, .78), (.74, .9), (1., .48))
+    if n < 2:
+        for i in (1, 3, 5, 0, 2, 4, 6):
+            a, h = J[i]; r, u = ((13, 19), (21, 33))[n]; u_jet(p, (X + a * 8, Y - 1), (X + a * r * .62, Y - u * h * .66), (X + a * r, Y - u * h), 7.4 - n * 1.6)
+        m = p.fill('3', P((X - 13, Y), (X - 9, Y - 7 + n * 3), (X, Y - 9 + n * 4), (X + 9, Y - 7 + n * 3), (X + 13, Y))); p.fill('2', P((X - 13, Y), (X - 9, Y - 8 + n * 3), (X, Y - 9 + n * 3), (X - 5, Y - 3), (X - 7, Y)), m)
+    elif n == 2:
+        u_drops(p, [(X + a * 25, Y - 34 * h + 3 + abs(a) * 5, (2.2, 1.5)[i % 2] + .4, a, .35) for i, (a, h) in enumerate(J)], 'w'); u_drops(p, [(X + a * 17 + 2, Y - 22 * h, 1.5, a, -.5) for a, h in J[1:6]], '2')
+        for a, h in J[1:6:2]: u_jet(p, (X + a * 9, Y), (X + a * 13, Y - 6 * h), (X + a * 17, Y - 11 * h), 4.6, False)
+    else: u_drops(p, [(X + a * 27, Y - 10 * h + abs(a) * 4, 1.4 + .5 * (i % 2), a * .5, 1) for i, (a, h) in enumerate(J)], 'w')
+    b = (15, 19, 22, 25)[n]
+    if n < 3: u_froth(p, [(X - b, Y), (X - b * .4, Y + 2), (X + b * .4, Y + 2.4), (X + b, Y)], (5, 4.6, 3.6)[n], n, 3, .9)
+    else:
+        for s, e, w in ((-1., -.5, 2.6), (-.3, .25, 3), (.5, .96, 2.4)): u_froth(p, [(X + b * s, Y + 1), (X + b * (s + e) / 2, Y + 2.4), (X + b * e, Y + 1)], w, 1, int(s * 3) + 4, .7)
+    return p
+
+
+def undertow_wave(t):
+    """the low wave it sends over the floor, from the front; several stand side by side"""
+    p = Pic(64, 40, SEA, SLINE); X, Y = 32, 34; b = S(t) * 1.2; top = [(-29, 9), (-20, 17 + b), (-7, 22 + b), (8, 21.6 - b * .4), (20, 17 - b), (29, 9)]; q = lambda *a: P(*[(X + x, Y - u, *c) for x, u, *c in a])
+    m = p.fill('3', q((-31, -1, 1), *top, (31, -1, 1))); h = p.fill('4', q((-24, 0, 1), (-22, 8), (-8, 13), (8, 13), (22, 8), (24, 0, 1)), m); p.fill('5', q((-17, 0, 1), (-14, 5), (0, 9), (14, 5), (17, 0, 1)), h)
+    for i in range(7):
+        x = -25 + i * 8.3; z = S(t - i * .9) * 1.5; p.stroke('13213244'[i] if i % 2 else '2', q((x * 1.1, 0), (x + z, 7), (x * .86, 19)), 2.6, .8, m)
+    for i, (x, w, l) in enumerate(((-22, 7, 7), (-14, 8, 10), (-5, 7, 7), (4, 9, 11), (13, 7, 7), (21, 7, 8))):
+        z = S(t - i * .8) * 1.4; u = 20 - abs(x) * .3; c = p.fill('3', q((x - w * .6, u, 1), (x - w * .3, u - l * .5), (x + z - x * .06, u - l - 1.5, 1), (x + w * .35, u - l * .5), (x + w * .6, u, 1)), None, '345k21'); p.stroke('1' if i % 2 else '2', q((x - w * .2, u), (x - w * .1 + z * .5, u - l * .55)), 2, .8, c); p.stroke('4', q((x + w * .4, u), (x + w * .2 + z * .5, u - l * .6)), 1.6, .8, c)
+    u_froth(p, [(X + x, Y - u) for x, u in top], 5, t, 2, 1.1); u_froth(p, [(X - 28.5, Y + 1), (X - 12, Y + 1.4), (X + 10, Y + .8), (X + 28.5, Y + 1)], 4.2, t, 6, .8)
+    return p
+
+
+def b_undertow():
+    U = lambda *a, **k: undertow(*a, **k).tidy().edge('k').out(); T = range(4); w = pi / 2; A = {}
+    A['idle'] = (5, [U(t) for t in T]); A['move'] = (7, [U(t, 1 + .03 * S(t), dx=S(t) * 5) for t in T])
+    A['drag_wind'] = (0, [U(0, .97, eyes=1), U(.5, .92, eyes=3, mouth=.25, swirl=.3), U(1, 1.0, eyes=3, mouth=.6, swirl=.7)])
+    A['drag'] = (9, [U(t, 1.03 + .02 * S(t), eyes=3, mouth=1, swirl=t * 2.094 / 4) for t in T])
+    A['crash_wind'] = (0, [U(0, .9, eyes=1), U(1, 1.04, -.15, eyes=3), U(2, 1.08, -.25, eyes=3), U(3, 1.08, -.2, eyes=3)])
+    A['crash'] = (0, [U(0, 1.0, .5, eyes=3), U(1, .74, 1.1, eyes=0, spray=.6), U(2, .6, 1.0, eyes=0, spray=.85), U(3, .72, .5, eyes=1)])
+    A['hurt'] = (0, [U(0, .94, dx=3, eyes=1, droop=1), U(2, .97, dx=-2, eyes=1, droop=.5)])
+    A['stun'] = (4, [U(t, .8 + .02 * S(t), .25, eyes=1 if t % 2 else 2, droop=2) for t in T])
+    A['die'] = (0, [U(0, .9, eyes=1, dx=3, droop=1), U(1, .8, .3, eyes=3, dx=-3), U(2, .62, .5, eyes=1), U(3, .46, .4, eyes=0), U(0, .32, .8, eyes=0), U(1, .2, .8, eyes=0), U(1, .2, .8, eyes=0, eat=.4, seed=2), U(1, .2, .8, eyes=0, eat=.8, seed=4)])
+    sheet('undertow', A, 72, 100)
+    D = lambda *a, **k: undertow_hand(*a, **k).tidy().edge('k').out(); A = {}
+    A['idle'] = (5, [D(t, 1, .6) for t in T]); A['open'] = (6, [D(t, 1.04, 1) for t in T]); A['hold'] = (6, [D(t, 1, .2, fish=t % 2) for t in T])
+    A['swell'] = (12, [D(t, 1, .3 + .1 * (t % 2), fish=t % 2, puff=(.3, 1)[t % 2]) for t in T])
+    A['slam_wind'] = (0, [D(0, .85, .5), D(1, 1.08, .3, lean=.25), D(2, 1.16, .05, lean=.35), D(3, 1.16, .02, lean=.3)])
+    A['slam'] = (0, [D(0, 1.05, .05, bend=.6), D(1, 1, .05, bend=1), D(1, .98, .05, bend=1, ring=.4), D(1, 1, .05, bend=1, ring=1)])
+    A['lift'] = (0, [D(2, .9, .3, bend=.55), D(3, .9, .5)]); A['grab_wind'] = (0, [D(0, 1.05, 1, lean=.4), D(1, 1.1, 1, lean=.7)])
+    A['grab'] = (0, [D(0, 1, .9, lean=-.3), D(1, .94, .4, lean=-.8), D(2, .92, .05, lean=-.9)])
+    A['throw_wind'] = (0, [D(0, .95, .25, fish=0, lean=.4), D(1, .85, .2, fish=1, lean=.8)]); A['throw'] = (0, [D(2, 1.08, .8, lean=-.4), D(3, 1.05, 1, lean=-.8), D(0, 1, .7, lean=-.3)])
+    A['hurt'] = (0, [D(0, .95, 1, lean=.5), D(2, .92, .8, lean=-.3)]); A['rise'] = (0, [D(0, .3, .1), D(1, .6, .2), D(2, 1.08, .9), D(3, 1, .7)]); A['sink'] = (0, [D(0, .85, .4), D(1, .55, .15), D(2, .28, .05)])
+    sheet('undertow_hand', A, 40, 78)
+    F = lambda p: p.tidy().edge('k').out()
+    sheet('undertow_burst', {'burst': (0, [F(undertow_burst(n)) for n in T])}, 32, 40); sheet('undertow_wave', {'roll': (9, [F(undertow_wave(t)) for t in T])}, 32, 34)
+
+
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer, 'lamp_keeper': b_lamp_keeper, 'undertow': b_undertow}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
 DRAFT = {}  # begun, built only when named
 
 
