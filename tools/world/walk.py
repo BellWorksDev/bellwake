@@ -83,6 +83,10 @@ def walk(name, stage, at=None, doors=False, tools=False):
         b = box(e)
         if e["k"] in ("hollow", "bush", "pot") and stage not in ("new", "morning"): continue
         if e["k"] in ("crackwall", "lock") and tools: continue
+        if e["k"] == "murk":   # a wall, until the Vigil Lantern is won in act 16
+            w, h = map(int, e["o"].get("size", "1x1").split("x"))
+            if not (tools and act >= 16): boxes.append((e["x"] * 16, e["y"] * 16, (e["x"] + w) * 16, (e["y"] + h) * 16, e))
+            continue
         if b and not ("open" in e["o"] and holds(e["o"]["open"], act, fl)):
             x, y = feet(e); boxes.append((x - b[0], y - b[1], x + b[0], y, e))
     def free(x, y):
@@ -123,7 +127,7 @@ def walk(name, stage, at=None, doors=False, tools=False):
         if b: ok = any(x - b[0] - 11 < sx < x + b[0] + 11 and y - b[1] - 6 < sy < y + 13 for sx, sy in seen)
         elif e["k"] in ("zone", "door"): ok = any(e["x"] * 16 - 4 <= sx <= e["x"] * 16 + 20 and e["y"] * 16 - 4 <= sy <= e["y"] * 16 + 20 for sx, sy in seen)
         else: ok = any(abs(x - sx) <= 8 and abs(y - sy) <= 8 for sx, sy in seen)
-        if not ok: out.append(where + ": out of reach")
+        if not ok and e["k"] != "murk": out.append(where + ": out of reach")
         elif e["k"] == "chest" and ((e["x"], e["y"] + 1) in pits or not any(abs(x - sx) <= 8 and 0 < sy - y <= 14 for sx, sy in seen)):
             out.append(where + ": no room to stand below it (chests open only from below)")
     return out, len(seen)

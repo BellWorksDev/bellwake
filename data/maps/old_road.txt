@@ -110,9 +110,21 @@
 + 33,20 chest specs id=culvert_chest
 + 32,21 pot
 + 29,26 sign culvert look=none
-// when main says the kind murk is built, the Murk stands here, one line per step:
-//   act>=6 act<8  north of mile_5 (rows 2-5, x 14..18) ; act>=8 act<10 down to mile_4 (row 11) ; act>=10 act<16 down to mile_3 (row 17)
-//   act>=16 act<20 both sides of the road, the road itself free from stone to stone
+// ---- the Murk: one stone nearer each time. Gone at acts 14 and 15 (five bells), back on both sides of the road from 16 ----
+// The Vigil Lantern is only won at act 16, so nothing needed may stand behind a bank before that.
++ 15,0 murk size=5x5 shut=murk_road if="act>=6 act<8"
++ 15,0 murk size=5x5 shut=murk_road if="act>=8 act<10"
++ 15,5 murk size=8x7 shut=murk_road if="act>=8 act<10"
++ 15,8 murk size=22x2 shut=murk_road if="act>=10 act<14"
++ 2,10 murk size=35x4 shut=murk_road if="act>=10 act<14"
++ 23,14 murk size=2x3 shut=murk_road if="act>=10 act<14"
++ 14,30 murk size=5x3 shut=murk_road if="act>=16 act<20"
++ 3,26 murk size=11x4 shut=murk_road if="act>=16 act<20"
++ 31,26 murk size=6x3 shut=murk_road if="act>=16 act<20"
++ 4,16 murk size=10x6 shut=murk_road if="act>=16 act<20"
++ 27,19 murk size=3x3 shut=murk_road if="act>=16 act<20"
++ 3,13 murk size=17x1 shut=murk_road if="act>=16 act<20"
++ 27,9 murk size=10x5 shut=murk_road if="act>=16 act<20"
 + 24,26 dead_lamp 5
 // ---- the rockfall ----
 + 35,30 crackwall id=quarry_rock set=quarry_open
@@ -120,12 +132,12 @@
 // ---- carts from Kilnmarket, and what fell off one ----
 + 15,22 sign road_shard look=none if="act>=11 !road_shard"
 // ---- foes: off the first steps and away from the stones ----
-+ 29,12 foe thimble if="act<16"
++ 29,12 foe thimble if="act<10 | act>=14 act<16"
 + 12,20 foe thimble if="act<16"
 + 6,28 foe thimble if="act<16"
 + 30,32 foe thimble if="act<16"
-+ 14,12 foe hushling if="act>=6 act<16"
-+ 21,8 foe hushling if="act>=8 act<16"
++ 14,12 foe hushling if="act>=6 act<10 | act>=14 act<16"
++ 28,9 foe hushling if="act>=8 act<10 | act>=14 act<16"
 // ---- grown things ----
 + 12,17 bush
 + 13,18 bush

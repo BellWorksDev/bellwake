@@ -29,8 +29,11 @@ again
 : The stone has been scrubbed like the others. Whoever did it went round the name with care.
 ? act>=16
 : The letters glow a little in the grey. *He walked home a pupil.*
+? act>=14
+: The grey has gone back through the ridge. The moss on the stone is wet, and very green.
+: *Three stones. He walked home a pupil.*
 ? act>=10
-: The grey has come through the ridge and stands around the stone. You can still feel the letters with a finger.
+: The grey has come through the ridge and laps at the stone. You can still feel the letters with a finger.
 : *Three stones. Aldric Vane, nine years old...*
 ?
 : *Three stones. Aldric Vane, nine years old, walked this far on his own to hear the bells.*
@@ -42,8 +45,11 @@ again
 : The children of Bellfield have found out what the stone is for. The lowest mark is a dog.
 ? act>=16
 : Three small marks glow in the grey, one above the other.
+? act>=14
+: The grey has let go of the stone. Three small marks, and a snail on her toes.
 ? act>=8
-: The grey stands around the stone. The marks are still there. You find them with your hand, one, two, three.
+: The grey stands close behind the stone, and now and then over it.
+: The marks are still there. You find them with your hand, one, two, three.
 ?
 : *Two stones.* Under it are three marks, one above the other, each with a year beside it.
 : *Pernel is this tall. Pernel is THIS tall. Pernel is this tall, and standing on her toes.*
@@ -57,11 +63,22 @@ self: There's room for lots more.
 : The chisel lies on top. He has only gone to have his tea.
 ? act>=16
 : The bare stone glows a little in the grey. It is the only one with nothing to say.
+? act>=14
+: The grey has gone back into the Vale. It has left the stone as bare as it was.
 ? act>=6
 : The grey has come out of the Vale as far as this stone. Your own steps sound as if somebody else were taking them.
 ?
 : *One stone.* The rest has been taken off with a chisel, very neatly.
 : Below it, in beautiful handwriting: *Please keep quiet. People are resting.*
+
+// walked into without the Vigil Lantern
+## talk murk_road
+? act>=16
+: Off the road there is only grey. The stones show the way.
+?
+: You take one step into the grey, and it makes no sound. You take it back.
+again
+: No. Not without a light that the grey can't swallow.
 
 // ---------------- the checkpoint ----------------
 
@@ -74,7 +91,7 @@ self: There's room for lots more.
 
 ## talk verger_road name=Verger sheet=verger portrait=p_verger voice=text_c here="act<14"
 ? road_pass act>=11
-self: The carts go north full, miss, and come back empty.
+self: The carts go into the grey full, miss, and come out empty.
 self: I have a form for each. I have not been told what to write on it.
 ? road_pass act>=6
 self: I used to keep noise out of the Vale. Now I'm to keep people out of it. It's the same table.

@@ -69,6 +69,9 @@ func play() -> void:
 			await answer(k)
 			ok((Game.s.flags.get("road_pass", 0) != 0) == (k == 2), "answer %d: pass %s" % [k + 1, Game.s.flags.get("road_pass", 0)])
 			await wait(20)
+		if act >= 10 and act < 14:       # the Murk stands in the gap: he lets her pass, the grey does not
+			ok(not way(Vector2i(23, 12)), "he lets her pass, the Murk does not")
+			continue
 		ok(await goto(Vector2i(23, 12)), "saying nothing opens it: she walks through")
 		if act == 3: await pic("open")
 	# ---- the rockfall
