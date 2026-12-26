@@ -1,12 +1,14 @@
 extends Bot
-## Opens a map in the real game and takes one picture. Args after the name: PICTURE MAP [PLACE or "-" or tile "X,Y" or "all": enters every room once] [story flags, act=N, tide ...]
+## Opens a map in the real game and takes one picture. Args after the name: PICTURE MAP [PLACE or "-" or tile "X,Y" or "all": enters every room once] [story flags, act=N, tide ...] [talk=NAME: walks up to NAME, talks to the end, one picture per box]
 
 func play() -> void:
 	var a := OS.get_cmdline_user_args().slice(2)
 	fresh()
+	var with := ""
 	for f in a.slice(3):
 		if f.begins_with("act="): Game.s.act = int(f.substr(4)); Game.s.tide = Game.s.act < 7
 		elif f == "tide": Game.s.tide = true
+		elif f.begins_with("talk="): with = f.substr(5)
 		elif "=" in f: Game.s.bag[f.get_slice("=", 0)] = int(f.get_slice("=", 1))      # a counter: post=2
 		else: Game.put(f)
 	var at: String = "" if a.size() < 3 or a[2] in ["-", "all"] else a[2]
@@ -27,3 +29,32 @@ func play() -> void:
 			ok(w.room == r, "room %s stays" % r.name)
 		return
 	await shot(a[0])
+	if with != "": await meet(with, a[0].trim_suffix(".png"))
+
+func meet(k: String, pic: String) -> void:
+	var who: Actor = null
+	for x in w.acts:
+		if x.e.get("k") == "npc" and x.e.a == k: who = x
+	ok(who != null, k + " is there")
+	if who == null: return
+	var c := Vector2i((who.p / 16).floor())
+	var there := false
+	for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		if not await goto(c + d, 600): continue
+		there = true
+		pl.face = Vector2(-d)
+		break
+	ok(there, "a free cell beside %s can be reached" % k)
+	await wait(3)
+	print("  she stands at %s, %s at %s" % [pl.p / 16, k, who.p / 16])
+	await wait(20)
+	await shot(pic + "_by.png")
+	await press("a")
+	for i in 40:
+		if not m.talk.busy: break
+		await wait(50)
+		if m.talk.last.size() > 0: print("  ", m.talk.last[-1])
+		await shot("%s_%d.png" % [pic, i])
+		await press("a")
+		await wait(3)
+	ok(m.talk.last.size() > 0 and not m.talk.busy, "%s talks, and it ends" % k)

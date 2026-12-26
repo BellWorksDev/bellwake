@@ -235,6 +235,13 @@ func gaps() -> void:
 		print("dash from the edge: %.1f px, %s" % [absf(pl.p.x - edge.x), pl.st])
 		ok(pl.st == "fall", "a dash falls into a hole of two cells, %s" % pl.st)
 		await wait(80)
+		await at("leap", 3, 3)
+		var one := Vector2(w.room.rect.position * 16) + Vector2(79.5 if d.x > 0 else 96.0, 72)
+		pl.p = one
+		await wait(2)
+		pl.hop(d)
+		await wait(40)
+		ok(pl.st == "walk" and absf(pl.p.x - one.x) > 20, "a dash crosses a hole of one cell, %s, %.1f px" % [pl.st, absf(pl.p.x - one.x)])
 
 func play() -> void:
 	await begin()
