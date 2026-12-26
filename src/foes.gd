@@ -7,6 +7,8 @@ const D := {
 	"murmur": {"hp": 2, "dmg": 2, "v": 0.4, "box": [5, 6, 8, 18, 12]},
 	"barnaclod": {"hp": 3, "dmg": 2, "v": 0.0, "box": [8, 9, 9, 16, 0]},
 	"gloomgull": {"hp": 2, "dmg": 2, "v": 0.7, "box": [6, 6, 10, 15, 12]},
+	"thimble": {"hp": 2, "dmg": 2, "v": 0.45, "box": [7, 8, 8, 15, 0]},
+	"burrback": {"hp": 3, "dmg": 2, "v": 0.4, "box": [8, 9, 9, 16, 0]},
 }
 
 static func make(k: String) -> Actor:
@@ -16,6 +18,8 @@ static func make(k: String) -> Actor:
 		"murmur": f = Murmur.new()
 		"barnaclod": f = Barnaclod.new()
 		"gloomgull": f = Gloomgull.new()
+		"thimble": f = Thimble.new()
+		"burrback": f = Burrback.new()
 		_: return null
 	f.kind = k
 	return f
@@ -436,3 +440,160 @@ class Gloomgull extends Foe:
 		spr.position.y = 0
 		play("idle", dir.x < 0, 0)
 		to("low")
+
+class Thimble extends Foe:
+	## Its cap turns every blow. It rattles, then runs in a straight line. Three things put it on its back, where it can be
+	## hurt: a wall in its way, the third blow of a combo, or a Toll.
+	const OVER := 130             # ticks on its back
+	var goal := Vector2.ZERO
+	var over := 0                 # ticks left on its back
+	var rest := 20
+	func face() -> void: play("back" if dir.y < -0.5 else "idle", dir.x < 0)
+	func think() -> void:
+		if rest > 0: rest -= 1
+		match st:
+			"roam":
+				face()
+				if rest == 0 and ready() and far() < 100:
+					Snd.sfx("alert", -4.0)
+					to("rattle")
+				else: roam()
+			"rattle":                 # the warning; it aims early, so a step to the side is enough
+				if sn <= 20: goal = _away()
+				dir = goal
+				face()
+				spr.position.x = 1 if (sn / 2) % 2 == 0 else -1
+				if sn >= 28:
+					spr.position.x = 0
+					Snd.sfx("slide", -4.0)
+					to("run")
+			"run":
+				face()
+				if move(goal * 2.1) != Vector2.ZERO:
+					w.shake(3, 1)
+					topple(-goal * 1.6)
+				elif sn >= 44: hurt_end()
+			"over":                   # the weak moment
+				over -= 1
+				var up := sn if sn < 14 else 0       # a small leap while it turns
+				z = sin(up * PI / 14) * 9.0
+				play("die", goal.x < 0, 1 if sn < 7 else 2 + (sn / 8) % 2)      # cap down, kicking
+				spr.position.x = (1 if (over / 2) % 2 == 0 else -1) if over < 26 else 0
+				if over <= 0: hurt_end()
+	func topple(push: Vector2) -> void:
+		Snd.vary("clang")
+		w.puff("fx", "clang", mid())
+		spr.position.x = 0
+		kv = push
+		touch = false
+		over = OVER
+		to("over")
+	func hurt_end() -> void:
+		if over > 0:                  # still on its back
+			to("over")
+			sn = 14
+			return
+		z = 0
+		spr.position.x = 0
+		touch = true
+		rest = 40
+		to("roam")
+	func guard(_h: Hit) -> bool: return over == 0
+	func on_hit(h: Hit) -> bool:
+		if st == "die": return false
+		if over == 0 and h.big:
+			topple(h.dir.normalized() * 2.5)
+			return true
+		var r := super(h)
+		if st == "hurt":
+			z = 0
+			play("die", goal.x < 0, 3)
+		return r
+	func on_toll(from: Vector2) -> void:
+		if st in ["die", "hurt"] or over > 0: return
+		topple((p - from).normalized() * 1.8)
+
+class Burrback extends Foe:
+	## Curls up and rolls at her, bouncing off walls. A blow does not hurt the ball but sends it off the way she faces;
+	## knocked away like that it hurts the other foes in its path. After its last bounce it sits there dizzy.
+	const BOUNCES := 3
+	const FAST := 2.0
+	var goal := Vector2.ZERO      # the way it rolls
+	var turns := 0                # bounces left
+	var hers := false             # she knocked it away
+	var met := {}                 # foes the ball has struck
+	var rest := 30
+	func think() -> void:
+		if rest > 0: rest -= 1
+		match st:
+			"roam":
+				play("idle", dir.x < 0)
+				if rest == 0 and ready() and far() < 92:
+					Snd.sfx("burr", -2.0)
+					to("curl")
+				else: roam()
+			"curl":                   # the warning: a ball that turns on the spot
+				if sn <= 20: goal = _away()
+				dir = goal
+				play("roll", goal.x < 0, (sn / 4) % 4)
+				spr.position.x = 1 if (sn / 2) % 2 == 0 else -1
+				if sn >= 30:
+					spr.position.x = 0
+					turns = BOUNCES
+					hers = false
+					Snd.sfx("slide", -6.0)
+					to("roll")
+			"roll": _roll()
+			"dizzy":                  # the weak moment
+				play("idle", dir.x < 0, 0)
+				spr.position.x = [0, 1, 0, -1][(sn / 6) % 4]
+				if sn >= 75: hurt_end()
+	func _roll() -> void:
+		play("roll", goal.x < 0, (sn / 3) % 4)
+		var on := goal * (FAST * 1.5 if hers else FAST)
+		if hers: _bowl()
+		if st != "roll": return
+		var hit := move(on)
+		if hit != Vector2.ZERO:
+			Snd.vary("bump", -4.0)
+			w.puff("fx", "clang", mid())
+			if hers or turns <= 0: stun(-goal); return
+			turns -= 1
+			if hit.x != 0: goal.x = -goal.x
+			if hit.y != 0: goal.y = -goal.y
+			dir = goal
+		if sn >= 170 or (hers and sn >= 60): stun(Vector2.ZERO)
+	func _bowl() -> void:             # ninepins
+		for a in w.acts.duplicate():
+			if a is Foe and a != self and a.st != "die" and not met.has(a) and a.z < 14 and a.box().grow(2).intersects(box()):
+				met[a] = true
+				a.on_hit(Hit.new("shot", 2, goal, 4.0, self))
+	func stun(push: Vector2) -> void:
+		spr.position.x = 0
+		kv = push * 1.2
+		touch = false
+		hers = false
+		to("dizzy")
+	func hurt_end() -> void:
+		spr.position.x = 0
+		touch = true
+		hers = false
+		rest = 45
+		to("roam")
+	func on_hit(h: Hit) -> bool:
+		if st in ["curl", "roll"]:
+			if hers and sn < 8: return false
+			Snd.vary("bump")
+			w.puff("fx", "clang", mid())
+			spr.position.x = 0
+			goal = h.dir.normalized() if h.dir != Vector2.ZERO else -goal
+			dir = goal
+			hers = true
+			met = {}
+			touch = false
+			to("roll")
+			return true
+		return super(h)
+	func on_toll(_from: Vector2) -> void:
+		if st in ["die", "hurt"]: return
+		stun(Vector2.ZERO)            # it uncurls

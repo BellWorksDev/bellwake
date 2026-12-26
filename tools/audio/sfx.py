@@ -1045,3 +1045,31 @@ def straw():
         x[i:i + w] += r.uniform(-1, 1, w) * np.exp(-np.arange(w) / (w * .3)) * r.uniform(.15, 1) * np.exp(-t / .22)
     x = S._f(x[:n], FS, 'band', (1800, 8500))
     return mix(x * 1.5, nz(.3, (3800, 2400), .8, seed='st') * env(.3, .01, .07) * .5)
+
+
+# ---- weather -------------------------------------------------------------------------------------------------
+
+@fx(-30., .2, 13.)
+def rain():
+    # steady rain on a road and a moor, to lie under music and speech for minutes; loops. Thousands of drops of nearly the
+    # same strength and no big one, so that nothing marks the turn; only a slight breath, which also closes after 13 s
+    d = 13.; e = 1.; n = int(d * FS); w = int(e * FS); q = np.linspace(0, np.pi / 2, w)
+
+    def bed(x):                                    # the end runs under the beginning, at even strength
+        x = x[:n + w].copy(); x[:w] *= np.sin(q); x[n:] *= np.cos(q); x[:w] += x[n:]; return x[:n]
+
+    def drops(count, lo, hi, a, b, seed):          # short water rings, spread evenly with a little chance
+        u = S.rng('rain' + seed); y = np.zeros(n)
+        for i in range(count):
+            m = int(u.uniform(a, b) * FS); f = np.exp(u.uniform(np.log(lo), np.log(hi))); t = np.arange(m) / FS
+            g = np.sin(TAU * f * t + u.uniform(0, TAU)) * np.exp(-t / (m / FS * .28)) * np.minimum(1, t / .0006) * u.uniform(.55, 1)
+            y[(int((i + u.uniform(0, 3)) / count * n) + np.arange(m)) % n] += g
+        return y
+
+    norm = lambda x: x / np.sqrt(np.mean(x ** 2))
+    air = norm(bed(nz(d + e, 1500, .5, seed='rain1')))                              # the whole field of it
+    low = norm(bed(nz(d + e, 420, .6, seed='rain2')))                               # wet ground
+    chip = norm(bed(S._f(ln(d + e, 15000), FS, 'band', (2500, 6500))))              # the console's own noise channel, as the hiss
+    near = norm(drops(int(110 * d), 1300, 4200, .004, .012, 'a')); mud = norm(drops(int(45 * d), 380, 900, .012, .028, 'b'))
+    t = np.arange(n) / d / FS; sway = 1 + .05 * np.sin(TAU * 2 * t) + .04 * np.sin(TAU * 5 * t + 1)
+    return (air * 1. + low * .45 + chip * .38 * sway + near * .5 + mud * .35) * sway
