@@ -27,3 +27,6 @@ deep_seen: scenes deep_enter, _green, _late, first steps into Thornwick Deep
 deep_latch: map lever in Thornwick Deep, Cob's way through the hollow trunks (opens the closet with the thistle ribbon)
 marsh_short: the bar of the gate between the Weeping Marsh and Thornwick Deep (to be set in the Marsh map)
 ore_got: talk seam_deep in the songsteel cave, act>=10: the raw lump for Marl (Marl's scene must read it)
+road_pass: talk verger_road at the checkpoint on the Old Road: she has said nothing, and the barrier is open
+road_shard: talk road_shard on the Old Road, act>=11: the dropped shard with the voice in it is free
+quarry_open: map crackwall in the rockfall on the Old Road (way to the quarry)

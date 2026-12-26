@@ -1,0 +1,147 @@
+// The Old Road (map old_road). The five stones tell what the Vale once was. They must NOT say who tied Old Mercy
+// (known from act 9) and must not hint at Crake's notice (act 16).
+
+// ---------------- the five stones, from the south to the north ----------------
+
+## talk mile_1
+? act>=16
+: The letters glow a little in the grey, like a lamp turned low. *Five stones to the Vale.*
+?
+: *Five stones to Sunder Vale. Sing, if you like. The road is long and the bells will answer.*
+again
+: *Sing, if you like.* Someone has pasted a strip of paper over that line. The rain has had it off again.
+
+## talk mile_2
+? act>=16
+: The letters glow a little in the grey. *Four stones.* The water beside it makes no sound.
+?
+: *Four stones. Here forty oxen stopped to drink, with the great bell for the Carillon on the cart.*
+: *The bridge held. The founder wept. The oxen were not asked.*
+
+## talk mile_3
+? act>=16
+: The letters glow a little in the grey. *He walked home a pupil.*
+? act>=10
+: The grey has come through the ridge and stands around the stone. You can still feel the letters with a finger.
+: *Three stones. Aldric Vane, nine years old...*
+?
+: *Three stones. Aldric Vane, nine years old, walked this far on his own to hear the bells.*
+: *He walked home a pupil.*
+
+## talk mile_4
+? act>=16
+: Three small marks glow in the grey, one above the other.
+? act>=8
+: The grey stands around the stone. The marks are still there. You find them with your hand, one, two, three.
+?
+: *Two stones.* Under it are three marks, one above the other, each with a year beside it.
+: *Pernel is this tall. Pernel is THIS tall. Pernel is this tall, and standing on her toes.*
+self: There's room for lots more.
+: There are no more.
+
+## talk mile_5
+? act>=16
+: The bare stone glows a little in the grey. It is the only one with nothing to say.
+? act>=6
+: The grey has come out of the Vale as far as this stone. Your own steps sound as if somebody else were taking them.
+?
+: *One stone.* The rest has been taken off with a chisel, very neatly.
+: Below it, in beautiful handwriting: *Please keep quiet. People are resting.*
+
+// ---------------- the checkpoint ----------------
+
+## talk sign_checkpoint
+? act>=6
+: "ROAD CLOSED BEYOND THIS POINT, FOR YOUR REST."
+: And smaller: "Please answer the officer briefly. Briefer than that."
+?
+: "CHECKPOINT. Volume is measured here." And smaller: "Please answer the officer briefly. Briefer than that."
+
+## talk verger_road name=Verger sheet=verger portrait=p_verger voice=text_c here="act<14"
+? road_pass act>=11
+self: The carts go north full, miss, and come back empty.
+self: I have a form for each. I have not been told what to write on it.
+? road_pass act>=6
+self: I used to keep noise out of the Vale. Now I'm to keep people out of it. It's the same table.
+: One form lies face down. On the back somebody has written a single word and not crossed it out: *Mum.*
+self: That one isn't finished, miss.
+? road_pass
+self: You're on the list, miss. Under "none". It's a very short list.
+?
+self: Good day, miss. One question, and then you may pass or not pass.
+ask self: Volume, spoken, in words per day?
+- About four thousand.
+  self: Oh dear. The allowance is forty, miss. Do come back when you have used them up.
+- None at all.
+  self: I'm afraid that's three.
+- (Say nothing.)
+  : You say nothing. He waits. You go on saying it.
+  self: Thank you, miss. That was beautifully put.
+  > set road_pass
+  > sfx unlock
+
+## talk road_table
+? act>=16
+: The table stands in the grey. The quill has fallen over and nobody has picked it up.
+?
+: The table is empty. There is a clean square in the dust where the forms lay. The one with *Mum* on it is gone too.
+self happy: He's sent it.
+
+## talk poster_oldroad
+? act>=14
+: The poster hangs by one corner. The paste has run down the post like candle wax.
+? act>=9
+: "SUNDER VALE IS RESTING. SO MAY YOU." It is signed this time: *A. Vane.*
+?
+: "PLEASE KEEP QUIET." The handwriting is beautiful. The paste is still wet.
+
+// ---------------- the Quiet House ----------------
+
+## talk house_gate
+? act>=14
+: The gate is locked. The lamp upstairs is burning. Behind the wall somebody turns over in a deck chair.
+? act>=6
+: The gate is locked. The lamp upstairs is burning. The flowers in the bed have been cut, all to one height.
+?
+: The gate is locked. It has been oiled, so that it can be locked without a sound.
+: Every window is dark but one, upstairs. There a lamp is burning, in the middle of the day.
+again
+: One lamp, upstairs. Nobody comes to the window.
+
+## talk crake_step name="Sexton Crake" sheet=crake portrait=p_crake voice=text_c here="act>=16"
+?
+self: Go in, if you like. The keys are in the lock.
+self: All these years I have locked things, miss.
+self: There is nothing left in there that wants to get out.
+again
+self: Mind the step.
+
+// ---------------- side ways ----------------
+
+## talk sign_cutting
+?
+: "OLD CUTTING. The stone for the milestones came from here. So did the hole."
+
+## talk culvert
+? given:specs
+: The old culvert, across the water. Nothing glints in it any more.
+? keep:specs
+: The old culvert. It looks darker, now that nothing is looking back.
+?
+: Across the water the bank opens into an old culvert. Far in, something round catches the light. Two round things.
+self: You'd have to swim for it.
+
+## talk rockfall
+? act>=10
+: "ROAD TO THE QUARRY. Closed by a rockfall." It is quiet on the other side.
+?
+: "ROAD TO THE QUARRY. Closed by a rockfall."
+: From the other side comes a thump. Then, after exactly as long as it takes to lift a hammer, another.
+
+## talk road_shard
+?
+: Deep cart tracks, all going north. In one of them lies a splinter of glass, as long as your hand. It hums.
+: *Mind the step,* it says, in somebody's voice. *Mind the step. Mind the step.*
+self sad: Somebody said that to somebody every day.
+: You hold it against the clapper. It rings once, and is only glass.
+> set road_shard

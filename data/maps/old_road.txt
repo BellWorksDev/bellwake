@@ -1,0 +1,107 @@
+// The Old Road, north of Bellfield, to the edge of Sunder Vale. South: Bellfield. North: the Carillon Heights. East: the quarry. West: the Quiet House.
+// One idea: a road that is read. Five milestones, from the south to the north, tell what the Vale once was; act by act the grey comes down the same stones.
+//   first visit  the five stones, the checkpoint (saying nothing is the right answer), the locked gate and the lamp upstairs
+//   seen early   the ledge in the old cutting (Moorline), the culvert (Eelskin), the rockfall (Burstfish)
+//   never needed before its act: everything north of the ridge
+@map old_road unit=20x12 theme=town music=oldroad title="Old Road" grey="act>=16"
+@room road at=0,0 size=2x3
+%%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%%%%%%
+%%#############%.::.%%%%...#############
+%%#.....,.,..,#..::.%%%%..,#############
+%%#.,..,......#..::.%%%%.....ooo..,..###
+%%#....,.....,#..::.,...,.,,.ooo.....###
+%%#..,........#..::.,......,,ooo.....###
+%%#.....::....#..::......,,..ooo.....###
+%%#.***.::,**.#..::.*...,.*#############
+%%######::#####.,::...........,,...,.%%%
+%%%....,:::::::::::::::::......www...%%%
+%%%.....:::::::::::::::::..wwww...,...%%
+%%......,.,.www.......,::..wwww....*..%%
+%%.....................::.......,,.,..%%
+%%#####################::#############%%
+%%#####################::#############%%
+%%%..,..,...,..........::,...........%%%
+%%%.,%%%%%...*.........::.....#######.%%
+%%...%%%%%.......,....,::.,...#######.%%
+%%...%%%%%......:::::::::,..*.#######.%%
+%%.........www..:::::::::.....##,,,##%%%
+%%%.,......www.,::............##,,,##%%%
+~~~~~~~.....,...::..wwww.,....###~###%%%
+~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~
+%%.~~~~~........::.........~~~~~~~~~..%%
+%%.....*...,..*.::...,....,.....,,,..%%%
+%%%.www......,,.::::::::.www.....*.,.%%%
+%%%.www.......,.::::::::.www......######
+%%%.www..............,::..,.......######
+%%.......%%%%%..,..*..::::::::::::::::::
+%%,..,...%%%%%......,.:::::::::::::#::::
+%%.,.....%%%%%.,...ww.::.......,.,######
+%%%.....,..,.......ww.::..*%%%%..,######
+%%%...%%%,..%%%...%%%.::%%%...%%%...%%%%
+%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%
++ 22,35 door bellfield/north id=south dir=d how=edge size=2x1
+// waiting for their maps
+// + 17,0 door heights/south id=north dir=u how=edge size=2x1
+// + 39,30 door quarry/west id=east dir=r how=edge size=1x2
+// + 8,6 door quiet_house/hall id=house dir=u how=stairs
++ 22,33 start
+// ---- the five stones, from the south to the north ----
++ 25,32 sign mile_1 look=milestone:mossy
++ 19,26 sign mile_2 look=milestone:bell
++ 22,18 sign mile_3 look=milestone:bell
++ 22,12 sign mile_4 look=milestone:vane
++ 20,6 sign mile_5 look=milestone:vane
+// ---- the checkpoint in the ridge ----
++ 23,15 prop fence anim=h solid=16x8 if="!road_pass act<14"
++ 24,15 prop fence anim=h solid=16x8 if="!road_pass act<14"
++ 22,16 prop fence anim=v solid=6x14 if="road_pass"
++ 22,16 prop fence anim=v solid=6x14 if="!road_pass act>=14"
++ 27,17 prop table anim=book solid=28x12 if="act<14"
++ 27,17 sign road_table look=table:idle if="act>=14"
++ 25,17 npc verger_road dir=d if="act<14"
++ 21,17 sign sign_checkpoint if="act<14"
++ 19,18 sign poster_oldroad look=poster_post:bell if="act<9"
++ 19,18 sign poster_oldroad look=poster_post:vane if="act>=9 act<14"
++ 19,18 sign poster_oldroad look=poster_post:torn if="act>=14"
+// ---- the Quiet House ----
++ 8,7 prop h_gale2 off=8,0 solid=80x20
++ 8,9 gate look=town_gate:shut open="act>=15"
++ 7,10 sign house_gate look=none if="act<15"
++ 11,11 npc crake_step dir=d if="act>=16"
++ 12,8 bush
+// ---- the old cutting: over the pit with the Moorline ----
++ 26,5 post
++ 33,5 post
++ 35,5 chest brass:50 id=cutting_chest
++ 25,8 sign sign_cutting
+// ---- the culvert: swim in ----
++ 33,20 chest specs id=culvert_chest
++ 32,21 pot
++ 29,26 sign culvert look=none
++ 24,26 sign lamp_5 look=dead_lamp:dead
+// ---- the rockfall ----
++ 35,30 crackwall id=quarry_rock set=quarry_open
++ 33,29 sign rockfall if="!quarry_open"
+// ---- carts from Kilnmarket, and what fell off one ----
++ 15,22 sign road_shard look=none if="act>=11 !road_shard"
+// ---- foes: off the first steps and away from the stones ----
++ 29,12 foe thimble if="act<16"
++ 12,20 foe thimble if="act<16"
++ 6,28 foe thimble if="act<16"
++ 30,32 foe thimble if="act<16"
++ 14,12 foe hushling if="act>=6 act<16"
++ 21,8 foe hushling if="act>=8 act<16"
+// ---- grown things ----
++ 12,17 bush
++ 13,18 bush
++ 5,31 bush
++ 6,32 bush
++ 32,11 bush
++ 27,20 prop tree
++ 11,26 prop tree
++ 34,26 prop tree
++ 18,31 prop tree
++ 34,13 prop tree
++ 4,21 prop tree

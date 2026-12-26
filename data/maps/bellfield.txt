@@ -45,7 +45,7 @@ H: tile g=grass f=solid
 + 49,33 start
 + 49,35 door saltry_road/north id=south dir=d how=edge size=2x1
 // waiting for their maps (give the other map's door the id written here, or change it here)
-// + 62,0 door old_road/south id=north dir=u how=edge size=2x1
++ 62,0 door old_road/south id=north dir=u how=edge size=2x1
 + 0,17 door thornwick/east id=west dir=l how=edge size=1x2
 + 79,17 door harrowdown/west id=east dir=r how=edge size=1x2
 + 14,35 door millbrook/north id=mill dir=d how=edge size=2x1

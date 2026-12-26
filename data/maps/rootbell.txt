@@ -38,7 +38,7 @@
 #########::#########
 #########::#########
 + 10,10 boss burdock scene=boss_burdock_start if="!burdock_rest"
-+ 10,10 prop burdock anim=rest solid=64x16 if="burdock_rest"
++ 10,10 prop burdock anim=rest solid=64x16 id=burdock_calm if="burdock_rest"
 // Little Sorrel is the bell in the hollow of his picture: no second bell stands in this room
 + 10,9 mark sorrel
 + 10,12 mark bell_spot
@@ -84,10 +84,10 @@
 #########..#########
 // the crate stands where hands cannot get behind it; the line can
 + 13,2 crate
-+ 13,3 gate open="!@tangle" id=niche_gate
++ 13,3 gate look=root_gate:shut open="!@tangle" id=niche_gate
 + 13,7 plate set=@crate heavy=1
 + 5,5 switch set=@tangle
-+ 9,10 gate open="@tangle @crate" id=tangle_gate keep=1
++ 9,10 gate look=root_gate:shut open="@tangle @crate" id=tangle_gate keep=1
 + 15,5 foe snarefern
 + 3,8 foe snarefern
 + 17,8 pot drop=heart
@@ -123,7 +123,7 @@
 #########..#########
 #########..#########
 + 10,5 boss snaremother scene=boss_snaremother_start if="!snaremother_done"
-+ 9,1 gate open="snaremother_done" id=snare_gate keep=1
++ 9,1 gate look=root_gate:shut open="snaremother_done" id=snare_gate keep=1
 + 3,3 pot drop=heart
 + 16,3 pot drop=heart
 
@@ -145,7 +145,7 @@
 + 13,3 post
 + 9,9 chest bosskey id=great_chest big=1
 // a hollow root: she slides down it into the hall
-+ 15,9 fall rootbell/slide_end
++ 15,9 fall rootbell/slide_end look=hollow_root
 + 3,2 pot
 + 16,2 pot drop=heart
 
@@ -166,7 +166,7 @@
 + 4,7 foe snarefern
 + 13,8 foe snarefern
 + 13,3 foe murmur
-+ 6,5 gate open="clear" id=fern_gate keep=1
++ 6,5 gate look=root_gate:shut open="clear" id=fern_gate keep=1
 + 5,2 chest founders_plan id=plan_chest
 + 8,2 chest key id=key_b
 + 3,9 pot drop=heart
@@ -224,8 +224,8 @@
 ##.....##.........##
 #########..#########
 + 9,3 switch set=@twist
-+ 14,6 gate open="!@twist" id=twist_b
-+ 4,6 gate open="@twist" id=twist_c
++ 14,6 gate look=root_gate:shut open="!@twist" id=twist_b
++ 4,6 gate look=root_gate:shut open="@twist" id=twist_c
 + 6,3 foe murmur
 + 3,9 chest key id=key_a
 + 16,9 pot drop=heart
@@ -246,7 +246,7 @@
 + 8,8 crabhole id=crawl_a to=crawl_b
 + 6,8 crabhole id=crawl_b to=crawl_a
 + 3,4 lever set=@crawl
-+ 9,1 gate open="@crawl" id=crawl_gate keep=1
++ 9,1 gate look=root_gate:shut open="@crawl" id=crawl_gate keep=1
 + 16,9 pot
 + 17,9 pot drop=heart
 
@@ -289,7 +289,7 @@
 ####################
 ####################
 + 9,5 switch set=@ring
-+ 9,1 gate open="@ring" id=ring_gate keep=1
++ 9,1 gate look=root_gate:shut open="@ring" id=ring_gate keep=1
 + 4,9 pot
 + 15,9 pot drop=brass:5
 

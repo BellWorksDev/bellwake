@@ -114,6 +114,7 @@ cob sad: No. That's rather the trouble with hugging.
 > wait 40
 nell: Your turn.
 > anim nell ring
+> anim burdock_calm ring
 > flash 20
 > sfx toll_big
 > shake 3 60
@@ -122,6 +123,7 @@ nell: Your turn.
 > fx wood_green
 > jingle j_bossclear
 > wait 120
+> anim burdock_calm rest
 > give brass 100
 > add bells 1
 > set bell_rootbell
