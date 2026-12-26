@@ -508,20 +508,27 @@ again
 self sad: He came, the customs man. Walked straight in. Found the sea doors, found the barrels.
 nell: What did he do?
 self: Said thank you for the cheese. Now he comes on Thursdays. It's *ruining* me. I've had to buy a second cup.
+> shop quince
 again
 self: These are barrels. This is a cave. There. I feel no different.
+> shop quince
 ? act>=14
 self happy: Customs man's awake again in Kilnmarket. I sent him a cheese. It's good to have somebody to hide from.
+> shop quince
 ? gear:eelskin
 self: That's a diver's skin. Then the sea doors are open to you. I never told you which. *Left* one.
+> shop quince
 ? act>=8
 self: You can't get through the sea doors dry. And I never said there were sea doors.
+> shop quince
 ?
 self: I'm not a smuggler. Those aren't barrels. This isn't a cave.
 nell: What's in the barrels?
 self: *Shells.* It's Shell Coves.
+> shop quince
 again
 self: Rafts at the high, sand at the low. If you're stuck, turn the sea over and try the other side.
+> shop quince
 
 ## talk cove_barrel
 ?

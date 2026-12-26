@@ -1,4 +1,4 @@
-@map saltry_workshop unit=20x12 theme=house music=saltry title="Osk's workshop"
+@map saltry_workshop unit=20x12 theme=house music=saltry title="Osk's workshop" grey="saltry_hushed"
 @room shop at=0,0
 ####################
 ####################
@@ -34,6 +34,11 @@
 + 9,10 mark shop_door
 + 5,6 npc osk id=osk dir=d if="!started | osk_awake !saltry_hushed"
 + 5,7 prop anvil
+// bought for the loft (shops in tools/world/text/91_shops.txt)
++ 14,3 prop rug anim=red flat=1 solid=0 if="loft_rug"
++ 14,3 sign loft_rug look=none solid=0 if="loft_rug"
++ 15,2 sign loft_kite look=kite:blue solid=0 off=0,-12 if="loft_kite"
++ 17,4 sign loft_flowers look=flower_jar if="loft_flowers"
 + 7,8 prop smallbell id=small_bell anim=grey if="!osk_awake"
 + 7,8 prop smallbell id=small_bell_done anim=idle if="osk_awake act<20"
 // after the ending it hangs over the door (seen from inside, on the wall beside it)

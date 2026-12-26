@@ -1,6 +1,6 @@
 // Dorrit's shop. She stands behind the counter whenever she is not down at the harbour (the evening of the bell, the feast of act 14);
 // then a card lies on the counter. The counter is one pixel too deep to talk across, so a sign on it, without a picture, starts her talk.
-@map saltry_shop unit=20x12 theme=house music=saltry title="Dorrit's shop"
+@map saltry_shop unit=20x12 theme=house music=saltry title="Dorrit's shop" grey="saltry_hushed"
 @room shop at=0,0
 ####################
 ####################

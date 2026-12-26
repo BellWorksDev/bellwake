@@ -174,6 +174,37 @@ self: I've been making a map. A real one. I need five sights for it, and I can't
 nell: I'll look, then. You draw.
 > set pim_map
 
+// what Nell has bought for her loft over the workshop, and the bench on the pier (shops in 91_shops.txt)
+## talk loft_flowers
+? act>=20
+: The cornflowers have gone to seed. There's a saucer under them, and a card in Osk's hand: *Next year's.*
+? act>=16 act<20
+: Cornflowers in a honey jar. They are the wrong colour, which is no colour.
+?
+: Cornflowers in a honey jar. It still says *HONEY* on the side, so the bees are hopeful.
+
+## talk loft_kite
+? act>=20
+: The indoor kite. It has turned its face to the window. Perhaps it's thinking about outdoors.
+? act>=16 act<20
+: The indoor kite hangs dead straight. It was never this good at being still.
+?
+: Pella's indoor kite. There's no draught up here. It stirs a little all the same.
+
+## talk loft_rug
+? act>=20
+: The rug from over the sea. One corner has been darned with fishing line. That'll be Osk.
+?
+: The rug from over the sea. It is just the right size to be cold everywhere around it.
+
+## talk pier_bench
+? act>=20
+: *For anyone who is waiting for somebody.* Under it, in chalk: *They came back.*
+? act>=16 act<20
+: The bench at the end of the pier. The sea in front of it has stopped halfway through a wave.
+?
+: An oak bench. You chose the words on the plate. *For anyone who is waiting for somebody.*
+
 ## talk dorrit name=Dorrit sheet=dorrit portrait=p_dorrit voice=text_a here="!saltry_hushed"
 ? act>=20
 self happy: Eleven stops on my round again! My feet hate it. I've told them to complain in writing.
@@ -183,6 +214,7 @@ self: I sell earplugs now, my duck. Nobody's bought any. I'm ever so pleased.
 > shop dorrit
 ? act=14
 self happy: Half price tonight, my duck. Don't spread it about. I have a reputation.
+> shop dorrit 0.5
 ? act>=11
 self: I sold a kettle to a woman in Kilnmarket, Tuesday. Good kettle. She never got to boil it.
 > shop dorrit

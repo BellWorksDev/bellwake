@@ -1,6 +1,6 @@
 // Granny Ebb's house. She is in from the evening of the bell (osk_taken) until the feast of act 14; before and after she stands outside in saltry.txt.
 // Tobin's boat (keepsake `boat`) stands on the windowsill from the moment it is given back, and the tea and the small bed change with it.
-@map saltry_granny unit=20x12 theme=house music=saltry title="Granny Ebb's house"
+@map saltry_granny unit=20x12 theme=house music=saltry title="Granny Ebb's house" grey="saltry_hushed"
 @room home at=0,0
 ####################
 ####################

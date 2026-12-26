@@ -1,7 +1,7 @@
 // The harbour office. Maud is here from the evening of the bell (osk_taken) until the feast of act 14; before and after she stands outside in
 // saltry.txt. In act 6 she comes out of this door (scene of the low tide). Her desk stands free, so nobody has to talk across it.
 // The lamp by the window, the wool and the book are the three small stories of Maud, Captain Merrow and the nine hundred names.
-@map saltry_maud unit=20x12 theme=house music=saltry title="Harbour office"
+@map saltry_maud unit=20x12 theme=house music=saltry title="Harbour office" grey="saltry_hushed"
 @room office at=0,0
 ####################
 ####################

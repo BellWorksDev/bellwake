@@ -390,18 +390,24 @@ self: If you let go, it's gone. If you hold too tight, it breaks. You've got to 
 self happy: Look up! That's *you*! I did the eyebrows twice. It flies better the crosser it is.
 nell: I don't look like that.
 self: You're doing it *now*.
+> shop kites
 again
 self: I'm doing a grey coat next. It's going to be smiling. I haven't told them.
+> shop kites
 ? act>=16 | galewick_grey act<=13
 : Pella is sitting on the grass with a pot of paste. She has painted half a smile on a kite.
 ? act>=14
 self happy: I finished the smile! It's a bit wobbly. I was a bit *wobbly*.
+> shop kites
 ? vergers_counted
 self: I asked him what happens at the end of the count. He said, "It ends." That isn't an answer.
+> shop kites
 ?
 self: This one's a fish. This one's a bird. This one was a bird, but Perrin sat on it. Now it's a fish.
+> shop kites
 again
 self: I'm going to make one with *your* face. Hold still. No, your *cross* face.
+> shop kites
 
 ## talk stott name="Uncle Stott" sheet=gramps voice=text_c hushed="act>=16 act<20 | galewick_grey act<=13"
 ? act>=20

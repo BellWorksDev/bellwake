@@ -63,6 +63,7 @@ func play() -> void:
 	ok(out_cobs() == 1, "the next B does (so the check above can fail)")
 	await press("b"); await wait(120)
 	ok(out_cobs() == 0, "Cob is back")
+	await lunch()
 	Game.s.act = 15; await toggle()
 	ok(await cell("cob") and pk.verb() == "", "Cob is away: cannot be taken")
 	await pic("away")
@@ -80,3 +81,38 @@ func play() -> void:
 	for id: String in Talk.data("items"):
 		pk.para.lay(Pack.about({"id": id}).get("how", "") if Pack.about({"id": id}).get("how", "") else Pack.about({"id": id}).short)
 		ok(pk.para.lines() <= 3, "%s: words fit" % id)
+
+func lunch() -> void:
+	var f: Dictionary = Game.s.flags
+	f.tin = 1; Game.s.max = 64; Game.s.hp = 64; Game.s.tin = []
+	await toggle()
+	ok(pk.rows[1].name == "Lunch" and pk.rows[1].cells.is_empty() and pk.rows[1].room == 1, "an empty tin is there, with one place")
+	await press("down"); await wait(2)
+	ok(pk.at.y == 2, "the cursor passes over the empty tin")
+	await pic("tin_empty")
+	await toggle()
+	f.tin_2 = 1; f.tin_3 = 1; Game.s.tin = ["bun", "pie", "bun"]
+	await toggle()
+	ok(await cell("pie") and pk.verb() == "", "at full health nothing to eat for")
+	await press("a"); await wait(2)
+	ok(Game.s.tin.size() == 3, "A at full health eats nothing")
+	await toggle()
+	Game.s.hp = 10; m.hud.reset(); await toggle()
+	ok(await cell("pie") and pk.verb() == "Eat", "hurt: A eats")
+	await pic("tin")
+	await press("a"); await wait(20)
+	ok(Game.s.hp == 26 and Game.s.tin == ["bun", "bun"], "the pie is gone, four chimes")
+	ok(m.hud.hp > 10 and m.hud.hp < 26, "they fill one by one")
+	await pic("tin_eats")
+	await wait(60)
+	ok(m.hud.hp == 26, "until all are full")
+	await press("a"); await wait(4)
+	ok(Game.s.hp == 30 and Game.s.tin == ["bun"], "one bun of two")
+	await press("a"); await wait(4)
+	ok(Game.s.hp == 34 and Game.s.tin.is_empty() and pk.on and not pk.here().is_empty(), "the last one; the cursor finds a place to stand")
+	ok(pk.told.get("id", "") == "bun", "the words are still about the bun")
+	await pic("tin_last")
+	await press("a"); await press("down"); await wait(2)
+	await toggle()
+	ok(m.hold == 0, "shut")
+	Game.s.hp = 64

@@ -128,7 +128,9 @@ def build():
                     if m[1] == 'sell':
                         k, i2, p = m[2].split()
                         s['goods'].append({'kind': k, 'id': i2, 'price': int(p), 'if': '', 'text': '', 'sold': ''})
-                    else: s['goods'][-1][m[1]] = m[2]
+                    elif s['goods']: s['goods'][-1][m[1]] = m[2]
+                    elif m[1] in ('poor', 'full'): s[m[1]] = m[2]        # the owner's own words for no brass, for full health
+                    else: errors.append(f'{w2}: "{m[1]}" before the first sell:')
                 R['shops'][id] = s
             elif kind == 'boss':
                 f = fields(L)

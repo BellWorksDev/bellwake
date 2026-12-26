@@ -1,6 +1,9 @@
-// Every shop. Prices are listed in docs/WORLD.md. Food is eaten on the spot.
+// Every shop. Prices are listed in docs/WORLD.md. Food is eaten on the spot, or goes into the lunch tin.
+// Before the first `sell:` a shop may have its own `poor:` (not enough brass) and `full:` (food at full health).
 
 ## shop dorrit owner=dorrit
+poor: That's *less* than I said, my duck. I've sums to do, and so have you.
+full: You're full to the brim! I've a conscience. It's small, but it's there.
 sell: food bun 6
 text: Currant bun. The currants are a matter of opinion.
 sold: Crumbs are free, my duck.
@@ -14,3 +17,56 @@ sell: thing dorrit_list 60
 if: act>=8
 text: My *list*. Every odd little chime I've heard of on my round, and where.
 sold: Don't lose it. That's eleven stops of gossip, that is.
+sell: thing tin_2 90
+if: act>=6 tin
+text: A tray for a lunch tin. Now you can bring lunch *and* regret it.
+sold: It fits every tin ever made. If it doesn't, push.
+sell: thing pier_bench 900
+if: act>=11
+text: A *bench*, for the end of the pier. Oak. With a brass plate, and room on it for words.
+sold: Nine men to carry it! Well. Two men and a lot of sighing. Go and sit down, my duck.
+
+// Bellfield. Cheaper than Dorrit, who walks further
+## shop bakery owner=miri
+poor: Not quite enough, love. Bread waits. It's the best thing about bread.
+full: You couldn't fit a crumb in! Come back hungry.
+sell: food roll 2
+text: A roll. It fits in one hand, so you can still wave.
+sold: Mind, it's hot! It's always hot. I don't know when I sleep.
+sell: food loaf 3
+text: The big one. *Hot and brown, best in town.*
+sold: Tear it, don't cut it. It likes to be asked.
+sell: thing tin 30
+if: act>=3
+text: A *lunch tin*. Bread's no good to you here when you're hungry over there.
+sold: My mum's. There's a dent in it from a goose. The goose came off worse.
+sell: thing loft_flowers 40
+if: act>=3
+text: Cornflowers in a *honey jar*. They'd look well by a bed.
+sold: Change the water. If you forget, they'll droop at you.
+
+// Galewick. She makes the kites, Perrin flies them
+## shop kites owner=pella
+poor: That's not enough. I counted it twice, and I'm *good* at counting.
+full: You can't be hungry. You look like a cushion.
+sell: food bun 4
+text: My bun. It's cheap because I licked it.
+sold: I've got another one. I licked that too.
+sell: thing loft_kite 120
+text: My *best* one. It's for hanging up indoors. It gets sick when it's windy.
+sold: Put it over your bed! If it moves in the night, that's just it dreaming.
+
+// Shell Coves. It isn't a shop, and he never said it was
+## shop quince owner=quince
+poor: I couldn't sell it for that. I couldn't sell it at all. I'm not a shop.
+full: You've eaten. I can see it. I see everything, and I never say so.
+sell: food cheese 10
+text: That's a *shell*. It's round, it's yellow, and it smells of cheese. A shell.
+sold: You found that on the beach.
+sell: thing tin_3 160
+if: tin
+text: A tray for a lunch tin, with a false bottom. Nobody will ever know about your sandwich.
+sold: We've never met. Enjoy your lunch.
+sell: thing loft_rug 200
+text: A *rug*, from over the sea. It fell off a ship. I was holding the other end.
+sold: If anybody asks, it's always been under your bed.

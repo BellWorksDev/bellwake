@@ -14,12 +14,12 @@ KIND = {
     'gear': 'clapper tidefork eelskin songsteel boots lantern iron_moorline storm_bellows twin_burstfish tongue coat'.split(),
     'ribbon': 'gull heron magpie wren thistle ember moss knell'.split(),
     'keep': 'boat pipe watch spoon specs collar letter harmonica ring marble doll shoe'.split(),
-    'shard': None, 'thing': None, 'brass': None, 'all': None, 'food': 'bun pie'.split()}
+    'shard': None, 'thing': None, 'brass': None, 'all': None, 'food': 'bun roll loaf cheese pie'.split()}
 NUMS = {'act', 'brass', 'shards', 'clapper', 'given'}
 BTN = {'a', 'b', 'r', 'l', 'start', 'select', 'dir'}
 NARGS = {'tell': 1, 'say': 3, 'ask': 4, 'if': 3, 'call': 1, 'set': 1, 'add': 2, 'act': 1, 'give': 2, 'return': 1, 'take': (1, 2), 'go': (2, 3),
          'face': 2, 'anim': 2, 'emote': 2, 'show': 2, 'hide': (1, 2), 'hush': 1, 'wake': 1, 'cam': (1, 2), 'wait': 1, 'music': (1, 2), 'jingle': 1,
-         'sfx': 1, 'shake': 2, 'flash': 1, 'fade': (2, 3), 'tint': (1, 2), 'map': 2, 'fight': 1, 'tide': 1, 'card': 2, 'fx': (1, 2), 'shop': 1, 'heal': 1}
+         'sfx': 1, 'shake': 2, 'flash': 1, 'fade': (2, 3), 'tint': (1, 2), 'map': 2, 'fight': 1, 'tide': 1, 'card': 2, 'fx': (1, 2), 'shop': (1, 2), 'heal': 1}
 BUILTIN = {'nell', 'cob'}
 # things on the maps that a scene can move, hide or animate, by their id=
 MAP_IDS = {i for f in os.listdir(os.path.join(ROOT, 'data', 'maps')) if f.endswith('.txt')
@@ -103,6 +103,7 @@ class Check:
         if g['kind'] not in ('item', 'gear', 'ribbon', 'thing', 'food'): s.err(at, f"cannot sell a {g['kind']}"); return
         if KIND[g['kind']] and g['id'] not in KIND[g['kind']]: s.err(at, f"unknown {g['kind']} {g['id']}")
         if g['id'] not in s.R['items']: s.err(at, f"no item text for {g['id']}")
+        elif wide(s.R['items'][g['id']]['name']) - 1 > 80: s.err(at, f"name of {g['id']} too wide for the list (80 pixels)")
         if g['price'] <= 0 or not g['text'] or not g['sold']: s.err(at, f"{g['id']} needs a price, text and sold")
         if g['kind'] == 'thing': s.sets.setdefault(g['id'], at)
 
@@ -191,6 +192,8 @@ class Check:
             for st in q['stages']: s.cond(at, st['if']); s.text(at, st['text'], WITHOUT, 4)
             if q.get('end'): s.text(at, q['end'], WITHOUT, 4)
         for id, v in R['shops'].items():
+            for k in ('poor', 'full'):
+                if v.get(k): s.text(f'shop {id} {k}', v[k], WITHOUT, 3)
             for g in v['goods']:
                 s.goods(f'shop {id}', g); s.text(f'shop {id}', g['sold'], WITHOUT, 3); s.cond(f'shop {id}', g['if']); s.text(f'shop {id}', g['text'], WITHOUT, 3)
         for id, v in R['bosses'].items():

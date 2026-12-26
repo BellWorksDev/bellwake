@@ -27,6 +27,7 @@ var age := 0                   # ticks since the last press, for the cursor
 var page := 0
 var rows: Array = []           # {name, cells: [{kind id}], room: slots drawn, y}
 var at := Vector2i.ZERO        # cell, row
+var told := {}                 # the cell the words in the box are about
 
 func _init(main: Main) -> void:
 	m = main
@@ -72,24 +73,28 @@ func build() -> void:
 	match PAGES[page]:
 		"pack":
 			_row("Tools", "item", Game.s.items, TOOLS)
+			_row("Lunch", "food", Game.s.tin, Game.tin_places())
 			var l: Array = []
 			if Game.s.clapper > 0: l.append(["clapper", "songsteel", "tongue"][clampi(Game.s.clapper, 1, 3) - 1])
 			for id: String in Game.s.gear:
 				if not id in l and not id in BETTER.values() and not id in ["clapper", "songsteel", "tongue"]: l.append(id)
 			_row("Things", "gear", l + THINGS.filter(func(id: String) -> bool: return Game.flag(id)), 0)
 	at.y = clampi(at.y, 0, maxi(rows.size() - 1, 0))
+	for i in rows.size():                    # the row may be empty now: up to the next one with something in it
+		if rows[at.y].cells: break
+		at.y = posmod(at.y - 1, rows.size())
 	at.x = clampi(at.x, 0, maxi(rows[at.y].cells.size() - 1, 0)) if rows else 0
 	queue_redraw()
 
 func _row(title: String, kind: String, ids: Array, room: int) -> void:
-	## rows without a cell are left out; more than COLS go on in the next row
-	if ids.is_empty(): return
-	for i in range(0, ids.size(), COLS):
+	## more than COLS go on in the next row. A row without a cell is left out, but the lunch tin is there even when it is empty
+	if ids.is_empty() and (room == 0 or kind == "item"): return
+	for i in range(0, maxi(ids.size(), 1), COLS):
 		var y: float = Y0 if rows.is_empty() else rows[-1].y + PY
 		rows.append({"name": title if i == 0 else "", "room": room, "y": y,
 			"cells": ids.slice(i, i + COLS).map(func(id: String) -> Dictionary: return {"kind": kind, "id": id})})
 
-func here() -> Dictionary: return rows[at.y].cells[at.x] if rows else {}
+func here() -> Dictionary: return rows[at.y].cells[at.x] if rows and rows[at.y].cells else {}
 
 static func better(id: String) -> String:
 	var b: String = BETTER.get(id, "")
@@ -99,15 +104,18 @@ static func about(c: Dictionary) -> Dictionary: return Talk.data("items").get(be
 
 func _words() -> void:
 	var c := here()
+	told = c
 	if c.is_empty(): para.lay("Nothing in it yet but some lint and a button."); return
 	var d := about(c)
 	if c.kind == "item" and Game.away(c.id): para.lay("Not here. You are on your own.")
+	elif c.kind == "food": para.lay(d.short + ("" if Game.s.hp < Game.s.max else " You are well, so keep it for later."))
 	else: para.lay(d.get("how", "") if d.get("how", "") else d.get("short", ""))
 
 func verb() -> String:
 	## what A does here ("" = nothing)
 	var c := here()
 	if c.get("kind", "") == "item" and not Game.away(c.id): return "" if c.id == Game.hand() else "Take in hand"
+	if c.get("kind", "") == "food" and Game.s.hp < Game.s.max: return "Eat"
 	return ""
 
 func use() -> void:
@@ -117,8 +125,14 @@ func use() -> void:
 		"item":
 			Game.s.item = c.id
 			Snd.sfx("menu_ok")
+		"food":
+			Game.eat(c.id)                   # the chimes fill one by one, with their sound (Hud)
+			Snd.sfx("menu_ok")
 	Game.changed.emit()
 	build(); _words()
+	if c.kind == "food":                     # what it was like, under its own name, until she looks at something else
+		told = c
+		para.lay(about(c).get("get", ""))
 
 # ---- keys ----
 
@@ -145,7 +159,11 @@ func _keys() -> void:
 	var d := Vector2i(int(Ctl.rep("right")) - int(Ctl.rep("left")), int(Ctl.rep("down")) - int(Ctl.rep("up")))
 	if d == Vector2i.ZERO: return
 	var was := at
-	if d.y: at.y = posmod(at.y + d.y, rows.size())
+	if d.y:
+		for i in rows.size():                # rows with nothing in them are passed over
+			at.y = posmod(at.y + d.y, rows.size())
+			if rows[at.y].cells: break
+	if here().is_empty() and rows[at.y].cells.is_empty(): return
 	var k: int = rows[at.y].cells.size()
 	at.x = posmod(at.x + d.x, k) if d.x and not d.y else mini(at.x, k - 1)
 	if at == was: return
@@ -168,7 +186,7 @@ func _draw() -> void:
 	for y in rows.size(): _draw_row(rows[y], y == at.y, b)
 	b.frame(self, BOX, "talk")
 	var c := here()
-	if c: Art.text(self, BOX.position + Vector2(10, 6), about(c).get("name", c.id), TalkBox.HI)
+	if told: Art.text(self, BOX.position + Vector2(10, 6), about(told).get("name", told.id), TalkBox.HI)
 	if verb(): _hint(BOX.position + Vector2(BOX.size.x - 9, 5), "a", verb())
 	elif c.get("kind", "") == "item" and c.id == Game.hand(): _hint(BOX.position + Vector2(BOX.size.x - 9, 5), "b", "In hand")
 	for q in para.g:
@@ -185,9 +203,16 @@ func _draw_row(r: Dictionary, me: bool, b: TalkBox) -> void:
 		if c.is_empty(): continue
 		var gone: bool = c.kind == "item" and Game.away(c.id)
 		Art.draw(self, "icon", _icon(c), 0, p + Vector2(2, 2), Color(0.5, 0.5, 0.6, 0.5) if gone else Color.WHITE)
+	if r.name == "Lunch": _chimes(Vector2(X0 + 4 * PX - 6, r.y - 2))
 	if me and not r.cells.is_empty():
 		var p := Vector2(X0 + at.x * PX, r.y) - Vector2.ONE * (1 + (age / 12) % 2)
 		_corners(Rect2(p, Vector2.ONE * (22 + 2 * ((age / 12) % 2))))
+
+func _chimes(p: Vector2) -> void:
+	## her health beside the lunch tin, two lines of eight; it fills as the one in the corner of the screen does
+	for i in ceili(Game.s.max / 4.0):
+		var hop := 2 if m.hud.gain > 5 and i == (m.hud.hp - 1) / 4 else 0
+		Art.draw(self, "hud", "chime", clampi(m.hud.hp - i * 4, 0, 4), p + Vector2(i % 8 * 12, i / 8 * 12 - hop))
 
 func _icon(c: Dictionary) -> String:
 	var a := Stage.icon(c.kind, better(c.id))

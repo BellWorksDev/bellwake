@@ -2,7 +2,7 @@
 // One idea: a road is something people keep up. Hodd mends it, and builds a seat halfway, a little more each act.
 //   first visit  the long way round by the south bridge; the lever on the far bank lets the footbridge down for good
 //   seen early   the chest on the islet (Moorline), the cracked wall (Burstfish); the hollow wall opens to a big swing
-@map saltry_road unit=20x12 theme=town music=saltry title="Saltry road"
+@map saltry_road unit=20x12 theme=town music=saltry title="Saltry road" grey="saltry_hushed"
 @room road at=0,0 size=2x3
 #########::#######~~~###################
 #########::#######~~~.##################
@@ -72,7 +72,7 @@
 + 25,20 sign road_seat look=flat_rock off=0,14 if="act>=20"
 + 24,22 npc hodd if="act<14"
 + 23,21 npc hodd if="act>=14 act<20 !saltry_hushed"
-+ 25,21 npc hodd if="act>=20"
++ 25,21 npc hodd anim=sit if="act>=20"
 + 24,22 npc hodd if="saltry_hushed act<20"
 + 29,22 sign poster_road look=poster_post:vane if="act>=9 act<14"
 + 29,22 sign poster_road look=poster_post:torn if="act>=14 !saltry_hushed"

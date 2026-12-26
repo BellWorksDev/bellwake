@@ -121,23 +121,32 @@ self: The geese have not agreed to it.
 ## talk miri name=Miri sheet=farmwife voice=text_a hushed="act>=16 act<20"
 ? act>=20
 self happy: I'm off to my sister's for a whole week! Kit's minding the shop. He *shouts* the prices. Trade's doubled.
+self: Quick, before I go. What'll it be?
+> shop bakery
 again
 self: I wrote her four pages, all about me. She'd asked, you see. I hardly knew where to start.
+> shop bakery
 ? act>=16 act<20
 : Miri is halfway through waving at somebody. You wave back.
 ? act>=14
 self happy: I sang in the bakery this morning. The loaves came up twice the size. I'm sure it's the same thing.
+> shop bakery
 again
 self: My sister's answered. All those letters, and she's sent back one line. *I heard every word.*
+> shop bakery
 ? act>=5
 self: My sister lives in Galewick. I write to her every day. I read it out, too, in case that helps.
+> shop bakery
 ? act>=3
 self happy: I heard it! From the wood! I dropped a whole tray of buns, and I didn't even mind!
+> shop bakery
 ?
 self: *(whispering)* Bread's two brass. The big one's three.
 self: *(whispering)* I used to shout that across the square. I had a rhyme for it and everything.
+> shop bakery
 again
 self: *(whispering)* "Hot and brown, best in town." It needs volume, really.
+> shop bakery
 
 ## talk odo name=Odo sheet=farmer voice=text_c hushed="act>=16 act<20"
 ? act>=20 tunes>=4

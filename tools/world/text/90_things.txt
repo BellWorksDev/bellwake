@@ -63,19 +63,83 @@ short: Drops fly to you, and brass is worth a quarter more.
 get: You got the *Magpie ribbon*! A button jumps off the counter and follows you.
 how: Tie it on in the pack. You can wear two ribbons at once.
 
-// ---- food (eaten at once) ----
+// ---- food (eaten at once, or put in the lunch tin) ----
 
 ## item bun
 name: Currant bun
 short: Fills one chime.
 get: You ate the bun. One of the currants was a currant.
-how: Eaten on the spot.
+how: Eaten on the spot, or carried in a lunch tin.
 
 ## item pie
 name: Eel pie
 short: Fills four chimes.
 get: You ate the pie. It was very good, and you did not ask.
-how: Eaten on the spot.
+how: Eaten on the spot, or carried in a lunch tin.
+
+## item roll
+name: Bread roll
+short: Fills one chime.
+get: You ate the roll. It was still warm in the middle.
+how: Eaten on the spot, or carried in a lunch tin.
+
+## item loaf
+name: Brown loaf
+short: Fills two chimes.
+get: You ate the loaf. You had meant to save the crust, but it was the best part.
+how: Eaten on the spot, or carried in a lunch tin.
+
+## item cheese
+name: Round cheese
+short: Fills two chimes.
+get: You ate the cheese. It was certainly not a shell.
+how: Eaten on the spot, or carried in a lunch tin.
+
+// ---- the lunch tin: one place for food, and one more for each tray ----
+
+## item tin
+name: Lunch tin
+short: Carries one thing to eat.
+get: You bought a *lunch tin*! It has a dent the exact shape of a beak.
+how: Buy food and put it *in the tin*. Eat it from the pack when you need it.
+
+## item tin_2
+name: Tin tray
+short: The lunch tin carries one more.
+get: You bought a *tray* for the lunch tin! It fits, after a push.
+how: Your lunch tin now has room for *one more* thing to eat.
+
+## item tin_3
+name: Secret tray
+short: The lunch tin carries one more, and nobody knows.
+get: You found a *tray* with a false bottom! On the beach, if anybody asks.
+how: Your lunch tin now has room for *one more* thing to eat.
+
+// ---- for Nell's loft, and a bench for Saltry: each stands there once it is bought ----
+
+## item loft_flowers
+name: Cornflowers
+short: For the loft at home.
+get: You bought the *cornflowers*! They smell of field, and a little of honey.
+how: They stand by your bed now, in the loft over the workshop.
+
+## item loft_kite
+name: Indoor kite
+short: For the loft at home.
+get: You bought the *indoor kite*! It sags with relief to be out of the wind.
+how: It hangs over your bed now, in the loft over the workshop.
+
+## item loft_rug
+name: Sea rug
+short: For the loft at home.
+get: You found a *rug*! It had nearly rolled itself up already.
+how: It lies in the loft over the workshop now. It has always been there.
+
+## item pier_bench
+name: Pier bench
+short: Oak, with a brass plate.
+get: You bought a *bench*! All of Saltry can sit down, though not all at once.
+how: It stands on the pier in Saltry now.
 
 // ---- keepsakes ----
 

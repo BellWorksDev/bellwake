@@ -2,7 +2,7 @@
 // Tolly is indoors from the evening of the bell on (osk_taken) until the feast of act 14; before and after he stands outside in saltry.txt, and
 // a card lies on the counter. A sign without a picture on the counter starts his talk (see saltry_shop.txt).
 // Small stories: Mr. Dabb, who came for the sea bathing and sleeps until the sea is back (act 7); the mug; the pot whose lid is on the dry well.
-@map saltry_inn unit=20x12 theme=house music=saltry title="The Dry Oar"
+@map saltry_inn unit=20x12 theme=house music=saltry title="The Dry Oar" grey="saltry_hushed"
 @room inn at=0,0 size=2x1
 ########################################
 ########################################

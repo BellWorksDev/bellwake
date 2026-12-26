@@ -1,4 +1,4 @@
-@map saltry unit=20x12 theme=town music=saltry title="Saltry"
+@map saltry unit=20x12 theme=town music=saltry title="Saltry" grey="saltry_hushed"
 @room town at=0,0 size=2x4
 ########################################
 ########################################
@@ -66,8 +66,13 @@ K: tile g=sand f=solid
 + 30,16 door saltry_maud/door id=maud dir=u
 // west gate: shut until Osk is taken
 + 9,18 start
-+ 4,9 prop fence anim=v if="!osk_taken"
-+ 4,10 prop fence anim=v if="!osk_taken"
++ 2,8 prop town_gate_side_n anim=shut solid=8x6 if="!osk_taken"
++ 2,11 prop town_gate_side_s anim=shut solid=8x48 if="!osk_taken"
++ 2,8 prop town_gate_side_n anim=open solid=8x6 if="osk_taken act<14"
++ 2,11 prop town_gate_side_s anim=open solid=8x6 if="osk_taken act<14"
+// from act 14 the leaf is Garrick's bench, only the posts stand
++ 2,8 prop town_gate_side_n anim=gone solid=8x6 if="act>=14"
++ 2,11 prop town_gate_side_s anim=gone solid=8x6 if="act>=14"
 + 5,9 zone road_shut size=1x2 every=1 if="!osk_taken"
 + 8,9 mark road_back
 + 6,8 sign sign_saltry
@@ -194,6 +199,11 @@ K: tile g=sand f=solid
 + 23,38 mark bell_away
 + 19,39 mark pier_mid
 + 19,41 mark pier_end
+// Lantern Cape far out at sea: its light keeps its colour
++ 20,44 prop cape_far solid=0 if="act>=16 act<18"
++ 20,44 prop cape_light solid=0 colour=1 if="act>=16 act<18"
+// The bench from Dorrit's shop (900 brass, from act 11).
++ 23,41 sign pier_bench look=gate_bench solid=28x8 if="pier_bench"
 + 26,39 mark slip_top
 + 32,39 mark goal_sea_cave
 + 18,32 zone osk_drop size=4x1 if="started !clapper_lost"

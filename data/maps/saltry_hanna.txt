@@ -1,6 +1,6 @@
 // Hanna's and Pim's house. While the shutters are closed (osk_taken, before act 7) Hanna stays in; otherwise she stands outside in saltry.txt.
 // Pim is never in here: he is on watch in the lane. What he leaves lying about tells the rest: the map, the chair that lost a leg to his sword, his bed.
-@map saltry_hanna unit=20x12 theme=house music=saltry title="Hanna's house"
+@map saltry_hanna unit=20x12 theme=house music=saltry title="Hanna's house" grey="saltry_hushed"
 @room home at=0,0
 ####################
 ####################
