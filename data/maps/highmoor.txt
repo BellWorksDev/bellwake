@@ -88,7 +88,7 @@ o#......,ooo.,.......o...........,....::....-~~~~...~~~~--##
 + 13,34 gate open="galeworks_unlocked"
 + 13,34 sign galeworks_gate look=none size=2x1 if="!galeworks_unlocked"
 + 17,35 sign sign_works
-// waiting for its map: + 13,33 door galeworks/... id=works dir=u how=hole size=2x1
++ 13,33 door galeworks/out id=works dir=u how=hole size=2x1
 + 10,36 pot drop=brass:10
 + 18,37 pot
 + 9,36 pot

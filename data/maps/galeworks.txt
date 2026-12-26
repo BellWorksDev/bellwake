@@ -1,0 +1,398 @@
+// The Galeworks, the old wind mill on Highmoor: the second long dungeon, 15 rooms. One idea: wind goes only where something lets it.
+// First she shuts it off, then she turns it round, at last she blows back. Found here: the Bellows.
+//   porch   the way in, calm                                            shaft   the middle: two locks, and a chest across a gap
+//   flue    a headwind, and a lever that shuts it          (taught)     ledge   wind from the side along a pit: key       (used)
+//   sacks   Cob goes through a hole to the lever; the plan (used)       cross   one bell, two lanes: one blows, one rests (twisted): key, needle
+//   hoist   the Moorline over the deep, the second lock                 forge   Anvilhead, with gales across the floor    (tested)
+//   bellows the Bellows, and a gap to try them on          (taught)     vanes   a gust turns a vane, the vane lifts a gate (taught)
+//   embers  a fire makes its own wind: blow it out         (used)       lanes   vanes, gap, crate and plate together      (combined)
+//   great   the great key, and the flour slide down into the shaft (the short way home)
+//   ante    rest before the end                                         loft    Gallowind, and Tall Agnes behind it
+// Way: porch, shaft, then flue and ledge or sacks and cross in either order; shaft lock, hoist, lock, forge, bellows, vanes, embers, lanes, great,
+// down into the shaft, ante, loft. Two keys, two locks, either key fits either lock: nothing can be wasted.
+// Wind: force=2 is stronger than her walk (no way through against it), force=1 is weaker (it slows her or pushes her aside). No puzzle needs a distance.
+@map galeworks unit=20x12 theme=d2 music=dungeon2 title="The Galeworks"
+
+@room porch at=1,4
+#########::#########
+#########::#########
+####.....::.....####
+###......::......###
+###..,,..::..,,..###
+###..,,..::..,,..###
+###......::......###
+###......::......###
+####.....::.....####
+######...::...######
+#########::#########
+#########::#########
+// the way out, to the gate at 13,33 on Highmoor
++ 9,11 door highmoor/works id=out dir=d how=edge size=2x1
++ 9,10 start dir=u
++ 9,8 zone galeworks_enter size=2x2
++ 4,3 prop barrel
++ 5,3 prop barrel
++ 15,3 prop shelf anim=jars
++ 4,8 pot
++ 15,8 pot drop=brass:1
+
+@room flue at=0,3
+#########..#########
+#########..#########
+##................##
+##................##
+##................##
+##..................
+##..................
+##................##
+##......,,,,......##
+##......,,,,......##
+####################
+####################
++ 9,0 wind size=2x5 dir=d open="!@flue" force=2
++ 5,4 lever set=@flue
++ 3,2 prop crate anim=iron solid=14x10
++ 16,3 pot drop=heart
++ 16,8 pot
++ 13,8 foe thimble
+
+// the big round shaft of the mill in the middle; flour lies where the slide comes down
+@room shaft at=1,3 size=2x1
+#########..##################..#########
+#########..##################..#########
+##..........;;;;.oooooo...............##
+##..........;;;;.oooooo...............##
+##...............oooooo...............##
+........................................
+........................................
+##...............oooooo...##############
+##...............oooooo...oo.......#####
+##...............oooooo...oo.......#####
+#########..#############################
+#########..#############################
++ 9,1 lock boss=1 id=boss_lock
++ 29,1 lock id=shaft_lock
++ 14,3 mark slide_end
++ 31,8 chest brass:50 id=shaft_chest
++ 3,3 prop shelf anim=jars
++ 5,9 prop barrel
++ 6,9 prop barrel
++ 34,9 prop hay
++ 3,8 pot drop=heart
++ 36,3 pot
++ 25,3 foe thimble
++ 33,5 foe thimble
+
+// wind out of the left wall, and once out of the top wall; between the gusts a calm step to wait on
+@room ledge at=0,2
+####################
+####################
+##................##
+##................##
+##...ooooooooooooo##
+##...ooooooooooooo##
+##...ooooooooooooo##
+##...ooooooooooooo##
+##...ooooooooooooo##
+##................##
+#########..#########
+#########..#########
++ 2,7 wind size=9x2 dir=r force=1
++ 2,4 wind size=9x2 dir=r force=1
++ 9,2 wind size=2x4 dir=d force=1
++ 16,2 chest key id=ledge_key
++ 3,2 pot drop=heart
++ 12,6 foe clatterbat
++ 14,3 foe clatterbat
++ 16,9 pot
+
+// the wind stands in the way up; its lever is behind a wall with a hole for somebody small, and the draught is in there too
+@room sacks at=3,3
+#########..#########
+#########..#########
+##............#...##
+##............#...##
+##............#...##
+..............#...##
+..............#...##
+##............#...##
+##............#...##
+##............#...##
+####################
+####################
++ 9,0 wind size=2x4 dir=d open="!@sacks" force=2
++ 15,4 wind size=3x3 dir=d open="!@sacks" force=1
++ 13,8 crabhole id=sacks_a to=sacks_b
++ 15,8 crabhole id=sacks_b to=sacks_a
++ 16,2 lever set=@sacks
++ 3,2 chest founders_plan id=plan_chest
++ 5,2 prop barrel
++ 6,2 prop barrel
++ 12,2 prop hay
++ 6,8 foe burrback
++ 11,4 foe burrback
++ 3,9 pot drop=heart
++ 4,9 pot
+
+// one bell, two lanes. The bell hangs at the top of the right lane: ring it and the wind changes sides, and carries her down again
+@room cross at=3,2
+####################
+####################
+##......##........##
+##......##........##
+##......##........##
+####..######..######
+####..######..######
+####..######..######
+##................##
+##................##
+#########..#########
+#########..#########
++ 4,4 wind size=2x5 dir=d open="!@cross" force=2
++ 12,4 wind size=2x5 dir=d open="@cross" force=2
++ 10,3 switch set=@cross
++ 6,2 chest key id=cross_key
++ 16,2 chest bell_needle id=needle_chest
++ 14,3 foe draftmoth
++ 3,3 foe thimble
++ 2,9 pot
++ 17,9 pot drop=heart
+
+// the hoist is gone; its hooks are not. A post on each side of the deep
+@room hoist at=2,2
+#########..#########
+#########..#########
+##................##
+##................##
+##oooooooooooooooo##
+##oooooooooooooooo##
+##oooooooooooooooo##
+##oooooooooooooooo##
+##................##
+##................##
+#########..#########
+#########..#########
++ 9,1 lock id=hoist_lock
++ 6,2 post
++ 13,9 post
++ 3,2 prop shelf anim=jars
++ 16,2 pot drop=heart
++ 3,9 pot
++ 11,5 foe clatterbat
++ 14,3 foe thimble
+
+// Anvilhead: gales across the floor, one each way, until it sits down
+@room forge at=2,1
+#########..#########
+#########..#########
+##................##
+##................##
+##......,,,,......##
+##.....,,,,,,.....##
+##.....,,,,,,.....##
+##......,,,,......##
+##................##
+##................##
+#########..#########
+#########..#########
++ 10,5 boss anvilhead mini=1 scene=boss_anvilhead_start if="!anvilhead_done"
++ 2,3 wind size=16x2 dir=r open="!anvilhead_done" force=1
++ 2,7 wind size=16x2 dir=l open="!anvilhead_done" force=1
++ 9,1 gate look=root_gate:shut open="anvilhead_done" id=forge_gate keep=1
++ 10,5 prop anvil if="anvilhead_done"
++ 3,2 pot drop=heart
++ 16,2 pot drop=heart
++ 3,9 pot drop=heart
+
+// the great chest, and a gap of two cells that only its gift gets her over
+@room bellows at=2,0
+####################
+####################
+##............oo..##
+##............oo..##
+##............oo..##
+##....,,,,....oo....
+##....,,,,....oo....
+##............oo..##
+##............oo..##
+##............oo..##
+#########..#########
+#########..#########
++ 8,4 chest bellows id=bellows_chest big=1 scene=galeworks_bellows
++ 3,2 prop shelf anim=jars
++ 12,2 prop barrel
++ 3,9 pot drop=heart
++ 12,9 pot
+
+// the first vane points at the way it opens; the second turns the wind in the lane round
+@room vanes at=3,0
+####################
+####################
+##................##
+##................##
+######..####..######
+........####........
+........####........
+##......####......##
+##......####......##
+##......####......##
+####################
+####################
++ 4,7 vane set=@vane_a to=r
++ 6,4 gate look=root_gate:shut open="@vane_a" id=vane_gate keep=1
++ 14,3 vane set=@vane_b to=d
++ 12,3 wind size=2x4 dir=u open="!@vane_b" force=2
++ 12,3 wind size=2x4 dir=d open="@vane_b" force=1
++ 9,3 foe clatterbat
++ 15,8 foe gloomgull
++ 3,2 pot drop=heart
++ 16,8 pot
++ 3,9 pot
+
+// two fires draw the wind up the stair; a gust puts each out, and then the stair is still
+@room embers at=4,0
+####################
+####################
+##......####......##
+##......####......##
+##......####......##
+...................#
+...................#
+##................##
+##,,............,,##
+##,,,..........,,,##
+#########..#########
+#########..#########
++ 4,2 brazier set=@fire_a lit=1
++ 15,2 brazier set=@fire_b lit=1
++ 3,3 wind size=3x3 dir=d open="@fire_a" force=1
++ 14,3 wind size=3x3 dir=d open="@fire_b" force=1
++ 9,7 wind size=2x5 dir=u open="@fire_a | @fire_b" force=2
++ 6,8 foe draftmoth
++ 13,8 foe draftmoth
++ 2,2 pot
++ 17,2 pot drop=brass:5
++ 2,9 pot drop=heart
++ 17,9 pot
+
+// two gaps to kick over, a crate for the plate, a vane across the second gap, then the crosswind walk
+@room lanes at=4,1 size=1x2
+#########..#########
+#########..#########
+##................##
+##................##
+##................##
+##................##
+##oooooooooooooooo##
+##oooooooooooooooo##
+##..........oo....##
+##..........oo....##
+##..........oo....##
+##..........oo....##
+#########..#########
+#########..#########
+##oooooo....oooooo##
+##oooooo....oooooo##
+##oooooo....oooooo##
+##oooooo....oooooo##
+##oooooo....oooooo##
+##oooooo....oooooo##
+##oooooo....oooooo##
+##oooooo....oooooo##
+#########..#########
+#########..#########
++ 5,10 crate
++ 8,10 plate set=@crate heavy=1
++ 16,9 vane set=@lane to=d
++ 9,13 gate look=root_gate:shut open="@lane @crate" id=lane_gate keep=1
++ 8,15 wind size=4x2 dir=r force=1
++ 8,18 wind size=4x2 dir=l force=1
++ 13,4 foe gloomgull
++ 5,16 foe clatterbat
++ 14,19 foe clatterbat
++ 3,2 pot drop=heart
++ 16,2 pot
++ 2,8 pot drop=heart
++ 17,11 pot drop=brass:5
+
+// the great key, and the flour slide home to the shaft
+@room great at=4,3
+#########..#########
+#########..#########
+##................##
+##................##
+##......,,,,......##
+##.....,,,,,,.....##
+##.....,,,,,,.....##
+##......,,,,...;;.##
+##............;;;;##
+##............;;;;##
+####################
+####################
++ 9,5 chest bosskey id=great_chest big=1 if="clear" keep=1
++ 4,4 foe burrback
++ 15,4 foe burrback
++ 5,8 foe thimble
++ 12,8 foe thimble
++ 15,8 fall galeworks/slide_end look=hollow_root
++ 3,2 pot drop=heart
++ 16,2 pot
++ 2,9 pot drop=heart
+
+// the quiet before the great lock's fight: breath, hearts and the founders' words
+@room ante at=1,2
+#########..#########
+#########..#########
+##................##
+##................##
+##................##
+##......,,,,......##
+##......,,,,......##
+##................##
+##................##
+##................##
+#########..#########
+#########..#########
++ 9,6 retry
++ 7,3 sign galeworks_plaque look=flat_rock
++ 3,3 pot drop=heart
++ 16,3 pot drop=heart
++ 3,8 pot drop=heart
++ 16,8 pot drop=brass:5
+
+// the storm loft: the kite of kites, and Tall Agnes hanging behind it under the high window
+@room loft at=1,0 size=1x2
+####################
+####################
+####............####
+###..............###
+##................##
+##.....======.....##
+##....========....##
+##...==========...##
+##...==========...##
+##...==========...##
+##...==========...##
+##....========....##
+##.....======.....##
+##................##
+##................##
+##................##
+##.......::.......##
+###......::......###
+####.....::.....####
+######...::...######
+########.::.########
+#########::#########
+#########::#########
+#########::#########
++ 10,9 boss gallowind scene=boss_gallowind_start if="!gallowind_rest"
++ 10,3 prop tidebell anim=grey solid=20x8 id=agnes_grey if="!galeworks_done | galewick_grey act<14 | act>=16 act<20"
++ 10,3 prop tidebell solid=20x8 id=agnes_bell if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 10,3 mark agnes
++ 10,5 mark bell_spot
++ 8,5 zone galeworks_ring size=5x2 if="gallowind_rest !galeworks_done"
++ 3,14 pot drop=heart
++ 16,14 pot drop=heart
++ 3,5 pot
++ 16,5 pot

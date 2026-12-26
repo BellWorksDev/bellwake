@@ -130,6 +130,7 @@ cob shock: Somebody's left an anvil out, and it has *feet*!
 : It sits down, quite gently. Out of it comes the smell of hot iron, and a man whistling two notes, over and over.
 cob: He never could remember the third. It'll have driven his wife mad.
 nell: She'd give anything for it now.
+> set anvilhead_done
 
 ## scene boss_gallowind_start
 > music "" 1
@@ -150,6 +151,14 @@ cob: No. So it kept the kites.
 > cam agnes 60
 : Behind them hangs a tall thin bell. Round her lip: *Tall Agnes. For the ones who went a long way up.*
 > cam nell 40
+> set gallowind_rest
+
+## talk galeworks_plaque
+? galeworks_done
+: "THE WIND ONLY BORROWS." Underneath, in fresh chalk and Bodkin's hand: *And today it gave some back.*
+?
+: "THE WIND ONLY BORROWS. We hung Tall Agnes at the top, where the ones who went a long way up can hear her."
+: "If it blows at you, blow back. What flies on the wind must fall on it too, and what has fallen can be struck."
 
 ## scene galeworks_ring
 > music "" 1

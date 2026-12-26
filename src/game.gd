@@ -70,7 +70,15 @@ func put(k: String) -> void:
 func drop(k: String) -> void:
 	if s.flags.erase(k): changed.emit()
 func when(c: String, sig := {}) -> bool: return Cond.ok(c, s, sig)
-func item(k: String) -> bool: return k in s.items
+func item(k: String) -> bool: return k in s.items and not away(k)
+func away(k: String) -> bool: return k == "cob" and s.act >= 15 and not flag("cob_back")      # Vane has him
+func hand(step := 0) -> String:
+	## the item on B: the chosen one, or the next she can use while that one is away ("" = none). step = 1: the one after it
+	var l: Array = s.items
+	var i := l.find(s.item)
+	if i < 0: return ""
+	var can: Array = (l.slice(i) + l.slice(0, i)).filter(func(k: String) -> bool: return not away(k))
+	return can[step % can.size()] if can else ""
 func gear(k: String) -> bool: return k in s.gear
 func worn(k: String) -> bool: return k in s.worn
 

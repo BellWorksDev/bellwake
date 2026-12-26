@@ -30,7 +30,7 @@ func _ready() -> void:
 func reset() -> void:         # a new place or a loaded game: nothing flashes
 	hp = Game.s.hp
 	brass = Game.s.brass
-	item = Game.s.item
+	item = Game.hand()
 	lost = 0; gain = 0; show_b = 0; pop = 0
 	queue_redraw()
 
@@ -41,8 +41,8 @@ func _changed() -> void:
 		lost = 40
 		hp = Game.s.hp
 	if Game.s.brass != brass: show_b = STAY
-	if Game.s.item != item:
-		item = Game.s.item
+	if Game.hand() != item:
+		item = Game.hand()
 		pop = 8
 	queue_redraw()
 

@@ -128,8 +128,8 @@ func _walk() -> void:
 		Ctl.eat("b")
 		pose("idle")
 		if _item(): return
-	if Ctl.just.l and Game.s.items.size() > 1:
-		Game.s.item = Game.s.items[(Game.s.items.find(Game.s.item) + 1) % Game.s.items.size()]
+	if Ctl.just.l and Game.hand(1) != Game.hand():
+		Game.s.item = Game.hand(1)
 		Snd.sfx("menu_move")
 		Game.changed.emit()
 	if pushing > 8 or (shove and moved): pose("push")
@@ -140,7 +140,7 @@ func _walk() -> void:
 
 func _item() -> bool:
 	## B: the chosen item. True when it takes her out of walking
-	match Game.s.item:
+	match Game.hand():
 		"cob": return Cob.start(w)
 		"moorline": return Moorline.start(w)
 	return false

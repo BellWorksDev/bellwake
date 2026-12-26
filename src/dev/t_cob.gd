@@ -99,3 +99,43 @@ func play() -> void:
 	pl.on_hit(Actor.Hit.new("foe", 2, Vector2.RIGHT, 1.0, null))
 	await wait(30)
 	ok(w.cob == null and pl.st == "walk", "she is hit: he is back")
+	await away(a)
+
+func away(hole: Actor) -> void:
+	## Vane has him from act 15 until `cob_back`
+	var items: Array = Game.s.items
+	var none := func(what: String) -> void:
+		await press("b")
+		await wait(4)
+		ok(w.cob == null and pl.st == "walk", what + ": B does not send him")
+	Game.s.items = ["cob"]; Game.s.item = "cob"
+	Game.s.act = 14; Game.changed.emit()
+	ok(Game.item("cob") and Game.hand() == "cob" and m.hud.item == "cob", "act 14: he is there")
+	Game.s.act = 15; Game.changed.emit()
+	ok(not Game.item("cob") and Game.hand() == "" and m.hud.item == "", "act 15: he is gone, nothing on B")
+	pl.p = hole.p + Vector2(0, 14); pl.face = Vector2.UP
+	await wait(3)
+	await none.call("act 15")
+	await press("a")
+	await wait(10)
+	ok(m.talk.busy and w.cob == null, "act 15: the hole has its line")
+	await read()
+	Game.s.items = ["cob", "moorline", "bellows"]
+	Game.s.act = 17; Game.changed.emit()
+	ok(Game.hand() == "moorline" and m.hud.item == "moorline", "act 17: the next item is on B in his place")
+	await press("l")
+	await wait(3)
+	ok(Game.s.item == "bellows" and m.hud.item == "bellows", "L: the one after it")
+	await press("l")
+	await wait(3)
+	ok(Game.hand() == "moorline", "L again: past him")
+	Game.s.items = ["cob", "moorline"]; Game.s.item = "cob"
+	await press("l")
+	await wait(3)
+	ok(Game.hand() == "moorline", "only one left: L changes nothing")
+	Game.s.act = 18; Game.put("cob_back")
+	ok(Game.item("cob") and Game.hand() == "cob" and m.hud.item == "cob", "act 18, won back: he is on B again")
+	await press("b")
+	await wait(4)
+	ok(w.cob != null, "and comes when called")
+	Game.drop("cob_back"); Game.s.act = 0; Game.s.items = items; Game.s.item = "cob"
