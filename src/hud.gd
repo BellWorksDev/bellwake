@@ -1,6 +1,7 @@
 class_name Hud
 extends Node2D
-## Health (chimes, top left), brass (top right, only while it matters) and keys. Lives on Main.ui.
+## Health (chimes, top left), the chosen item with its button (top right), left of it brass (only while it matters)
+## and keys. Lives on Main.ui.
 
 const PER_ROW := 8
 const STAY := 180             # ticks the brass stays after a change
@@ -15,6 +16,8 @@ var gain := 0                 # ticks the chime just filled still hops
 var show_b := 0
 var slide := 0.0              # 0 brass away, 1 fully in
 var beat := 0
+var item := ""               # the item in the slot, "" without one
+var pop := 0                  # ticks the picture still hops after a change
 var ask := false              # menus and shops keep the brass in view
 
 func _init(main: Main) -> void: m = main
@@ -27,7 +30,8 @@ func _ready() -> void:
 func reset() -> void:         # a new place or a loaded game: nothing flashes
 	hp = Game.s.hp
 	brass = Game.s.brass
-	lost = 0; gain = 0; show_b = 0
+	item = Game.s.item
+	lost = 0; gain = 0; show_b = 0; pop = 0
 	queue_redraw()
 
 func _changed() -> void:
@@ -37,6 +41,9 @@ func _changed() -> void:
 		lost = 40
 		hp = Game.s.hp
 	if Game.s.brass != brass: show_b = STAY
+	if Game.s.item != item:
+		item = Game.s.item
+		pop = 8
 	queue_redraw()
 
 func low() -> bool: return Game.s.hp > 0 and Game.s.hp <= 4
@@ -48,6 +55,7 @@ func tick() -> void:
 	if hp < 0: reset()
 	if lost > 0: lost -= 1
 	if gain > 0: gain -= 1
+	if pop > 0: pop -= 1
 	if hp < Game.s.hp and m.t % 4 == 0:
 		hp += 1
 		if hp % 4 == 0 or hp == Game.s.hp: gain = 10; Snd.sfx("chime", -6.0)
@@ -81,6 +89,13 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 			_img("hud", "chime", was, at, Color(1.0, 0.45, 0.4))
 	var x := float(m.view.x) - 6.0
+	if item:
+		var at := Vector2(x - 22, 4)
+		var b := TalkBox.key("b")
+		m.talk.box.frame(self, Rect2(at, Vector2(24, 24)), "slot")
+		Art.draw(self, "icon", item, 0, at + Vector2(4, 4 - (2 if pop > 3 else 0)))
+		m.talk.box.cap(self, Vector2(minf(at.x + 12 - floorf((Art.width(b) + 6) / 2.0), x + 2 - Art.width(b) - 6), 25), b)
+		x -= 27.0
 	if slide > 0.0:
 		var t := str(brass)
 		var y := roundf(lerpf(-14.0, 5.0, slide))

@@ -34,3 +34,22 @@ func walking() -> void:
 	for d: String in ["right", "down", "left", "up"]: await press(d, 50)
 	for i in 3: await press("b", 2); await wait(14)
 	await wait(50)
+
+func boss() -> void:
+	## t_clip boss SHEET: every animation of a big sheet at its own speed, standing in the world, one after the other
+	var sh: String = OS.get_cmdline_user_args()[3]
+	var b := Actor.new()
+	w.add(b, pl.p + Vector2(0, 40))
+	b.fly = true
+	b.skin(sh, Art.S[sh].a.keys()[0])
+	pl.p += Vector2(-60, 40)
+	await wait(30)
+	for n: String in Art.S[sh].a:
+		var d: Dictionary = Art.S[sh].a[n]
+		if float(d.fps) == 0:
+			for i in d.f.size():
+				b.play(n, false, i)
+				await wait(40)
+			continue
+		b.play(n)
+		await wait(ceili(d.f.size() * 60.0 / float(d.fps)) + 24)

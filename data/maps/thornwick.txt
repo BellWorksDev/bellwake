@@ -92,7 +92,7 @@ H: tile g=grass f=solid
 + 16,8 sign nestbox look=none
 // THE YARD UNDER THE LODGE: Cob goes in at the corner, the lever lets Nell in from the south
 + 12,13 crabhole id=lodge_a to=lodge_b
-+ 14,11 crabhole id=lodge_b to=lodge_a
++ 14,12 crabhole id=lodge_b to=lodge_a
 + 16,10 lever set=lodge_latch
 + 14,13 gate open="lodge_latch" id=lodge_gate keep=1
 + 15,11 chest shard big=1 id=shard_4

@@ -579,48 +579,6 @@ def fathom(t, mouth=0, st=0):
     return im
 
 
-def unpoured(t, cold=0, crack=0):
-    c = Clay(80, 80); cx = 40
-    hot = ramp('#d04818', 6, light=1.7); irn = ramp('#686c80', 6); g = ramp('#e0a038', 4)
-    r = irn if cold else hot
-    y = S(t) * 1.5
-    c.cone(cx, 14 + y, 58 + y, 15, 29, 0, r, curve=-.16, bias=0 if cold else .08)
-    c.ball(cx, 15 + y, 0, 15, 10, 14, r, bias=0 if cold else .08)
-    c.group().cone(cx, 56 + y, 64 + y, 29, 33, 2, r)
-    c.group().limb((cx - 5, 7 + y, 0), (cx - 5, 5 + y, 0), 2.4, 2.4, irn); c.limb((cx + 5, 7 + y, 0), (cx + 5, 5 + y, 0), 2.4, 2.4, irn); c.limb((cx - 5, 5 + y, 0), (cx + 5, 5 + y, 0), 2.4, 2.4, irn)
-    if not cold:
-        for i in range(7):
-            x = cx - 27 + i * 9
-            c.limb((x, 62 + y, 3), (x + S(t + i) * 1.5, 70 + S(t * 1 + i * 2) * 4, 3), 3.4, 1.8, hot, bias=.12)
-    for s in (-1, 1):
-        k = S(t + s) * 3
-        c.group().limb((cx + s * 22, 34 + y, 6), (cx + s * 34, 46 + k, 10), 4, 4, r)
-        c.group().ball(cx + s * 34, 50 + k, 12, 5, 5, 5, irn)
-    im = c.render()
-    yy = int(34 + y)
-    for s in (-1, 1):
-        x = cx + s * 9
-        if POSE is not None:
-            for j in (-1, 1):
-                im.line(x + s * 5, yy + 1 + j * 4, x - s * 4, yy + 1, INK, 2)
-            continue
-        im.poly([(x - 6, yy - (3 if s > 0 else -1) - 1), (x + 6, yy - (3 if s < 0 else -1) - 1), (x + 4, yy + 5), (x - 4, yy + 5)], INK)
-        if not cold:
-            im.ellipse(x, yy + 1.5, 2, 2, '#f8f8c0')
-    im.poly([(cx - 12, yy + 11), (cx + 12, yy + 11), (cx + 8, yy + 19), (cx - 8, yy + 19)], INK)
-    if not cold:
-        im.poly([(cx - 9, yy + 14), (cx + 9, yy + 14), (cx + 6, yy + 18), (cx - 6, yy + 18)], '#f8d048')
-    if crack:
-        pts = [(cx - 14, 16), (cx - 8, 24), (cx - 15, 32), (cx - 5, 40), (cx - 12, 52), (cx - 6, 62)]
-        if crack > 1:
-            pts2 = [(cx + 6, 12), (cx + 14, 26), (cx + 8, 38), (cx + 18, 48), (cx + 12, 62)]
-            for a, b in zip(pts2, pts2[1:]):
-                im.line(*a, *b, INK, 2)
-        for a, b in zip(pts, pts[1:]):
-            im.line(*a, *b, INK, 2); im.line(a[0] + 1, a[1], b[0] + 1, b[1], '#f88830')
-    return im
-
-
 def coat(t, bells=6, mouth=0, pose=0, bare=0):
     """Vane wearing the Lull"""
     W_, H_ = 144, 120
@@ -765,9 +723,6 @@ def build():
                         'hurt': hurt(lambda: fern(0)), 'die': wilt(lambda: fern(0))})
     sheet('clatterbat', {'idle': (12, [bat(t) for t in T]),
                          'hurt': hurt(lambda: bat(0)), 'die': flop(lambda: bat(0), z=.85)})
-    sheet('unpoured', keep({'idle': (5, [unpoured(t) for t in T]), 'cold': (0, [unpoured(0, 1, 0), unpoured(0, 1, 1), unpoured(0, 1, 2)])}, {
-                       'hurt': hurt(lambda: unpoured(0, 1, 1)),
-                       'die': smash(lambda: unpoured(0, 1, 2), *[ramp('#686c80', 6)[:5]] * 3, ramp('#d04818', 6, light=1.7)[:4], *[ramp('#686c80', 6)[:4]] * 3, n=26, size=12, rx=30, hop=10, ks=BIG)}))
     sheet('coat', {'idle': (4, [coat(t) for t in T]), 'raise': (4, [coat(t, pose=1, mouth=1) for t in T[:2]]), 'slam': (0, [coat(0, pose=2, mouth=1)]),
                    'hurt': hurt(lambda: coat(0, mouth=1), .6),
                    'die': (7, [posed(lambda: coat(0, mouth=1), sx=.98, sy=.9)] + [posed(lambda: coat(a, bare=1), sx=x, sy=y) for a, x, y in ((0, .97, .85), (1, .97, .6), (2, .98, .38), (3, 1, .2))])})

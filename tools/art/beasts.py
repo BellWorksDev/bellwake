@@ -649,13 +649,13 @@ UNPOURED = {'1': '#fff4b8', '2': '#ffc850', '3': '#f08830', '4': '#c84c24', '5':
 SET = dict(zip('12345', 'wxyzu'))  # the same metal, gone cold
 
 
-def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=None, shut=0, glow=0):
+def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=None, shut=0, glow=0, off=0, piv=0, low=0):
     """a bell cast from stolen voices, turned out of its mould too early: soft glowing metal that slumps, the broken clay still on its shoulders, small singing faces in its skirt.
-    arms: 0 hanging .. 1 raised (left, right); op: the big mouth; sing: the small ones; cool: how far up the salt has set it (1: a true bell, grey and stiff); crack 0..2; glow: light in the cracks"""
+    arms: 0 hanging .. 1 raised (left, right); op: the big mouth; sing: the small ones; cool: how far up the salt has set it (1: a true bell, grey and stiff); crack 0..2; glow: light in the cracks; off, piv, low: a half that tips aside (moved by off, turned about piv, sunk by low)"""
     p = Pic(124, 100, UNPOURED, {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'm': 'o', 'n': 'k', 'o': 'k', 'w': 'z', 'x': 'u', 'y': 'u', 'z': 'k', 'u': 'k'})
     st, s2 = S(t), S(t - 1); hard = cool >= 1
     if hard: st = s2 = 0
-    p.at(62, 88); ps = ps or (1, 1, 0); p.pose(62, 88, ps[0], ps[1], ps[2] + lean)
+    p.at(62 + off, 88 + low); ps = ps or (1, 1, 0); p.pose(62 + off + piv, 88 + low, ps[0], ps[1], ps[2] + lean)
     b = st * 1.1
     # the mould behind: two halves of burnt clay, broken open, with an iron band
     for i, q in ((-1, ((-31, -22), (-34, -46), (-31, -66, 1), (-25, -62, 1), (-22, -74, 1), (-15, -70, 1), (-10, -30))), (1, ((32, -20), (35, -42), (33, -58, 1), (27, -55, 1), (25, -68, 1), (19, -64, 1), (10, -30)))):
@@ -674,8 +674,8 @@ def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=N
             l += 0 if hard else S(t + u) * 1.1; p.stroke('5', P((x + u * .6, y), (x + u * 1.15, y + v * l)), 6, 4.2); p.stroke('3' if u < 4 else '4', P((x + u * .6, y), (x + u * 1.15, y + v * l)), 4.2, 2.4)
         g = p.fill('3', P((x - 6.4, y), (x - 4, y - 5), (x + 3, y - 5.4), (x + 6.4, y), (x + 4, y + 4.6), (x - 4, y + 4.6))); p.fill('4', P((x + 1, y + 6), (x + 3.4, y - 6), (x + 8, y - 5), (x + 8, y + 6)), g); p.stroke('2', P((x - 4, y + 1), (x - 3, y - 3), (x + 1, y - 3.6)), 1.8, 1.2, g)
     arm(-1, arms[0]); arm(1, arms[1])
-    # crown: the loops a bell hangs by
-    for q in (((-8, -74), (-9, -81), (-3, -83), (-2, -76)), ((8, -74), (9, -81), (3, -83), (2, -76))): p.stroke('5', P(*[(x, y + b) for x, y in q]), 5, 5); p.stroke('3' if q[0][0] < 0 else '4', P(*[(x, y + b) for x, y in q]), 2.6, 2.6)
+    # crown: the loop a bell hangs by
+    q = P((-8, -73 + b), (-7.4, -80 + b), (0, -83 + b), (7.4, -80 + b), (8, -73 + b)); p.stroke('5', q, 5.4, 5.4); p.stroke('3', q, 3.4, 3.4); p.stroke('4', P((3, -81.6 + b), (7.6, -79 + b), (8.4, -73 + b)), 2, 2.4); p.stroke('1', P((-6.8, -78 + b), (-4, -81.4 + b), (0, -82.6 + b)), 1, 1)
     # the body
     top = lambda e: [(x, y + b * (y < -20)) for x, y in ((-28 - e, -22), (-21.4 - e, -40), (-20 - e, -58), (-15 - e, -70), (-7, -76 - e), (7, -76 - e), (15 + e, -70), (20 + e, -58), (21.4 + e, -40), (28 + e, -22))]
     if hard: rim = lambda e: [(35 + e, -9), (41 + e, -4), (41 + e, 1 + e), (20, 4 + e), (-20, 4 + e), (-41 - e, 1 + e), (-41 - e, -4), (-35 - e, -9)]
@@ -692,12 +692,14 @@ def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=N
         for x in (-38, -19, 3): p.stroke('1', P((x - 3, 1.4), (x, 3), (x + 3, 1.8)), 1.2, 1, k)
 
     def face(x, y, i):
-        """one of the voices: two shut eyes and a mouth that sings"""
-        o = 1 if hard else max(0, min(2, round(sing * 2 + (.9 + S(t + i)) * .7))); x, y = round(x), round(y)
-        p.fill('3' if i > 1 else '2', P((x - 5, y - 1), (x - 3, y - 5), (x + 3, y - 5), (x + 5, y - 1), (x + 3, y + 6), (x - 3, y + 6)), k); p.stroke('5' if i > 1 else '4', P((x + 5, y - 2), (x + 3.6, y + 5), (x - 2, y + 6.6)), 1.3, 1, k)
-        p.rows(x - 4, y - 2, ['5.5.5.5', '.5...5.'] if not hard else ['55...55', '.......'])
-        p.rows(x - 2, y + 2, [['.kk.', '....'], ['.kk.', 'kkkk', '.kk.'], ['.kk.', 'kkkk', 'k55k', '.55.']][o])
-    face(-27, -12, 0); face(1, -15, 1); face(26, -13, 2)
+        """one of the voices: a round sleeping face pressed into the metal, singing"""
+        o = 0 if hard else max(0, min(2, round(sing * 2 + (.9 + S(t + i)) * .7)))
+        q = lambda e: P((x - 7 - e, y - 1), (x - 5 - e, y - 6.4 - e), (x, y - 8 - e), (x + 5 + e, y - 6.4 - e), (x + 7 + e, y - 1), (x + 5 + e, y + 5), (x, y + 8.4 + e), (x - 5 - e, y + 5))
+        p.fill('5' if i > 1 else '4', q(1.1), k); g = p.fill('3' if i > 1 else '2', q(0), k); p.fill('4' if i > 1 else '3', P((x + 2, y + 9), (x + 4, y), (x + 2.6, y - 9), (x + 10, y - 8), (x + 10, y + 9)), g)
+        p.stroke('2' if i > 1 else '1', P((x - 5, y - 2.4), (x - 3.4, y - 5.4), (x, y - 6.6)), 1.2, 1, g)
+        x, y = round(x), round(y)
+        p.rows(x - 5, y - 2, ['5..5..5..5', '.55....55.']); p.rows(x - 2, y + 2, [['.55.', '.55.'], ['.kk.', 'kkkk', '.kk.'], ['.kk.', 'kkkk', 'kkkk', '.55.']][o])
+    face(-26, -9, 0); face(1, -7, 1); face(26, -9, 2)
     # the great face: brows that run down like wax, white-hot eyes, a mouth with strings of metal
     Y = -50 + b
     for i in (-1, 1):
@@ -721,7 +723,7 @@ def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=N
         if not hard: r = (yy > line) & (yy <= line + 2) & np.isin(old, list('12345')); p.a[r] = 'w'
         if hard:  # salt that stayed in the folds
             for x, y in ((-38, 1), (-33, 2), (-30, 1), (-12, 2), (9, 2), (12, 2), (31, 1), (-13, -75), (4, -77), (-24, -28), (23, -36), (-44, -26), (41, -27)): p.rows(x, y, ['.w.', 'www'])
-    C = ((-9, -77), (-4, -69), (-12, -62), (-3, -55), (-7, -46), (3, -38), (-4, -28), (6, -20), (1, -10), (5, 5))
+    C = CRACK
     if crack:
         n = 6 if crack < 2 else len(C); z = P(*[(*c, 1) for c in C[:n]]); f = '1' if glow else '3'
         p.stroke('k', z, 3 if crack < 2 else 4.6, 2 if crack < 2 else 4); p.stroke(f, z, 1, .8 if crack < 2 else 1.6)
@@ -730,15 +732,75 @@ def unpoured(t=0, arms=(0., 0.), op=.5, sing=0., cool=0., crack=0, lean=0., ps=N
     return p
 
 
+CRACK = ((-9, -77), (-4, -69), (-12, -62), (-3, -55), (-7, -46), (3, -38), (-4, -28), (6, -20), (1, -10), (5, 5))  # the line the bell breaks along
+
+
+def voice(p, x, y, s=1., i=0):
+    """a freed voice: a small bright head with a tail that waves, drifting up"""
+    d = 1 if i % 2 else -1
+    p.stroke('3', P((x, y), (x + d * 3.6 * s, y + 7 * s), (x - d * 2 * s, y + 13 * s), (x + d * 2.4 * s, y + 19 * s)), 7 * s, 1); p.stroke('2', P((x, y), (x + d * 3 * s, y + 7 * s), (x - d * 1.6 * s, y + 13 * s)), 5 * s, 1)
+    o = lambda e: P((x - 4.4 * s - e, y), (x, y - 5 * s - e), (x + 4.4 * s + e, y), (x, y + 4.6 * s + e)); p.fill('3', o(.9)); p.fill('1', o(0))
+    if s > .8: p.rows(round(x) - 3, round(y) - 1, ['4.4.4.4' if s > 1.3 else '.4...4.', '...5...', '...5...'])
+
+
+def unpoured_end(k):
+    """0, 1: the halves part and tip aside, light between them; 2, 3: the heap of shards, the voices leave"""
+    p = Pic(124, 100, UNPOURED, {'1': '3', '2': '4', '3': '5', '4': '5', '5': 'k', 'm': 'o', 'n': 'k', 'o': 'k', 'w': 'z', 'x': 'u', 'y': 'u', 'z': 'k', 'u': 'k'}); p.at(62, 88)
+    if k < 2:
+        import numpy as np
+        a, o = ((.06, 1), (.24, 4))[k]
+        for c, e in (('3', 2.4), ('2', 0), ('1', -2.6)):  # light in tongues, brightest in the middle
+            if k == 0: p.fill(c, P((-6 - e, 1), (-6 - e, -40), (-13 - e, -62), (-11, -80 - e, 1), (-4, -66), (2, -75 - e, 1), (2 + e, -44), (8 + e, -22), (7 + e, 1)))
+            else: p.fill(c, P((-10 - e, 1), (-9 - e, -22), (-19 - e, -46), (-20, -62 - e, 1), (-9, -44), (-1, -56 - e, 1), (6, -42), (16, -60 - e, 1), (17 + e, -42), (9 + e, -20), (11 + e, 1)))
+        top = (-81.4, -75.4)[k]
+        for i in (-1, 1):
+            h = unpoured(0, cool=1, crack=1, lean=i * a, off=i * o, piv=i * 38, shut=1, op=.7)
+            side = h.mask(P(*[(*c, 1) for c in CRACK], (5, 30, 1), (i * 90, 30, 1), (i * 90, top, 1), (-9, top, 1)))
+            m = side & (h.a != ' '); m[92:] = False  # what turns under the floor is out of sight
+            p.a[m] = h.a[m]; p.safe[m] = h.safe[m]
+            c = m & ~np.roll(side, i, 1); p.a[c] = 'z'  # the broken edge, thick metal
+            c = m & side & ~np.roll(side, 2 * i, 1); p.a[c] = 'z'
+        x, y = ((-24, -1), (0, 0))[k]  # the crown loop breaks off
+        q = P((38 + x, -66 + y), (34 + x, -74 + y), (41 + x, -80 + y), (49 + x, -76 + y), (48 + x, -68 + y)); p.stroke('u', q, 6, 6); p.stroke('y', q, 4, 4); p.stroke('w', P((35 + x, -73 + y), (40 + x, -78.4 + y), (45 + x, -77.6 + y)), 1.2, 1)
+        for i, q in enumerate((((-3, -50), (3, -30)), ((-9, -66), (2, -50), (10, -70)))[k]): voice(p, *q, 1., i)
+        return p
+    # the heap: the rim lies broken, plates of the wall on it, clay behind
+    p.fill('n', P((-44, 2), (-40, -14, 1), (-30, -20, 1), (-22, -12, 1), (-12, -24, 1), (-2, -16), (0, 2))); p.fill('m', P((-42, 2), (-38, -12), (-31, -18), (-32, -6), (-34, 2)))
+    p.fill('o', P((8, 2), (14, -18, 1), (24, -24, 1), (30, -14, 1), (40, -16, 1), (45, 2)))
+
+    def plate(q, l, c='x', d='z'):
+        """a piece of the bell's wall: lit upper edge, dark broken side"""
+        p.fill('u', P(*[(x + 1, y + 2.6, *z) for x, y, *z in q])); m = p.fill(c, P(*q)); p.stroke(d, P(*l[0]), 3.4, 2, m); p.stroke('w', P(*l[1]), 1.6, 1, m); return m
+    plate(((-30, 0, 1), (-26, -16, 1), (-14, -25), (-2, -23, 1), (-5, -15, 1), (1, -10, 1), (-6, 0, 1)), (((-8, 0), (0, -10), (-4, -16)), ((-26, -13), (-15, -22), (-4, -21))))
+    plate(((4, 0, 1), (1, -12, 1), (8, -17, 1), (11, -27, 1), (24, -22), (32, -8), (33, 0, 1)), (((33, 0), (29, -10), (22, -20)), ((4, -11), (11, -17), (14, -24))), 'y')
+    # the crown loop has rolled aside
+    q = P((38, 2), (35, -6), (41, -11), (48, -7), (47, 2)); p.stroke('u', q, 6, 6); p.stroke('y', q, 4, 4); p.stroke('w', P((36, -5), (40, -9.6), (44, -9.6)), 1.2, 1)
+    # one face of the skirt, asleep and silent
+    m = plate(((-19, 5, 1), (-20, -8), (-12, -14), (-2, -12), (3, -5, 1), (0, 5, 1)), (((-1, 6), (3, -4), (-2, -11)), ((-18, -6), (-12, -12), (-5, -11.6))))
+    p.rows(-14, -6, ['u..u..u..u', '.uu....uu.', '..........', '..........', '....uu....'])
+    # the rim in two bent pieces
+    for q, l in ((((-50, 1), (-44, -5), (-30, -3), (-20, 1, 1), (-23, 6, 1), (-38, 5), (-49, 5)), ((-47, 0), (-42, -3.4), (-31, -1.4))), (((6, 6, 1), (4, 1, 1), (18, -3), (34, 0), (40, 5, 1), (24, 6)), ((8, 2), (18, -1.2), (32, 1)))):
+        p.fill('u', P(*[(x, y + 1.4, *z) for x, y, *z in q])); m = p.fill('y', P(*q)); p.stroke('w', P(*l), 1.6, 1, m)
+    for x, y, r in ((-55, 3, ['.x.', 'xyy', 'yzz']), (-3, 4, ['.w..', 'xxy.', 'yyzz']), (52, 4, ['xy', 'yz']), (-39, -23, ['.m', 'mn'])): p.rows(x, y, r)
+    if k == 2:
+        p.stroke('3', P((-1, -14), (3, -11), (2, -4)), 2, 1.4); p.stroke('1', P((-1, -14), (3, -11), (2, -5)), 1, 1)
+        for i, (x, y) in enumerate(((-22, -58), (3, -44), (25, -64))): voice(p, x, y, 1.1, i)
+    if k == 3:
+        for i, (x, y) in enumerate(((-28, -79), (6, -68), (33, -81))): voice(p, x, y, .7, i + 1)
+    return p
+
+
 def b_unpoured():
     g = lambda *a, **k: unpoured(*a, **k).tidy().edge('k').out()
     sheet('unpoured', {'idle': (5, [g(t) for t in range(4)]), 'spit': (8, [g(0, op=.1, ps=(1.05, .93, 0)), g(1, op=1.3, sing=1, ps=(.97, 1.03, 0))]),
                        'slam': (7, [g(0, (.6, .6), .2), g(1, (1, 1), 1, 1), g(2, (.1, .1), 1.1, ps=(1.05, .93, 0))]), 'cooling': (8, [g(1, cool=.25, shut=1), g(2, cool=.5, op=.9, shut=1), g(3, cool=.78, op=.8, shut=1)]),
-                       'cold': (0, [g(0, cool=1), g(0, cool=1, crack=1), g(0, cool=1, crack=2, glow=1)])}, 62, 88)
+                       'cold': (0, [g(0, cool=1), g(0, cool=1, crack=1), g(0, cool=1, crack=2, glow=1)]),
+                       'hurt': (12, [g(0, cool=1, crack=1, shut=1, op=.9, ps=(1.04, .95, -.05)), g(0, cool=1, crack=1, shut=1, op=.3, ps=(.98, 1.01, .04))]),
+                       'die': (10, [g(0, cool=1, crack=2, glow=1, op=1.1, shut=1, ps=(1.03, .96, 0)), g(0, cool=1, crack=2, glow=1, op=1.2, shut=1, ps=(.98, 1.01, -.03)), *[unpoured_end(k).tidy().edge('k').out() for k in range(4)]])}, 62, 88)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
-DRAFT = {'unpoured': b_unpoured}  # begun, built only when named
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+DRAFT = {}  # begun, built only when named
 
 
 def build(names=None):
