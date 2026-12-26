@@ -24,6 +24,9 @@ static func make(k: String, en := {}) -> Actor:
 		"crackwall": return Crackwall.new()
 		"crabhole": return Crabhole.new()
 		"pot", "bush": return Pot.new()
+		"post": return Post.new()
+		"sounding": return Sounding.new()
+		"tune": return Tune.new()
 	return Thing.new() if Maps.kind(k) else null
 
 static func find(en: Dictionary) -> Array:
@@ -673,3 +676,167 @@ class Crackwall extends Hollow:
 	## a wall with a gap in it, rubble at its foot: only a blast (a hit of the kind "burst", from the burstfish) opens it, for good
 	func face() -> String: return "crackwall"
 	func opens(h: Hit) -> bool: return h.kind == "burst"
+
+
+class Post extends Thing:
+	## what the tip of the Moorline catches on. A blow of the clapper only knocks on the wood
+	var shiver := 0
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "line" and h.kind != "clapper": return false
+		shiver = 10
+		Snd.sfx("line_hit" if h.kind == "line" else "step_boards", 0.0, 1.0 if h.kind == "line" else 0.7)
+		return true
+	func tick() -> void:
+		if shiver == 0: return
+		shiver -= 1
+		pic.x = [0, 1, 0, -1][shiver / 2 % 4]
+
+
+class Sounding extends Thing:
+	## a stone that sings when a blow or a Toll reaches it. With set= it stays lit (for time= ticks, if given) and sends; with n= it
+	## has a note of its own and belongs to the Tune of its room
+	const NOTE := [0, 5, 2, 0, 7, 9]             # n=1..5 are D B A E F#, in half steps above the lowest, A
+	const RISE := [0, 2, 5, 7, 9]                # those without n: the more of them are lit, the higher
+	var n := 0
+	var glow := 0
+	var shiver := 0
+	var kept := false                            # what it opens is open for good: it stays lit
+	func setup() -> void:
+		super()
+		n = int(e.get("n", 0))
+	func tune() -> Tune:
+		for a in w.acts:
+			if a is Tune and a.room == room and not a.gone: return a
+		return null
+	func lit() -> bool: return on or glow > 0 or kept
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "clapper" or Main.me.talk.busy: return false
+		ring()
+		return true
+	func on_toll(from: Vector2) -> void:
+		if Main.me.talk.busy: return
+		if n and tune():                         # a Toll reaches several of them: only the nearest answers
+			for a in w.acts:
+				if a is Sounding and a.n and a != self and a.room == room and a.p.distance_squared_to(from) < p.distance_squared_to(from): return
+		ring()
+	func ring() -> void:
+		sing()
+		if e.has("set") and not kept: send(true)
+		var t := tune() if n else null
+		if t: t.heard(n)
+	func sing(db := 0.0, light := 40) -> void:
+		var k: int = NOTE[clampi(n, 0, 5)]
+		if not n:
+			var m := 0
+			for a in w.acts:
+				if a is Sounding and a != self and a.room == room and a.on and a.e.get("set", "") == e.get("set", ""): m += 1
+			k = RISE[mini(m, 4)]
+		Snd.sfx("stone", db, 2.0 ** (k / 12.0))
+		glow = light
+		shiver = 8
+		var f := Fx.Wave.new()
+		w.add(f, p + Vector2(0, 1))
+		f.z = 12
+		face()
+	func face() -> void:
+		var a := "lit" if lit() else "off"
+		if on and left and left < 60 and left / 6 % 2: a = "off"      # about to go out
+		if an != a: play(a)
+	func on_send(v: bool) -> void:
+		if not v and not kept: Snd.sfx("stone", -8.0, 0.5)
+	func tick() -> void:
+		if glow: glow -= 1
+		if shiver:
+			shiver -= 1
+			pic.x = [0, 1, 0, -1][shiver / 2 % 4]
+		if e.has("set") and not kept and w.t % 10 == 0:
+			for a in w.acts:
+				if a.room == room and a.opened and a.e.has("keep") and e.set in a.e.get("open", ""): kept = true
+		if on and left and not kept and w.t % (15 if left < 60 else 30) == 0: Snd.sfx("tick", -6.0)
+		face()
+
+
+class Tune extends Thing:
+	## the stones of the room (n=) hum notes= to her, with light, and she rings it back. A wrong stone, and they hum it again
+	const NEAR := 56.0
+	const STEP := 34
+	const AGAIN := 600
+	var notes: Array[int] = []
+	var hum := -1                 # the next note they hum; -1: they listen
+	var beat := 0
+	var pause := 60
+	var want := 0                 # how many she has right
+	var last := 0
+	var since := 999
+	var ending := 0
+	var low := false              # the music steps back while they hum
+	func setup() -> void:
+		super()
+		for x: String in str(e.notes).split(" ", false): notes.append(int(x))
+	func stones() -> Array[Sounding]:
+		var o: Array[Sounding] = []
+		for a in w.acts:
+			if a is Sounding and a.n and a.room == room and not a.gone: o.append(a)
+		return o
+	func near() -> bool:
+		var r := Rect2(p, Vector2.ZERO)
+		for s in stones(): r = r.expand(s.p)
+		return r.grow(NEAR).has_point(w.pl.p)
+	func hush() -> void:
+		hum = -1
+		if low and not Main.me.talk.busy: Snd.duck(false)       # somebody who speaks lets the music come back himself
+		low = false
+	func _exit_tree() -> void: hush()
+	func tick() -> void:
+		since += 1
+		if on: return
+		if Main.me.talk.busy:
+			hush()
+			pause = maxi(pause, 60)
+			return
+		if ending:
+			ending -= 1
+			if ending == 0: send(true)
+			return
+		if not near():
+			hush()
+			want = 0
+			pause = 60
+		elif hum < 0:
+			pause -= 1
+			if pause <= 0:
+				hum = 0
+				beat = 0
+				want = 0
+				low = true
+				Snd.duck(true)
+		elif beat > 0: beat -= 1
+		elif hum < notes.size():
+			for s in stones():
+				if s.n == notes[hum]: s.sing(-4.0, 26)
+			hum += 1
+			beat = STEP
+		else:
+			hush()
+			pause = AGAIN
+	func heard(n: int) -> void:
+		if on or ending: return
+		hush()
+		var again := n == last and since < 90
+		last = n
+		since = 0
+		pause = AGAIN
+		if n == notes[want]:
+			want += 1
+			if want == notes.size():
+				ending = 40
+				Snd.jingle("j_secret")
+				for s in stones(): s.glow = 90
+		elif not again:                          # the same stone struck twice in a hurry is forgiven
+			want = 0
+			last = 0
+			pause = 70
+			Snd.sfx("menu_no")
+			for s in stones():
+				s.glow = 0
+				s.shiver = 16

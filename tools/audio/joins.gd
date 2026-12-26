@@ -6,7 +6,7 @@ func _init():
 	var d=JSON.parse_string(FileAccess.get_file_as_string("res://audio/loops.json"))
 	var rate=int(AudioServer.get_mix_rate()); var n=0
 	for k in d:
-		if not d[k].loop: continue
+		if not d[k].loop or not ResourceLoader.exists("res://audio/music/"+k+".ogg"): continue
 		var s=load("res://audio/music/"+k+".ogg"); s.loop=true; s.loop_offset=d[k].loop_start
 		var a=s.instantiate_playback(); a.start(s.get_length()-20.0)
 		var f=FileAccess.open(out+"/"+k+".raw",FileAccess.WRITE); var left=rate*40

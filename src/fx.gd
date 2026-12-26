@@ -78,3 +78,18 @@ class Bit extends Actor:              # a piece that flies off, falls, hops once
 			v *= 0.5 if hops == 1 else 0.0
 		visible = at < 40 or at % 4 < 2
 		if at > 56: remove()
+
+class Wave extends Actor:             # the sound of a stone made visible: small rings that widen from it and touch nothing
+	var c := Color("fff6c8")
+	func tick() -> void:
+		at += 1
+		if at > 26: remove()
+		queue_redraw()
+	func _draw() -> void:
+		for k in 2:
+			var q := (at - k * 8) * 1.1
+			if q < 5 or q > 22: continue
+			var m := int(q * 2.4)
+			for i in m:
+				if i % 6 < (4 if q < 15 else 2):
+					draw_rect(Rect2((Vector2.from_angle(TAU * i / m) * Vector2(q, q * 0.7)).round(), Vector2(2, 1)), c)

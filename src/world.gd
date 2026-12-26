@@ -118,6 +118,8 @@ func file(a: Actor) -> void:
 			a.keys.append(k)
 
 func key(en: Dictionary) -> String:
+	# zones may lie on one another, each with its own scene
+	if en.k == "zone" and not en.has("id"): return "%s/zone@%d,%d/%s" % [map.id, en.x, en.y, en.a]
 	return "%s/%s" % [map.id, en.id] if en.has("id") else "%s/%s@%d,%d" % [map.id, en.k, en.x, en.y]
 
 func spawn(en: Dictionary, r: Maps.Room, n: int) -> void:

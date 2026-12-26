@@ -3,6 +3,7 @@ Options: --check  only analyse the scores, write nothing     --stems  print per-
 """
 import json
 import os
+import struct
 import subprocess
 import sys
 import time
@@ -45,7 +46,12 @@ def one(job):
     x = sfx.make(name)
     with wave.open(f'{ROOT}/sfx/{name}.wav', 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sfx.SR); w.writeframes((x * 32767).round().astype('<i2').tobytes())
-    return name, dict(loop=False, loop_start=0.0, length=round(len(x) / sfx.SR, 4), bpm=0), f'{name:14s} {len(x) / sfx.SR:.2f}s'
+    go = name in sfx.LOOP
+    if go:                                         # tell the game's import where it runs round: a 'smpl' chunk over the whole sound
+        with open(f'{ROOT}/sfx/{name}.wav', 'r+b') as h:
+            h.seek(0, 2); h.write(b'smpl' + struct.pack('<16I', 60, 0, 0, round(1e9 / sfx.SR), 60, 0, 0, 0, 1, 0, 0, 0, 0, len(x) - 1, 0, 0))
+            z = h.tell(); h.seek(4); h.write(struct.pack('<I', z - 8))
+    return name, dict(loop=go, loop_start=0.0, length=round(len(x) / sfx.SR, 4), bpm=0), f'{name:14s} {len(x) / sfx.SR:.2f}s'
 
 
 def main(argv):

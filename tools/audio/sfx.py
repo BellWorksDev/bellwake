@@ -10,9 +10,14 @@ ALL = {}                       # name -> (function, level): level = loudness of 
 BIG, MID, LOW, TINY = -13., -17., -21., -25.
 
 
-def fx(level=MID, tail=0.):
+LOOP = {}                      # name -> length in seconds, for the few effects that run round without a seam
+
+
+def fx(level=MID, tail=0., loop=0.):
     def d(f):
         ALL[f.__name__.rstrip('_')] = (f, level, tail)
+        if loop:
+            LOOP[f.__name__.rstrip('_')] = loop
         return f
     return d
 
@@ -117,7 +122,23 @@ def short(x, tau, hold=.03):
     t = np.arange(len(x)) / FS; y = x * np.exp(-np.maximum(0, t - hold) / tau); return y[:int((hold + 6 * tau) * FS)]
 
 
+def _round(name):
+    """An effect that runs for ever: whatever rings past its end is laid over its beginning, and the filters and the
+    resampler see it three times over, so the middle copy has no seam. Not trimmed, not faded."""
+    f, level, tail = ALL[name]; n = round(LOOP[name] * FS); m = round(LOOP[name] * SR)
+    x = np.asarray(f(), float); x = np.concatenate([x, np.zeros(int((tail + .2) * FS))])
+    if tail:
+        x = S.reverb(np.stack([x, x], 1), min(.6, tail)).mean(1)
+    x = np.concatenate([x, np.zeros(-len(x) % n)]).reshape(-1, n).sum(0)
+    y = resample_poly(S.treble(np.tile(x, 3)[:, None], .6)[:, 0], 441, 640)[m:2 * m]
+    k = np.tile(S.kweight(np.tile(y, 2), SR)[m:] ** 2, 2); w = int(.08 * SR); c = np.concatenate([[0], np.cumsum(k)])
+    y = y * 10 ** ((level - 10 * np.log10(np.max(c[w:] - c[:-w]) / w) - (-.691)) / 20); pk = np.max(np.abs(y))
+    return np.round(y / pk * 127) / 127 * pk
+
+
 def make(name):
+    if name in LOOP:
+        return _round(name)
     f, level, tail = ALL[name]; x = np.asarray(f(), float); x = x / np.max(np.abs(x))
     if tail:
         x = np.concatenate([x, np.zeros(int(tail * FS))]); x = S.reverb(np.stack([x, x], 1), min(.6, tail)).mean(1)
@@ -941,3 +962,86 @@ def mirror():
 def spark():
     # the Ember ribbon throws a spark on the third swing
     return mix(osc('sq12', [(0, 700), (.05, 1900), (.22, 900)], .22, (60, 40)) * env(.22, .002, .08) * .4, nz(.26, [(0, 5200), (.26, 1400)], 1.2, seed='sp') * env(.26, .001, .08) * .9)
+
+
+# ---- Thornwick: the singing mushrooms ------------------------------------------------------------------------
+
+def _sung(m, d, glide, formants, vib, breath, seed):
+    """A small throat: a rich reed through three fixed mouth resonances, so the vowel stays while the note moves."""
+    f = [(t, S.hz(m) * 2 ** (c / 12)) for t, c in glide]
+    src = osc('saw', f, d, vib) * .7 + osc('sq25', f, d, vib) * .3
+    y = sum(S._f(src, FS, 'band', (c * .84, c * 1.19)) * g for c, g in formants)
+    y = y / np.sqrt(np.mean(y ** 2)) * .3
+    return y + nz(d, formants[1][0], 2, seed=seed) * breath
+
+
+@fx(LOW, .5)
+def singcap_high():
+    # the tall blue one: a clear "ee", scooped up into the note, then held; two rounds of its picture
+    d = 1.1; t = T(d)
+    y = _sung(83, d, [(0, -3), (.09, 0), (d, 0)], [(1000, 1.), (2050, .6), (3100, .4)], (14, 5.6), .02, 'sh')
+    y = y + osc('sin', S.hz(83), d, (14, 5.6)) * .12
+    return y * env(d, .03, None, 0, .3) * (.8 + .2 * np.exp(-t / .2))
+
+
+@fx(LOW, .5)
+def singcap_low():
+    # the squat plum one: a round "oh" that sinks into the note; its body is in the overtones, which a phone can play
+    d = 1.1; t = T(d)
+    y = _sung(55, d, [(0, 2.5), (.2, 0), (.8, 0), (d, -1.5)], [(480, 1.), (880, .9), (1900, .22)], (16, 3.4), .02, 'sl')
+    return y * env(d, .06, None, 0, .32) * (.8 + .2 * np.exp(-t / .25))
+
+
+# ---- the mill, the crow, the scarecrow -----------------------------------------------------------------------
+
+@fx(TINY, .3, 8.)
+def mill_wheel():
+    # one turn of the wheel in props.gd: a board goes in every second, the heavy pale one at 1.17 s; loops
+    L = []; r = S.rng('mwheel')
+    for k in range(8):
+        t = 1 / 6 + k; big = k == 1; v = r.uniform(.8, 1.); u = r.uniform(.92, 1.08)
+        d = .6 if big else .42
+        L.append((t, nz(d, [(0, 900 * u), (.07, 2100 * u), (d, 700 * u)], .9, seed=f'mw{k}') * env(d, .025, .16 if big else .11) * v * (1.25 if big else 1.)))
+        if big:
+            L.append((t, thump(150, 85, .3, .08) * .5))
+        for j in range(3):                         # drops running off the boards that come up
+            f = r.uniform(900, 1900)
+            L.append((t + r.uniform(.42, .85), osc('sin', [(0, f), (.05, f * 1.5)], .05) * env(.05, .002, .016) * r.uniform(.05, .13)))
+    for t, d, a, b, v in ((.62, .5, 520, 610, .95), (2.66, .36, 610, 540, .55), (4.58, .55, 480, 590, .8), (6.64, .4, 570, 500, .6)):
+        L.append((t, _creak(d, [(0, a), (d, b)], [(0, 26), (d * .6, 58), (d, 24)], f'mw{t}') * swell(d, .5, .8) * v))
+    e = 1.; bed = nz(8 + e, 620, .6, seed='mwbed') * .3; w = int(e * FS); q = np.linspace(0, np.pi / 2, w)
+    bed[:w] *= np.sin(q); bed[-w:] *= np.cos(q)    # the end of the water runs under its own beginning
+    L.append((0., bed))
+    return mix(*L)
+
+
+def _caw(d, f0, seed):
+    f = [(0, f0 * .82), (d * .22, f0), (d * .6, f0 * .94), (d, f0 * .68)]; t = T(d); r = S.rng('caw' + seed)
+    jit = np.interp(t, np.linspace(0, d, 60), r.uniform(-1, 1, 60)); rasp = 1 - .55 * (np.sin(TAU * np.cumsum(82 + 16 * jit) / FS) > .1)
+    src = clip(osc('saw', f, d, (45, 31)), 2.5) * rasp + nz(d, 1700, .8, seed='caw' + seed) * .5 * rasp
+    y = S._f(src, FS, 'band', (900, 1500)) + S._f(src, FS, 'band', (1900, 2700)) * .7 + S._f(src, FS, 'band', (400, 700)) * .25
+    return y * env(d, .014, None, 0, d * .35)
+
+
+@fx(LOW, .15)
+def crow():
+    # two short caws, the second lower and shorter
+    return mix(_caw(.25, 560, 'a'), (.33, _caw(.2, 520, 'b') * .8))
+
+
+@fx(TINY)
+def crow_wing():
+    # one beat of a stiff wing: a push of air and the feathers' edge; the game repeats it
+    return mix(nz(.17, [(0, 420), (.06, 1150), (.17, 480)], 1.3, seed='cw') * swell(.17, .32, 1.3),
+               (.015, nz(.09, (3600, 2200), 1.4, seed='cx') * env(.09, .012, .028) * .35), thump(170, 95, .1, .03) * .3)
+
+
+@fx(LOW)
+def straw():
+    # dry stalks: a crowd of tiny snaps, thick at the blow and thinning out, with no note in it
+    d = .42; r = S.rng('straw'); n = int(d * FS); x = np.zeros(n + 2000)
+    for _ in range(170):
+        t = min(d * .97, r.exponential(.1)); i = int(t * FS); w = int(r.uniform(.0012, .006) * FS)
+        x[i:i + w] += r.uniform(-1, 1, w) * np.exp(-np.arange(w) / (w * .3)) * r.uniform(.15, 1) * np.exp(-t / .22)
+    x = S._f(x[:n], FS, 'band', (1800, 8500))
+    return mix(x * 1.5, nz(.3, (3800, 2400), .8, seed='st') * env(.3, .01, .07) * .5)
