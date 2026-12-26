@@ -18,6 +18,7 @@ func play() -> void:
 	b.skin(sh, names[0])
 	pl.p += Vector2(-70, 40)
 	await wait(30)
+	var low := maxi(14, int(Art.S[sh].h) - int(Art.S[sh].oy) + 2)  # room under the feet, for blows that reach down
 	var im := Image.create(SIZE.x * 8, SIZE.y * names.size(), false, Image.FORMAT_RGBA8)
 	for r in names.size():
 		var d: Dictionary = Art.S[sh].a[names[r]]
@@ -33,7 +34,7 @@ func play() -> void:
 				for q in 3: await RenderingServer.frame_post_draw
 				var g := m.sv.get_texture().get_image()
 				g.convert(Image.FORMAT_RGBA8)
-				var c := Vector2i(b.p.round()) - Vector2i(SIZE.x / 2, SIZE.y - 14) - Vector2i(w.cam.floor())
+				var c := Vector2i(b.p.round()) - Vector2i(SIZE.x / 2, SIZE.y - low) - Vector2i(w.cam.floor())
 				im.blit_rect(g, Rect2i(c, SIZE), Vector2i(i, r) * SIZE)
 				m.speed = s
 			await wait(1)

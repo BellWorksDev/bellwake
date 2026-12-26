@@ -101,6 +101,95 @@ func play() -> void:
 		ok(int(Game.s.bag.get("tunes", Game.s.flags.get("tunes", 0))) > 0, "hill: the hill counts it")
 		if m.talk.busy: print("BAD   still talking")
 	await pic("hill_done")
+	await posts()
+	await sea()
+
+func knock(c: Vector2i) -> bool:
+	## she walks below the cell (in the room) and strikes it with the clapper herself
+	var r := w.room.rect.position
+	if not await goto(r + c + Vector2i(0, 1)): return false
+	await press("up", 3)
+	await press("a")
+	await wait(12)
+	return true
+
+func posts() -> void:
+	await room("rootbell", "heart", Vector2i(9, 18), ["burdock_rest", "rootbell_done"])
+	Game.s.clapper = maxi(1, int(Game.s.clapper))
+	pl.inv = 1 << 30
+	var post: Actor = null
+	for a in w.acts:
+		if a is Props.Post and Vector2i(a.p / 16) == w.room.rect.position + Vector2i(3, 8): post = a
+	ok(post != null, "post: it stands in the heart")
+	if not post: return
+	var moved := [false]
+	var see := func() -> void: moved[0] = moved[0] or post.shiver > 0
+	m.ticked.connect(see)
+	ok(await knock(Vector2i(3, 8)), "post: she gets to it")
+	ok(moved[0], "post: her clapper knocks on it")
+	await wait(20)
+	ok(post.shiver == 0 and post.pic.x == 0 and not post.gone, "post: and it stands still again")
+	moved[0] = false
+	w.strike(Rect2(post.p - Vector2(8, 12), Vector2(16, 16)), Actor.Hit.new("line", 0, Vector2.UP))
+	await wait(2)
+	ok(moved[0], "post: the tip of a line makes it shiver")
+	await wait(20)
+	moved[0] = false
+	w.strike(Rect2(post.p - Vector2(8, 12), Vector2(16, 16)), Actor.Hit.new("burst", 6, Vector2.UP))
+	await wait(2)
+	ok(not moved[0] and not post.gone, "post: a burst does nothing to it")
+	m.ticked.disconnect(see)
+
+func sea() -> void:
+	# the first room with the clapper: one stone, a gate that stays open
+	var first := ""
+	await fresh()
+	m.start_map("sea_cave")
+	for x: Maps.Room in w.map.rooms:
+		for e in x.ents:
+			if e.get("set", "") == "@first": first = x.name
+	await room("sea_cave", first, Vector2i(12, 7))
+	Game.s.clapper = maxi(1, int(Game.s.clapper))
+	pl.inv = 1 << 30
+	ok(not gate_open() and stones().size() == 1, "sea first: one stone, gate shut")
+	ok(await knock(Vector2i(12, 6)), "sea first: she gets to the stone")
+	ok(await until(gate_open, 60), "sea first: her blow opens the gate")
+	# two stones and 180 ticks
+	await room("sea_cave", "walls", Vector2i(9, 4))
+	Game.s.clapper = maxi(1, int(Game.s.clapper))
+	pl.inv = 1 << 30
+	ok(stones().size() == 2 and not gate_open(), "sea pair: two stones, gate shut")
+	await knock(Vector2i(3, 3))
+	ok(stones().any(func(a: Actor) -> bool: return a.on), "sea pair: the first is lit")
+	var shut := true
+	for i in 240:
+		await wait(1)
+		shut = shut and not gate_open()
+	ok(shut and not stones().any(func(a: Actor) -> bool: return a.on), "sea pair: alone it goes out, the gate stays shut")
+	await knock(Vector2i(3, 3))
+	var t0: int = w.t
+	await knock(Vector2i(16, 3))
+	ok(await until(gate_open, 20), "sea pair: walked from one to the other in time")
+	print("    the way took ", w.t - t0, " of 180 ticks")
+	await wait(260)
+	ok(gate_open(), "sea pair: the gate stays open")
+	# the stone and the two Murmurs
+	await room("sea_cave", "deep", Vector2i(8, 8))
+	pl.inv = 1 << 30
+	var foes: Array[Actor] = []
+	for a in w.acts:
+		if a.e.get("k", "") == "foe" and a.room == w.room: foes.append(a)
+	ok(foes.size() == 2 and stones().size() == 1, "sea deep: two Murmurs, one stone")
+	if stones().size(): blow(stones()[0])
+	await wait(40)
+	ok(stones()[0].on and not gate_open(), "sea deep: the stone alone does not open it")
+	for k in foes.size():
+		for i in 40:
+			if not is_instance_valid(foes[k]) or foes[k].gone: break
+			foes[k].on_hit(Actor.Hit.new("clapper", 99, Vector2.UP))
+			await wait(10)
+		await wait(60)
+		ok(gate_open() == (k == 1), "sea deep: %d beaten, gate %s" % [k + 1, "open" if gate_open() else "shut"])
 
 func gate_open() -> bool:
 	for a in w.acts:
