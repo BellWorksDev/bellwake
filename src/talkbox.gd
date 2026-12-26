@@ -30,6 +30,8 @@ var box := Rect2()
 var pr := Rect2()              # the portrait
 var top := false
 var right := false
+var fix := false               # stays at the bottom, portrait left (shops)
+var still := false             # shows its words and takes no keys
 var face: Node2D               # own node: grey needs a material
 
 func _init(main: Main) -> void: m = main
@@ -116,7 +118,7 @@ func _place() -> void:
 		if is_instance_valid(a) and a.spr and a.visible:
 			see.append(Rect2(a.p.round() - m.world.cam.floor() - Vector2(9, 27), Vector2(18, 28)))
 	var best := 1e9
-	for k in 4:
+	for k in (1 if fix else 4):
 		var tp := k > 1
 		var rt := k % 2 == 1
 		var b := Rect2(floorf((v.x - W) / 2), 4 if tp else v.y - H - 4, W, H)
@@ -131,6 +133,9 @@ func _place() -> void:
 func tick() -> void:
 	if not on: return
 	t += 1
+	if still:
+		queue_redraw(); face.queue_redraw()
+		return
 	var go: bool = Ctl.just.a or Ctl.just.b
 	if not full():
 		if go: n = g.size()
@@ -214,7 +219,7 @@ func _draw() -> void:
 		var r := Rect2(x, box.end.y - 3 if top else box.position.y - 13, w, 16)
 		frame(self, r, "paper")
 		Art.text(self, r.position + Vector2(7, 4), nm, Color(0.22, 0.15, 0.16), Color(0, 0, 0, 0))
-	if not full(): return
+	if not full() or still: return
 	if opts.is_empty():
 		var e := box.end - Vector2(14, 9 - (t / 16) % 2)
 		for k in 3: draw_rect(Rect2(e + Vector2(k, k), Vector2(5 - k * 2, 1)), HI)

@@ -10,6 +10,7 @@ func play() -> void:
 		if f.begins_with("act="): Game.s.act = int(f.substr(4)); Game.s.tide = Game.s.act < 7
 		elif f == "tide": Game.s.tide = true
 		elif f.begins_with("talk="): with = f.substr(5)
+		elif f.begins_with("brass=") or f.begins_with("hp="): Game.s[f.get_slice("=", 0)] = int(f.get_slice("=", 1))
 		elif f.begins_with("put="): put.append(f.substr(4))      # put=X,Y:SHEET:ANIM:DX,DY tries a prop that no map has yet
 		elif "=" in f: Game.s.bag[f.get_slice("=", 0)] = int(f.get_slice("=", 1))      # a counter: post=2
 		elif ":" in f: Game.s[Cond.LISTS[f.get_slice(":", 0)]].append(f.get_slice(":", 1))      # given:boat, item:NAME
@@ -72,3 +73,4 @@ func meet(k: String, pic: String) -> void:
 		await press("a")
 		await wait(3)
 	ok(m.talk.last.size() > 0 and not m.talk.busy, "%s talks, and it ends" % k)
+	print("  now brass %d, health %d of %d, at %s" % [Game.s.brass, Game.s.hp, Game.s.max, pl.p / 16])

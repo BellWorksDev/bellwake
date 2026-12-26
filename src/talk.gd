@@ -8,6 +8,7 @@ signal ended
 var m: Main
 var box: TalkBox
 var stage: Stage
+var shop: Shop
 var busy := 0                 # runs inside each other
 var skip := false             # Start was held: everything at once
 var scene := false
@@ -22,6 +23,8 @@ func _init(main: Main) -> void: m = main
 func _ready() -> void:
 	stage = Stage.new(self)
 	add_child(stage)
+	shop = Shop.new(self)
+	add_child(shop)
 	box = TalkBox.new(m)
 	add_child(box)
 	m.ticked.connect(tick)
@@ -173,4 +176,5 @@ func one(s: Array) -> void:
 			Snd.music(m.world.map.o.get("music", "") if s[1] == "map" and m.world else s[1], float(s[2]) if s.size() > 2 else 0.6)
 		"jingle": if not skip: Snd.jingle(s[1])
 		"sfx": if not skip: Snd.sfx(s[1])
+		"shop": await shop.open(s[1], float(s[2]) if s.size() > 2 else 1.0)
 		_: push_error("step not built yet: %s" % str(s).left(80))

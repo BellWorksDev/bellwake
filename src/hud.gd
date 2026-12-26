@@ -89,7 +89,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 			_img("hud", "chime", was, at, Color(1.0, 0.45, 0.4))
 	var x := float(m.view.x) - 6.0
-	if item:
+	if item and not ask:           # a shop needs the corner
 		var at := Vector2(x - 22, 4)
 		var b := TalkBox.key("b")
 		m.talk.box.frame(self, Rect2(at, Vector2(24, 24)), "slot")
@@ -103,6 +103,7 @@ func _draw() -> void:
 		_img("hud", "brass", 0, Vector2(x - tw - 14, y))
 		Art.text(self, Vector2(x - tw, y + 1), t)
 	var ky := 5.0 + roundf(14.0 * slide)
+	if ask: return
 	if Game.here("bosskey"):
 		_img("hud", "bosskey", 0, Vector2(x - 12, ky))
 		x -= 16.0
