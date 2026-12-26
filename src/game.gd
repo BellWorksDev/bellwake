@@ -5,7 +5,7 @@ const VER := 1
 const ITEMS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
 const NEW := {"ver": VER, "act": 0, "time": 0, "hp": 16, "max": 16, "brass": 0, "shards": 0, "clapper": 1, "item": "",
 	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "bag": {}, "heard": {}, "mem": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
-	"tide": false, "map": "", "at": [0, 0], "deaths": 0, "seen": {}}
+	"tide": true, "map": "", "at": [0, 0], "deaths": 0, "seen": {}}
 const SET0 := {"music": 0.8, "sfx": 0.9, "shake": true, "flash": true, "contrast": false, "text": 1, "easy": 1, "lcd": 0, "zoom": 0,
 	"touch": 1.0, "touch_a": 0.6, "full": true, "vibrate": true, "keys": {}, "pad": {}}
 
@@ -55,6 +55,7 @@ func load_slot(n: int) -> bool:
 	fresh(n)
 	for k: String in d: s[k] = d[k]
 	for k: String in ["act", "time", "hp", "max", "brass", "shards", "clapper", "deaths"]: s[k] = int(s[k])
+	if s.act < 7: s.tide = true                           # nobody has turned the sea before that
 	for k: String in s.bag: s.bag[k] = int(s.bag[k])      # JSON makes every number a float
 	return true
 

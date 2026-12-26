@@ -320,7 +320,9 @@ func tide(high: bool) -> void:
 	Game.s.tide = high
 	grid.set_tide(high)
 	stale = true
-	Snd.sfx("tide_high" if high else "tide_low")
+	for a in acts:
+		if a is Props.Tidestone: a.show_tide()
+	if not (Main.me.talk and Main.me.talk.scene): Snd.sfx("tide_high" if high else "tide_low")      # a scene has its own sound for it
 
 # --- time
 

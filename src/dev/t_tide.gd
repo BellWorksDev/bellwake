@@ -35,3 +35,40 @@ func play() -> void:
 			if dir: await shot(dir + "/sw_%s%d.png" % [d, k + 1])
 			await wait(8)
 		await wait(40)
+
+	# the tide stone on the pier of Saltry
+	fresh()
+	ok(Game.s.tide, "a new game begins with the sea at the high mark")
+	m.start_map("saltry")
+	pl.p = Vector2(17 * 16 + 8, 20 * 16 + 10)
+	await wait(60)
+	var st: Props.Tidestone
+	for x in w.acts:
+		if x is Props.Tidestone: st = x
+	ok(st != null and st.an == "high" and st.solid, "the tide stone stands there and shows high water")
+	if not st: return
+	st.on_toll(pl.p)
+	await wait(70)
+	ok(Game.s.tide and st.an == "high", "without the fork the sea does not move")
+	Game.put("tidefork_found")
+	Game.s.act = 7
+	if dir: await shot(dir + "/stone_high.png")
+	await walk("left", 4)
+	await press("a", 2)
+	ok(pl.st == "ring" and not m.talk.busy, "A at the stone strikes the fork and does not read (%s)" % pl.st)
+	await wait(60)
+	ok(not Game.s.tide and st.an == "low", "that turns it: low water, stone %s" % st.an)
+	if dir: await shot(dir + "/stone_low.png")
+	st.on_toll(pl.p)
+	ok(st.busy < Props.Tidestone.REST - 2, "it does not hear a second one at once (%d)" % st.busy)
+	await wait(Props.Tidestone.REST)
+	ok(st.busy == 0 and not Game.s.tide, "it has turned once only")
+	pl.p = st.p + Vector2(44, 0)
+	await walk("right", 3)
+	await wait(10)
+	await press("a", 70)
+	await wait(70)
+	ok(Game.s.tide and st.an == "high", "a Toll of hers from two steps away turns it back (%s, busy %d)" % [pl.st, st.busy])
+	w.tide(false)
+	await wait(2)
+	ok(st.an == "low", "it follows when something else turns the tide")

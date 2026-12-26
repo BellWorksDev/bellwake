@@ -5,7 +5,7 @@ func play() -> void:
 	var a := OS.get_cmdline_user_args().slice(2)
 	fresh()
 	for f in a.slice(3):
-		if f.begins_with("act="): Game.s.act = int(f.substr(4))
+		if f.begins_with("act="): Game.s.act = int(f.substr(4)); Game.s.tide = Game.s.act < 7
 		elif f == "tide": Game.s.tide = true
 		else: Game.put(f)
 	var at: String = "" if a.size() < 3 or a[2] == "-" else a[2]

@@ -27,6 +27,7 @@ static func make(k: String, en := {}) -> Actor:
 		"post": return Post.new()
 		"sounding": return Sounding.new()
 		"tune": return Tune.new()
+		"tidestone": return Tidestone.new()
 	return Thing.new() if Maps.kind(k) else null
 
 static func find(en: Dictionary) -> Array:
@@ -840,3 +841,44 @@ class Tune extends Thing:
 			for s in stones():
 				s.glow = 0
 				s.shiver = 16
+
+class Tidestone extends Thing:
+	## answers a blow or a Toll; once she has the fork and has used it for the first time (act 7), the sea of the whole island turns.
+	## The stone shows how the water stands, whoever turned it
+	const WAIT := 40                             # from the stroke until the water moves
+	const REST := 150                            # until it hears the next one
+	var busy := 0
+	func setup() -> void:
+		super()
+		show_tide()
+	func tuned() -> bool: return Game.flag("tidefork_found") and Game.s.act >= 7
+	func can_use() -> bool: return tuned()       # then the fork comes before the words of the sign in the same cell
+	func use() -> void:
+		if busy == 0: w.pl.to("ring")
+		ring()
+	func show_tide() -> void:                    # World.tide calls it: in a scene nothing here ticks
+		if Main.me.talk and Main.me.talk.scene: busy = 60      # one A too many at the end of the scene must not turn the sea back
+		var a := "high" if Game.s.tide else "low"
+		if an != a: play(a)
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "clapper" or Main.me.talk.busy: return false
+		ring()
+		return true
+	func on_toll(_from: Vector2) -> void:
+		if not Main.me.talk.busy: ring()
+	func ring() -> void:
+		if busy > 0: return
+		w.add(Fx.Wave.new(), p + Vector2(0, 1))
+		if tuned():
+			busy = REST
+			Snd.sfx("bell_mid")
+		else:                                    # it hears her, but nothing here is tuned to the sea yet
+			busy = 30
+			Snd.sfx("bell_mid", -9.0, 0.5)
+	func tick() -> void:
+		if busy == 0: return
+		busy -= 1
+		if busy == REST - WAIT:
+			w.tide(not Game.s.tide)
+			w.shake(30, 1)
+			w.add(Fx.Wave.new(), p + Vector2(0, 1))

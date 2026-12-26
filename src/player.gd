@@ -41,7 +41,10 @@ func to(s: String) -> void: st = s; sn = 0
 func busy() -> bool: return st in ["fall", "sink", "dead", "door", "land"]
 
 func hold(on := true) -> void:        # story scenes take her over
-	if on: to("held"); pose("idle")
+	if on:
+		visible = true                 # she may be blinking from a blow, and in a scene she does not tick
+		spr.visible = true
+		to("held"); pose("idle")
 	elif st == "held": to("walk")
 
 func tick() -> void:
