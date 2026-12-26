@@ -11,7 +11,7 @@
 "gate": {"doc": "closed until its condition is true (2 cells wide)", "arg": "", "keys": {"solid": "pixels", "open": "cond"}, "sheet": "door", "anim": "shut", "solid": [16, 16], "off": [16, 16]},
 "lock": {"doc": "opens with a small key; boss=1: with the great key (2 cells wide); stays open", "arg": "", "keys": {"boss": "flag"}, "sheet": "door", "anim": "lock", "solid": [16, 16], "off": [16, 16]},
 "swap": {"doc": "while its condition is true, the cells of size= are the tile CHAR (bridge, drained water)", "arg": "char", "keys": {"open": "cond"}},
-"npc": {"doc": "a person; name, sheet and words from talk.json", "arg": "talk", "keys": {"walk": "int"}, "sheet": "@talk", "solid": [6, 8]},
+"npc": {"doc": "a person; name, sheet and words from talk.json; anim = the pose this one rests in and keeps while talked to", "arg": "talk", "keys": {"walk": "int", "anim": "str"}, "sheet": "@talk", "solid": [6, 8]},
 "sign": {"doc": "something to read; look=none size=WxH: a readable spot without a picture; off=DX,DY as for prop", "arg": "talk", "keys": {"solid": "pixels", "off": "shift"}, "sheet": "sign", "solid": [7, 8]},
 "drawer": {"doc": "Osk's locked drawer: read like a sign, solid like a table; stands empty from the flag tidefork_found on","arg": "talk", "keys": {}, "sheet": "osk_drawer", "anim": "locked", "solid": [16, 14]},
 "chest": {"doc": "holds an item; big=1 for the great chests", "arg": "item", "keys": {"big": "flag", "scene": "scene"}, "sheet": "chest", "anim": "shut", "solid": [8, 10]},

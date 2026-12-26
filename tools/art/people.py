@@ -93,10 +93,10 @@ def cob_frame(step=0, up=0, claw=0, hide=False, crack=False, view='d'):
     if not hide:
         for s in (-3, 2):
             im.put(bx + s, y - 2, '#f8f8f8'); im.put(bx + s + (0 if s > 0 else 0), y - 1, INK)
-    im.put(bx + 2, y - 5, INK); im.put(bx + 3, y - 4, INK)
-    if crack:
-        for p in ((1, -6), (1, -5), (0, -4), (1, -3), (3, -3)):
-            im.put(bx + p[0], y + p[1], INK)
+    # the crack in the bell; hidden it is the very one of `cob_bell` (props_more.py), which changes into this pose. `crack`: it has run on to the other side
+    if hide: marks = [(10, 7), (10, 8), (11, 9), (11, 10), (10, 11), (11, 12), (12, 13), (12, 14)]
+    else: marks = [(bx + dx, y + dy) for dx, dy in ((0, -6), (0, -5), (1, -4), (0, -3)) + (((-1, -4), (-2, -3), (2, -3)) if crack else ())]
+    for px, py in marks: im.put(px, py, INK)
     return im
 
 
@@ -273,7 +273,7 @@ PEOPLE = {
     'boy': dict(hs='bob', hair='#603828', coat='#7088c0', size=.8, skin='tan'),
     'farmer': dict(hat='wide', hatc='#b89850', hs='bob', hair='#483020', coat='#a07848', skin='tan', legs='#405878'),
     'farmwife': dict(hs='bun', hair='#b05828', coat='#689058', apron='#f0e8d8', robe=True),
-    'woodsman': dict(hs='spiky', hair='#583828', beard='#583828', coat='#a04030', legs='#404838', wide=1.12),
+    'woodsman': dict(hs='spiky', hair='#583828', beard='#583828', coat='#a04030', legs='#404838', wide=1.12, sit=8.4),
     'kiteboy': dict(hs='curly', hair='#302028', coat='#e8a838', skin='dark', size=.85, scarf='#4890c8'),
     'kitegirl': dict(hs='bob', hair='#d08038', coat='#58a8b8', size=.85, scarf='#e05858'),
     'miller': dict(hat='cap', hatc='#f0e8d8', beard='#d8a860', coat='#c8b898', wide=1.15),

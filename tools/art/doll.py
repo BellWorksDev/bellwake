@@ -14,11 +14,12 @@ def look(**k):
     return d
 
 
-def person(L, view='d', step=0, arm=None, lean=0, dy=0, sq=0, blink=False, extra=None, cape_sway=0, look_up=False, head_dx=0, dash=None, room=None, gear=None, head_dy=0):
+def person(L, view='d', step=0, arm=None, lean=0, dy=0, sq=0, blink=False, extra=None, cape_sway=0, look_up=False, head_dx=0, dash=None, room=None, gear=None, head_dy=0, sit=0):
     """view d/u/r. step -1..1 walk phase. arm: None or dict(r=(dx,dy,dz), l=(dx,dy,dz)) hand offsets from the shoulder.
     dash: None or dict(top=shoulders forward, head=(dx,dy), feet=((dx,dy),(dx,dy)) far/left and near/right from the ground point,
     tail=(dx,dy) end of the scarf): a stretched pose low on the ground, on a wider picture (32).
-    room: None or (w, h, ox, oy), a bigger picture with the feet at ox, oy; gear(c): draws what the figure holds, before rendering"""
+    room: None or (w, h, ox, oy), a bigger picture with the feet at ox, oy; gear(c): draws what the figure holds, before rendering.
+    sit: height of the seat above the ground the feet stand on (view d): body on the seat, knees forward, feet at the usual foot point"""
     c = Clay(*room[:2]) if room else Clay(32 if dash else W, H)
     S = L['size']
     wd = L['wide']
@@ -28,6 +29,8 @@ def person(L, view='d', step=0, arm=None, lean=0, dy=0, sq=0, blink=False, extra
     trim = ramp(L['trim'], 4) if L['trim'] else None
     cx = room[2] if room else 16 if dash else 12
     foot = room[3] - 1.6 if room else 30.4
+    ground = foot
+    if sit: foot -= sit - 3                       # everything from the hips up is measured from here
     bob = -abs(step) * 0.9 + dy
     hipy = foot - 5.0 * S
     shy = foot - (11.6 * S) + bob + sq          # shoulder line
@@ -46,6 +49,12 @@ def person(L, view='d', step=0, arm=None, lean=0, dy=0, sq=0, blink=False, extra
             fz = s if view == 'r' else -1
             c.group().limb((cx + (0 if view == 'r' else s * 1.8), hipy + sq * .5, fz), (fx, fy - 2.0, fz), 1.8 * wd, 1.6, legs)
             c.ball(fx + (.8 if view == 'r' else 0), fy - 1.2, fz + .5, 2.5 if view == 'r' else 2.1, 1.6, 2, boots)
+    elif sit:
+        for s in (-1, 1):
+            kx, ky = cx + s * 3.5 * wd, foot - .6
+            c.group().limb((kx, ky + 1, 5), (kx + s * .3, ground - 2, 5), 1.5 * wd, 1.4, legs, bias=-.16)      # shin, in the shade of the knee
+            c.group().ball(kx + s * .5, ground - 1, 6, 2.3, 1.6, 2, boots)
+            c.group().limb((cx + s * 1.8 * wd, foot - 3.6, 5), (kx, ky, 9), 1.9 * wd, 2.1 * wd, legs, bias=.1)      # thigh, seen from above
     elif not L['robe']:
         for s in (-1, 1):
             if view == 'r':
@@ -242,7 +251,8 @@ def walk(L, view, **k):
     return [person(L, view, s, cape_sway=q, **k) for s, q in ((0, 0), (1, .8), (0, 0), (-1, -.8))]
 
 
-def npc(name, **k):
+def npc(name, sit=0, **k):
+    """sit: height of a seat; adds the animation `sit` (hands on the knees, breathes, blinks), used with anim=sit in a map"""
     L = look(**k)
     an = {}
     for v in 'dur':
@@ -250,4 +260,8 @@ def npc(name, **k):
         an['walk_' + v] = (7, walk(L, v))
     an['blink'] = (1, [person(L, 'd', blink=True)])
     an['up'] = (1, [person(L, 'd', arm={'r': (2, -7, 3), 'l': (-2, -7, 3)}), person(L, 'd', dy=-1, arm={'r': (2, -7.5, 3), 'l': (-2, -7.5, 3)})])
+    if sit:
+        q = dict(sit=sit, arm={'l': (-1.2, 7.2, 12), 'r': (1.2, 7.2, 12)})
+        a, b, z = person(L, **q), person(L, sq=.5, **q), person(L, blink=True, **q)
+        an['sit'] = (6, [a] * 4 + [b] * 4 + [a] * 4 + [b] * 4 + [a] * 3 + [z])
     sheet(name, an)
