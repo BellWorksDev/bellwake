@@ -3,7 +3,7 @@ extends Node2D
 ## Anything that lives in the world. `p` is the feet, `z` the height above the ground. Override setup, tick, on_hit, on_toll, use.
 
 class Hit:
-	var kind := ""            # clapper toll item body shot hazard line (the tip of the Moorline)
+	var kind := ""            # clapper toll item body shot hazard fire line (the tip of the Moorline)
 	var dmg := 0
 	var dir := Vector2.ZERO
 	var push := 0.0

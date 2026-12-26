@@ -16,6 +16,7 @@ static func make(k: String, en := {}) -> Actor:
 		"fall": return Fall.new()
 		"lever": return Lever.new()
 		"vane": return Vane.new()
+		"brazier": return Brazier.new()
 		"wind": return Wind.new()
 		"switch": return Switch.new()
 		"plate": return Plate.new()
@@ -294,6 +295,54 @@ class Lever extends Thing:
 	func on_send(v: bool) -> void:
 		play("on" if v else "off")
 		Snd.sfx("lever", 0.0, 1.0 if v else 0.9)
+
+class Brazier extends Thing:
+	## a fire in an iron basket: it sends while it burns. A gust blows it out, flying fire (a hit of kind "fire") lights it.
+	## lit=1: burns from the start. time=: that long after it was changed it is again as it was at the start.
+	## With set=NAME (no @) it stands as she left it when she comes back
+	const SMOKE := 26
+	var light: Light
+	var smoke := 0                            # ticks it still smokes after it went out
+	var back := 0                             # ticks until time= is over
+	var blown := Vector2.ZERO
+	func setup() -> void:
+		super()
+		light = Light.new()
+		light.position = Vector2(0, -2)
+		add_child(light)
+		on = e.get("lit", "0") == "1"
+		if not e.get("set", "@").begins_with("@") and recall(): on = recall() == 1
+		if on and e.has("set"): w.signal_to(self, e.set, true)
+		light.k = 1.0 if on else 0.0
+		play("lit" if on else "out")
+	func on_gust(d: Vector2) -> bool:
+		if not on: return false
+		blown = d
+		burn(false)
+		return true
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "fire" or on: return false
+		burn(true)
+		return true
+	func burn(v: bool) -> void:
+		if v == on: return
+		send(v)
+		left = 0                              # time= is counted here, both ways
+		back = int(e.get("time", 0)) if v != (e.get("lit", "0") == "1") else 0
+	func on_send(v: bool) -> void:
+		if not e.get("set", "@").begins_with("@"): remember(1 if v else 2)
+		Snd.sfx("fire_lit" if v else "fire_out")
+		play("lit" if v else "out")
+		smoke = 0 if v else SMOKE
+	func tick() -> void:
+		light.k = move_toward(light.k, 1.0 if on else 0.0, 0.1)
+		if smoke > 0:
+			if smoke in [SMOKE, SMOKE - 9, SMOKE - 18]:
+				w.puff("fx", "puff", p + blown * (SMOKE - smoke) * 0.5 + Vector2(0, -16 - (SMOKE - smoke) / 3))
+			smoke -= 1
+		if back > 0:
+			back -= 1
+			if back == 0: burn(not on)
 
 class Vane extends Thing:
 	## a weathervane: a gust turns it to the way it blows, and it stays so. It sends while it points at `to=`. It starts the

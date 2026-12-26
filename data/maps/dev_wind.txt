@@ -47,3 +47,21 @@ S: start dir=u
 + 7,2 wind size=9x2 dir=r force=1 id=weak
 + 9,5 wind size=6x4 dir=u force=1 id=pit
 + 16,9 lever set=@lull id=lull
+@room fires at=1,1
+####################
+####################
+##................##
+##................##
+##................##
+##................##
+##................##
+##................##
+##................##
+##................##
+####################
+####################
++ 4,4 brazier set=@fire_a lit=1 id=fire_a
++ 3,5 wind size=3x4 dir=d open="@fire_a" force=2 id=draw
++ 8,4 brazier set=@fire_t lit=1 time=60 id=fire_t
++ 11,4 brazier set=@fire_o time=60 id=fire_o
++ 14,4 brazier set=wind_fire lit=1 id=fire_f
