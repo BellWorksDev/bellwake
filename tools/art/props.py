@@ -399,6 +399,14 @@ def boom(f):
     return im
 def splitbit(col, f): 
     im = Canvas(8, 8); im.ellipse(4, 4, 3, 1.6 + f, INK); im.ellipse(4, 4, 2, .8 + f, col); return im
+def shards(col='#c87048'):
+    # what stays of a pot: the round foot and two pieces
+    im = Canvas(14, 8); r = ramp(col, 6)
+    im.stamp(['....kkkkkk....', '...kdaaaadk...', '.kkkbdddddckk.', 'kebkkbcccckkek', 'kbak.kkkk.kbbk', '.kk........kk.'], {'k': INK, 'd': r[4], 'a': r[0], 'b': r[1], 'c': r[2], 'e': r[4]}, 0, 1); return im
+def stubs(col, tip):
+    # what stays of a bush: cut twigs with a few leaves at the foot
+    im = Canvas(14, 9); r = ramp(col, 6)
+    im.stamp(['...k...kk.....', '..ktk.ktk.kk..', '..kwkkkwkktk..', '.kkwwkwwkwkkk.', 'kblkwwwwwwkblk', 'kabbkkwwkkbbak', '.kaabkkkkbaak.', '..kkkk..kkkk..'], {'k': INK, 't': tip, 'w': '#80583c', 'l': r[5], 'b': r[3], 'a': r[2]}, 0, 0); return im
 def note(col): 
     im = Canvas(9, 11); im.stamp(['..kkkkk.', '..kxxxk.', '..kxkkk.', '..kxk...', '..kxk...', '.kkxk...', 'kxxxk...', 'kxxxk...', '.kkk....'], {'k': INK, 'x': col}, 0, 1); return im
 def bubble(t):
@@ -435,7 +443,7 @@ def main():
     S('door', 16, 32, plain=door('plain'), lock=door('lock'), boss=door('boss'), shut=door('shut'), seal=door('seal'), open=door('plain', True), way=way(), bossopen=door('boss', True))
     S('stairs', 16, 32, up=stairs(1), down=stairs(0)); one('ladder', ladder(), oy=8)
     S('cave', 24, 40, idle=cave(), ash=cave('#786870'), snow=cave('#a0b0c8'), moor=cave('#a89078'))
-    S('crate', 8, 18, idle=crate(), iron=crate(True)); one('barrel', barrel(), oy=17); S('pot', 7, 14, idle=pot(), blue=pot('#6888b8')); one('iceblock', iceblock(), oy=18)
+    S('crate', 8, 18, idle=crate(), iron=crate(True)); one('barrel', barrel(), oy=17); S('pot', 7, 14, idle=pot(), blue=pot('#6888b8')); S('broken', 7, 6, pot=shards(), blue=shards('#6888b8'), green=stubs('#58a048', '#e8c890'), marsh=stubs('#78904c', '#d8c090'), moor=stubs('#907050', '#d8b888'), ash=stubs('#8c8490', '#c8c0c8'), snow=stubs('#c0d8e0', '#f0e8d8')); one('iceblock', iceblock(), oy=18)
     S('saltpillar', 9, 24, idle=saltpillar(0), grow=(16, [saltpillar(2), saltpillar(1)])); S('platform', 16, 16, idle=platform(), blue=platform('#7088b0')); S('spikes', 8, 8, up=spikes(1), down=spikes(0))
     one('mirror', mirror(), oy=36); one('statue', statue(), oy=35); S('gong', 14, 29, idle=gong(0), ring=(16, [gong(0), gong(1), gong(0), gong(2)]))
     one('sign', sign(), oy=15); one('grave', grave(), oy=17); S('fence', 8, 14, h=fence(0), v=fence(1)); S('lamp', 8, 33, lit=(2, [lamp(0), lamp(1)]), off=lamp(0, False))
@@ -451,7 +459,7 @@ def main():
     S('gust', 12, 12, idle=(16, [gust(f) for f in range(8)]))
     S('fx', 12, 12, puff=(16, [puff(f) for f in range(4)]), hit=(20, [star(f) for f in range(3)]), clang=(20, [star(f, '#c8f8ff', '#68b0f0') for f in range(3)]))
     S('splash', 12, 13, idle=(12, [splash(f) for f in range(4)])); S('boom', 24, 24, idle=(14, [boom(f) for f in range(4)]))
-    B = {'leaf': '#68b050', 'gold': '#e0a040', 'snow': '#ffffff', 'ember': '#f89040', 'dust': '#d0c0a0', 'wood': '#a87848', 'stone': '#a8a0b0', 'ice': '#b0e8f8', 'feather': '#d8d8e8', 'petal': '#f0a0c8'}
+    B = {'leaf': '#68b050', 'gold': '#e0a040', 'snow': '#ffffff', 'ember': '#f89040', 'dust': '#d0c0a0', 'wood': '#a87848', 'stone': '#a8a0b0', 'ice': '#b0e8f8', 'feather': '#d8d8e8', 'petal': '#f0a0c8', 'clay': '#c87048', 'glaze': '#6888b8', 'ash': '#8c8490', 'moss': '#907050'}
     sheet('bit', {k: (10, [splitbit(c, 0), splitbit(c, 1)]) for k, c in B.items()}, ox=4, oy=4, colors=32)
     S('note', 4, 10, gold=note('#f8d058'), blue=note('#68b8f0'), grey=note('#9890a0'), red=note('#e85868')); S('bubble', 7, 16, ex=bubble('!'), q=bubble('?'), dots=bubble('.'), heart=bubble('h')); 
     sheet('light', {'idle': (0, [light(32)])}, ox=32, oy=32, colors=32)

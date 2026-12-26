@@ -18,7 +18,7 @@
 "take": {"doc": "an item lying or standing free", "arg": "item", "keys": {"scene": "scene"}, "sheet": "icon"},
 "prop": {"doc": "a picture that stands there (house, tree, table); solid=WxH in pixels from the feet, solid=0 to walk over it; without solid= furniture has the box from boxes above, anything else none; over=1: stands on the table of the same cell; off=DX,DY: the picture alone moves by pixels (right, down), drawn just after what stands in its cell (a sign or shutters on a house); high=1: drawn above every figure (bunting)", "arg": "sheet", "keys": {"solid": "pixels", "anim": "anim", "over": "flag", "off": "shift", "high": "flag"}, "sheet": "@arg"},
 "pot": {"doc": "breaks, may drop something", "arg": "", "keys": {"drop": "item"}, "sheet": "pot", "solid": [6, 9]},
-"bush": {"doc": "breaks, may drop something", "arg": "", "keys": {"drop": "item"}, "sheet": "bush", "solid": [7, 9]},
+"bush": {"doc": "breaks, may drop something", "arg": "", "keys": {"drop": "item"}, "sheet": "bush", "anim": "green", "solid": [7, 9]},
 "crate": {"doc": "can be pushed one cell at a time", "arg": "", "keys": {}, "sheet": "crate", "solid": [8, 14]},
 "boulder": {"doc": "heavy; look=boulder:rock|crack|ash|ice, what breaks it depends on it", "arg": "", "keys": {"set": "signal"}, "sheet": "boulder", "anim": "rock", "solid": [15, 20], "off": [16, 29]},
 "crackwall": {"doc": "a burstfish opens it; stays open", "arg": "", "keys": {"set": "signal"}, "sheet": "crackwall", "solid": [8, 16], "off": [8, 8]},

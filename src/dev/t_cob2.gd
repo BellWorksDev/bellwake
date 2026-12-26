@@ -171,6 +171,16 @@ func caves() -> void:
 		await back()
 		await wait(5)
 		ok(pl.st == "walk" or m.talk.busy, "she goes on")
+		if v[0] == "lodge":
+			# from the lane through the gate, over the hole, to the chest
+			var ch := one("chest")
+			pl.p = Vector2(14 * 16 + 8, 15 * 16 + 4)
+			await press("up", 40)
+			ok(pl.p.y < 13 * 16, "she walks through the gate over the hole (%s)" % pl.p)
+			await press("right", 14)
+			await press("up", 12)
+			await pic("lodge3")
+			ok(w.near(pl.p + pl.face * 8 - Vector2(0, 3), pl) == ch, "she stands at the chest (%s)" % pl.p)
 
 func reach(c: Cob, l: Actor) -> bool:
 	## a way for him over free places, 4 px apart, walked with the pad

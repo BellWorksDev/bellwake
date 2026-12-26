@@ -21,7 +21,9 @@ static func make(k: String, en := {}) -> Actor:
 		"take": return Take.new()
 		"gate": return Gate.new()
 		"hollow": return Hollow.new()
+		"crackwall": return Crackwall.new()
 		"crabhole": return Crabhole.new()
+		"pot", "bush": return Pot.new()
 	return Thing.new() if Maps.kind(k) else null
 
 static func find(en: Dictionary) -> Array:
@@ -553,6 +555,8 @@ class Gate extends Thing:
 class Hollow extends Actor:
 	## closed, its cell is a wall of the place itself (taken from beside it) with fine cracks on it. It answers a Toll with a hollow knock,
 	## only the big third blow breaks it. `Grid.was` is not used: the open cell is what the map has there
+	func face() -> String: return "hollow"
+	func opens(h: Hit) -> bool: return h.kind == "clapper" and h.big
 	func setup() -> void:
 		var g := w.grid
 		var i: int = e.y * g.w + e.x
@@ -570,18 +574,18 @@ class Hollow extends Actor:
 		if g.wl[i] == 0: g.wl[i] = k; g.redo(e.x, e.y)
 		wide = 8; tall = 16
 		p = Vector2(e.x * World.T + 8, e.y * World.T + 16)
-		if Grid.wtree[g.wl[i]]:                  # in a row of trees: a dead, split trunk
+		if face() == "hollow" and Grid.wtree[g.wl[i]]:                  # in a row of trees: a dead, split trunk
 			skin("hollow_tree")
 			return
 		pic = Vector2(0, -8)                     # the picture has its middle in the middle of the cell
-		skin("hollow", "top" if g._mode(e.x, e.y) == 2 else "idle")
+		skin(face(), "top" if g._mode(e.x, e.y) == 2 else "idle")
 	func on_toll(_from: Vector2) -> void:
 		Snd.sfx("bump", 0.0, 0.6)
 		w.shake(3)
 		_chips(2)
 	func on_hit(h: Hit) -> bool:
-		if h.kind != "clapper": return false
-		if not h.big:
+		if not opens(h):
+			if h.kind != "clapper": return false
 			Snd.sfx("bump", -2.0, 0.8)
 			_chips(1)
 			return true
@@ -612,3 +616,60 @@ class Crabhole extends Thing:
 	func use() -> void:
 		if Game.item("cob"): Cob.start(w, spot(e))
 		else: Main.me.talk.with("crabhole_small")
+
+class Pot extends Thing:
+	## a pot or a bush: any blow of the clapper breaks it, and the way is free. The picture of what is left lies there until the room is left,
+	## then it stands whole again. `drop=brass:5` is paid out once in a game, afterwards it gives what any other gives, now and then
+	const REST := {"idle": "pot", "berry": "green"}
+	const BITS := {"idle": "clay", "blue": "glaze", "green": "leaf", "berry": "leaf", "marsh": "moss", "moor": "moss", "ash": "ash", "snow": "snow"}
+	var broken := false
+	func setup() -> void:
+		super()
+		wide = 7; tall = 13
+		var th: String = room.o.get("theme", "town") if room else "town"
+		if e.k == "bush" and not e.has("anim") and th in ["marsh", "moor", "ash", "snow"]: skin("bush", th)      # a bush of the place
+	func on_hit(h: Hit) -> bool:
+		if broken or h.kind != "clapper": return false
+		broken = true
+		var a := an
+		if e.k == "pot": Snd.vary("pot")
+		elif BITS.has(a): Snd.vary("cut_grass")
+		else: Snd.vary("crack", -4.0)
+		w.puff("fx", "puff", mid())
+		for q in 7:
+			var b := Fx.Bit.new()
+			b.a = BITS.get(a, "stone")
+			b.v = Vector2(Game.r(-0.9, 0.9), Game.r(-0.3, 0.6)) + h.dir * 0.4
+			b.up = Game.r(1.0, 2.4)
+			w.add(b, p + Vector2(Game.r(-5, 5), 1))
+			b.z = Game.r(2, 9)
+		solid = false
+		w.file(self)
+		pay()
+		if BITS.has(a):
+			z_index = -1
+			skin("broken", REST.get(a, a))
+		else: remove()
+		return true
+	func pay() -> void:
+		if e.has("drop") and not recall():
+			remember()
+			var s: PackedStringArray = e.drop.split(":")
+			if s[0] != "brass":
+				Foes.Drop.give(w, s[0], p)
+				return
+			var n := int(s[1]) if s.size() > 1 else 1
+			for c: String in ["gold", "silver", "brass"]:
+				while n >= Foes.Drop.WORTH[c]:
+					n -= Foes.Drop.WORTH[c]
+					Foes.Drop.give(w, c, p)
+			return
+		var k := Game.r(0, 1)
+		var chime := 0.35 if Game.s.hp <= Game.s.max / 2 else 0.16
+		if k < chime: Foes.Drop.give(w, "chime", p)
+		elif k < chime + 0.25: Foes.Drop.give(w, "brass", p)
+
+class Crackwall extends Hollow:
+	## a wall with a gap in it, rubble at its foot: only a blast (a hit of the kind "burst", from the burstfish) opens it, for good
+	func face() -> String: return "crackwall"
+	func opens(h: Hit) -> bool: return h.kind == "burst"
