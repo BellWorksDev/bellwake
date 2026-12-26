@@ -8,6 +8,7 @@ class Hit:
 	var dir := Vector2.ZERO
 	var push := 0.0
 	var by: Actor
+	var big := false          # the third blow of the clapper, which breaks hollow walls
 	func _init(k: String, d: int, v: Vector2, pw := 3.0, who: Actor = null) -> void:
 		kind = k; dmg = d; dir = v; push = pw; by = who
 
@@ -46,6 +47,7 @@ func on_toll(_from: Vector2) -> void: pass
 func on_push(_d: Vector2) -> void: pass
 func can_use() -> bool: return false
 func use() -> void: pass
+func for_cob() -> bool: return false                     # small enough for Cob to work it
 func on_send(_v: bool) -> void: pass                    # its own switch went over: change the picture
 func on_open(_v: bool, _quiet: bool) -> void: pass      # its condition changed; quiet = it was so when the room woke
 

@@ -1,165 +1,165 @@
 // Thornwick, the village (DESIGN, act 3 on; "Thornwick and the Deep" in docs/WORLD.md). East: Bellfield. West: the Deep. North: Moorfoot. South: Marshgate.
 // One idea: small holes. Nell is too big for them and Cob is not: one opens the roots of the great tree (the way to the Rootbell), one the yard under the lodge
 // (shard 4), and one has swallowed the pin of the lodge bell. The village sits round a fire in the middle, with a road to each side.
-//   any time     both of Cob's holes, the burrow in the south-east, the thistle (with wool_quest), a chest behind the bushes of the north road (22,5)
-//   seen early   the islet in the bog (7,27, Eelskin), the cracked rock (35,23, Burstfish)
+//   any time     both of Cob's holes, the burrow in the south-east, the thistle (with wool_quest), a chest behind the bushes of the north road (22,7)
+//   seen early   the islet in the bog (7,29, Eelskin), the cracked rock (35,25, Burstfish)
 @map thornwick unit=20x12 theme=wood music=thornwick title="Thornwick" grey="!rootbell_done | act>=10 act<=13 | act>=16"
 @room village at=0,0 size=2x3
-##########..################::##########
-######...#..################::##########
-##########..###############.::..########
-######....::....##########..::.......###
-#####.::::::....##########.w::........##
-#####.:.......ww..####......::...*....##
-#####.:.*.........########..::......*.##
-#####.:......#############..::...ww...##
-#####.:.HHHHH#...#########..::.ww.*...##
-#####.:.HHHHH#...#########..::........##
-#####.:.HHcHH#...###HHHHH#..::..########
-#####.:...:..#..####HHHHH#..::..########
-#####.:...:.......##HHcHH#..::..HHHHH###
-#####.:...:..#..ww....:.....:#..HHHHH.##
-#####.:...:...........:.....::..HHcHH.##
-###...:...:.#....#::::::wwww::....:...##
-##....:...:....ww.::::::....::....:...##
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
+%%%....%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
+%%%%%%%%%%..%%%%%%%%%%%%%%%%::%%%%%%%%%%
+%%%%%%%%%%::%%%%%%%%%%%%%%%.::..%%%%%%%%
+%%%%%%....::....%%%%%%%%%%..::.......%%%
+%%%%%.::::::....%%%%%%%%%%.w::........%%
+%%%%%.:.......ww..%%%%......::...*....%%
+%%%%%.:.*.........%%%%%%%%..::......*.%%
+%%%%%.:......%%%%%%%%%%%%%..::...ww...%%
+%%%%%.:.HHHHH%...%%%%%%%%%..::.ww.*...%%
+%%%%%.:.HHHHH%...%%%%%%%%%..::........%%
+%%%%%.:.HHcHH%...%%%HHHHH%..::..%%%%%%%%
+%%%%%.:...:..%..%%%%HHHHH%..::..%%%%%%%%
+%%%%%.:...:.......%%HHcHH%..::..HHHHH%%%
+%%%%%.:...:..%..ww....:.....:%..HHHHH.%%
+%%%%%.:...:...........:.....::..HHcHH.%%
+%%%...:...:.%....%::::::wwww::....:...%%
+%%....:...:....ww.::::::....::....:...%%
 ::::::::::::::::::::::::::::::::::::::::
 ::::::::::::::::::::::::::::::::::::::::
-##.......ww.*.....::::::.......ww....###
-####........#.ww..::::::.*....###%%%%%##
-###.ww......#.HHHHH...::.HHHHH###%...%##
-###.........#.HHHHH...::.HHHHH###%...%##
-###.........#.HHcHH...::.HHcHH###%%.%%##
-###...~~~~~.#...::::::::::::..#......###
-###..~~~~~~...........::..............##
-###..~~..~~.........ww::.ww.....ww....##
-###..~~..~~.##....*...::.....##....*..##
-###..~~~~~~.#######...::...####.......##
-###..~~~~~..#######...::...####.....ww##
-###.........#######.ww::...####.......##
-###.ww...ww.#######...::.ww####..ww...##
-####.......########...::...####.......##
-####################..::..######.....###
-######################::################
-######################::################
+%%.......ww.*.....::::::.......ww....%%%
+%%%%........%.ww..::::::.*....%%%%%%%%%%
+%%%.ww......%.HHHHH...::.HHHHH%%%%...%%%
+%%%.........%.HHHHH...::.HHHHH%%%%...%%%
+%%%.........%.HHcHH...::.HHcHH%%%%%.%%%%
+%%%...~~~~~.%...::::::::::::..%......%%%
+%%%..~~~~~~...........::..............%%
+%%%..~~..~~.........ww::.ww.....ww....%%
+%%%..~~..~~.%%....*...::.....%%....*..%%
+%%%..~~~~~..%%%%%%%...::...%%%%.....ww%%
+%%%.ww...ww.%%%%%%%...::.ww%%%%..ww...%%
+%%%%.......%%%%%%%%...::...%%%%.......%%
+%%%%%%%%%%%%%%%%%%%%..::..%%%%%%.....%%%
+%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%
 H: tile g=grass f=solid
-+ 37,17 start
-+ 39,17 door bellfield/west id=east dir=r how=edge size=1x2
++ 37,19 start
++ 39,19 door bellfield/west id=east dir=r how=edge size=1x2
 // waiting for their maps (give the other map's door the id written here, or change it here)
-// + 0,17 door thornwick_deep/east id=west dir=l how=edge size=1x2
+// + 0,19 door thornwick_deep/east id=west dir=l how=edge size=1x2
 // + 28,0 door moorfoot/south id=north dir=u how=edge size=2x1
 // + 22,35 door marshgate/north id=south dir=d how=edge size=2x1
-// + 10,0 door rootbell/out id=roots dir=u how=edge size=2x1
+// + 10,3 door rootbell/out id=roots dir=u how=edge size=2x1
 // houses: the old lodge, Holt, Elsi, Fenn, Corm; the doors stay shut until the interiors are made
-+ 10,10 sign door_lodge look=none
-+ 10,10 prop h_log2 off=14,0 solid=0
-+ 22,12 prop h_log1 solid=0
-+ 34,14 prop h_log1 solid=0
-+ 16,23 prop h_log1 solid=0
-+ 27,23 prop h_log1 solid=0
-+ 36,16 sign sign_thornwick
-+ 25,13 sign poster_thornwick look=poster_post if="act<3"
-+ 25,13 sign poster_thornwick look=poster_post:ivy if="act>=3"
-+ 18,13 sign bell_thornwick look=smallbell
-+ 18,13 prop bird_wren anim=nest solid=0 high=1 off=0,-20 if="mended_thornwick"
++ 10,12 sign door_lodge look=none
++ 10,12 prop h_log2 off=14,0 solid=0
++ 22,14 prop h_log1 solid=0
++ 34,16 prop h_log1 solid=0
++ 16,25 prop h_log1 solid=0
++ 27,25 prop h_log1 solid=0
++ 36,18 sign sign_thornwick
++ 25,15 sign poster_thornwick look=poster_post if="act<3"
++ 25,15 sign poster_thornwick look=poster_post:ivy if="act>=3"
++ 18,15 sign bell_thornwick look=smallbell
++ 18,15 prop bird_wren anim=nest solid=0 high=1 off=0,-20 if="mended_thornwick"
 // ARRIVAL
-+ 33,17 mark thornwick_gate
-+ 34,17 zone thornwick_arrive size=1x2 if="!thornwick_seen"
++ 33,19 mark thornwick_gate
++ 34,19 zone thornwick_arrive size=1x2 if="!thornwick_seen"
 // THE TWO AT THE SNARE, on the west road
-+ 10,17 zone tamsin_meet size=1x2 if="thornwick_seen !met_tamsin"
-+ 8,17 mark snare_spot
++ 10,19 zone tamsin_meet size=1x2 if="thornwick_seen !met_tamsin"
++ 8,19 mark snare_spot
 // Tamsin springs the snare in scene tamsin_meet; once the wood is green it is gone
-+ 8,17 prop snare anim=set solid=0 if="!snare_sprung"
-+ 8,17 prop snare anim=sprung solid=0 if="snare_sprung !rootbell_done"
-+ 6,17 npc tamsin dir=r
-+ 4,17 mark tamsin_post
-+ 9,15 mark wren_hide
-+ 13,4 mark wren_lodge
++ 8,19 prop snare anim=set solid=0 if="!snare_sprung"
++ 8,19 prop snare anim=sprung solid=0 if="snare_sprung !rootbell_done"
++ 6,19 npc tamsin dir=r
++ 4,19 mark tamsin_post
++ 9,17 mark wren_hide
++ 13,6 mark wren_lodge
 // BEHIND THE LODGE: the roots, and beside them the hole for Cob. The latch is the lever in the pocket
-+ 13,4 npc wren dir=d if="act<14"
-+ 7,4 zone wren_path size=6x2 if="met_wren !wren_path"
-+ 10,2 gate open="rootbell_open" id=root_gate
-+ 10,2 mark rootbell_door
-+ 8,3 crabhole id=root_a to=root_b
-+ 8,1 crabhole id=root_b to=root_a
-+ 6,1 lever set=root_latch
-+ 5,4 zone rootbell_open size=13x3 if="wren_path root_latch !rootbell_open"
-+ 9,3 zone wren_grey size=4x1 if="rootbell_done !wren_grey"
-+ 17,5 mark tamsin_enter
-+ 14,4 mark wren_side
-+ 16,6 prop nest_tree anim=shut if="!nest_open act<14 | !nest_open act>=16"
-+ 16,6 prop nest_tree anim=fresh if="!nest_open act>=14 act<16"
-+ 16,6 prop nest_tree anim=open if="nest_open"
-+ 16,6 sign nestbox look=none
++ 13,6 npc wren dir=d if="act<14"
++ 7,6 zone wren_path size=6x2 if="met_wren !wren_path"
++ 10,4 gate open="rootbell_open" id=root_gate look=rootbell_tree:shut
++ 10,4 mark rootbell_door
++ 6,5 crabhole id=root_a to=root_b
++ 6,2 crabhole id=root_b to=root_a
++ 4,2 lever set=root_latch
++ 5,6 zone rootbell_open size=13x3 if="wren_path root_latch !rootbell_open"
++ 9,5 zone wren_grey size=4x1 if="rootbell_done !wren_grey"
++ 17,7 mark tamsin_enter
++ 14,6 mark wren_side
++ 16,8 prop nest_tree anim=shut if="!nest_open act<14 | !nest_open act>=16"
++ 16,8 prop nest_tree anim=fresh if="!nest_open act>=14 act<16"
++ 16,8 prop nest_tree anim=open if="nest_open"
++ 16,8 sign nestbox look=none
 // THE YARD UNDER THE LODGE: Cob goes in at the corner, the lever lets Nell in from the south
-+ 12,11 crabhole id=lodge_a to=lodge_b
-+ 14,9 crabhole id=lodge_b to=lodge_a
-+ 16,8 lever set=lodge_latch
-+ 14,11 gate open="lodge_latch" id=lodge_gate keep=1
-+ 15,9 chest shard big=1 id=shard_4
-+ 16,10 pot drop=brass:5
++ 12,13 crabhole id=lodge_a to=lodge_b
++ 14,11 crabhole id=lodge_b to=lodge_a
++ 16,10 lever set=lodge_latch
++ 14,13 gate open="lodge_latch" id=lodge_gate keep=1
++ 15,11 chest shard big=1 id=shard_4
++ 16,12 pot drop=brass:5
 // people round the fire
-+ 20,17 prop campfire anim=lit if="act<16"
-+ 20,17 prop campfire anim=out if="act>=16"
-+ 18,16 prop stump
-+ 23,16 prop stump
-+ 18,19 prop stump
-+ 23,19 prop stump
++ 20,19 prop campfire anim=lit if="act<16"
++ 20,19 prop campfire anim=out if="act>=16"
++ 18,18 prop stump
++ 23,18 prop stump
++ 18,21 prop stump
++ 23,21 prop stump
 // in the first grey (10 to 13) they stop where they always stand, only Holt is at his log; in act 14 Wren plays too; from 16 each one has stopped at something new
-+ 24,14 npc bram_axe dir=d if="act<10 | act>=14 act<16"
-+ 22,21 npc bram_axe dir=l if="act>=10 act<14 | act>=16"
-+ 33,16 npc elsi dir=d if="act<16"
-+ 27,19 npc elsi dir=u if="act>=16"
-+ 19,16 npc fenn dir=r if="act<16"
-+ 20,14 npc fenn dir=u if="act>=16"
-+ 13,15 npc rilla dir=u if="act<16"
-+ 13,16 npc rilla dir=r if="act>=16"
-+ 14,16 npc wren dir=d if="act>=14 act<16"
-+ 14,16 npc wren dir=l if="act>=16"
-+ 26,25 npc corm dir=d if="act<16"
-+ 28,24 npc corm dir=l if="act>=16"
++ 24,16 npc bram_axe dir=d if="act<10 | act>=14 act<16"
++ 22,23 npc bram_axe dir=l if="act>=10 act<14 | act>=16"
++ 33,18 npc elsi dir=d if="act<16"
++ 27,21 npc elsi dir=u if="act>=16"
++ 19,18 npc fenn dir=r if="act<16"
++ 20,16 npc fenn dir=u if="act>=16"
++ 13,17 npc rilla dir=u if="act<16"
++ 13,18 npc rilla dir=r if="act>=16"
++ 14,18 npc wren dir=d if="act>=14 act<16"
++ 14,18 npc wren dir=l if="act>=16"
++ 26,27 npc corm dir=d if="act<16"
++ 28,26 npc corm dir=l if="act>=16"
 // Holt's log; from act 10 it sprouts, the one green thing in the grey
-+ 21,21 prop holt_log anim=bare if="act<10"
-+ 21,21 prop holt_log anim=sprout colour=1 if="act>=10 act<12"
-+ 21,21 prop holt_log anim=shoot colour=1 if="act>=12 act<16"
-+ 21,21 prop holt_log anim=tree colour=1 if="act>=16"
++ 21,23 prop holt_log anim=bare if="act<10"
++ 21,23 prop holt_log anim=sprout colour=1 if="act>=10 act<12"
++ 21,23 prop holt_log anim=shoot colour=1 if="act>=12 act<16"
++ 21,23 prop holt_log anim=tree colour=1 if="act>=16"
 // the kite post by the north road, the thistle, the burrow
-+ 31,5 sign post_thornwick look=post
-+ 35,5 prop thistle anim=full if="!down_got"
-+ 35,5 prop thistle anim=bald if="down_got"
-+ 35,5 sign down_bush look=none
++ 31,7 sign post_thornwick look=post
++ 35,7 prop thistle anim=full if="!down_got"
++ 35,7 prop thistle anim=bald if="down_got"
++ 35,7 sign down_bush look=none
 + 36,31 sign burrow_thornwick look=crabhole
 // the grey comes back at the outer edge, acts 7 to 9
-+ 5,20 prop tree anim=grey if="act>=7 act<10"
-+ 36,25 prop tree anim=grey if="act>=7 act<10"
++ 5,22 prop tree anim=grey if="act>=7 act<10"
++ 36,27 prop tree anim=grey if="act>=7 act<10"
 + 10,31 prop tree anim=grey if="act>=8 act<10"
-+ 36,4 prop tree anim=grey if="act>=8 act<10"
-+ 3,16 prop tree anim=grey if="act>=9 act<10"
++ 36,6 prop tree anim=grey if="act>=8 act<10"
++ 3,18 prop tree anim=grey if="act>=9 act<10"
 + 33,32 prop tree anim=grey if="act>=9 act<10"
 // green days
-+ 14,14 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 25,21 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 30,24 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 26,16 prop bird_wren anim=hop solid=0 if="rootbell_done act<10"
-+ 22,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 16,23 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 13,14 prop tree anim=oak
-+ 28,20 prop tree anim=oak
-+ 13,26 prop tree anim=oak
++ 14,16 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 25,23 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 30,26 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 26,18 prop bird_wren anim=hop solid=0 if="rootbell_done act<10"
++ 22,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 16,25 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 13,16 prop tree anim=oak
++ 28,22 prop tree anim=oak
++ 13,28 prop tree anim=oak
 // secrets
-+ 25,5 bush
-+ 24,5 bush drop=brass:5
-+ 22,5 chest brass:30 id=thorn_nook
-+ 7,27 chest brass:50 id=thorn_islet
-+ 35,23 crackwall id=thorn_rock
-+ 34,21 chest brass:100 id=thorn_rock_chest
-+ 36,21 pot drop=brass:5
-+ 31,25 bush drop=brass:1
++ 25,7 bush
++ 24,7 bush drop=brass:5
++ 22,7 chest brass:30 id=thorn_nook
++ 7,29 chest brass:50 id=thorn_islet
++ 35,25 crackwall id=thorn_rock
++ 34,23 chest brass:100 id=thorn_rock_chest
++ 36,23 pot drop=brass:5
++ 31,27 bush drop=brass:1
 + 20,33 pot drop=brass:1
 // foes, none on the first steps
-+ 4,30 foe murmur if="act<16"
-+ 10,22 foe snarefern if="act<16"
-+ 33,29 foe burrback if="act<16"
-+ 36,28 foe burrback if="act<16"
++ 4,31 foe murmur if="act<16"
++ 10,24 foe snarefern if="act<16"
++ 33,30 foe burrback if="act<16"
++ 36,29 foe burrback if="act<16"
 + 20,31 foe snarefern if="act<16"
-+ 34,8 foe draftmoth if="act<16"
-+ 14,3 foe draftmoth if="act<3"
++ 34,10 foe draftmoth if="act<16"
++ 14,5 foe draftmoth if="act<3"

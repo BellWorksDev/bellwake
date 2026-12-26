@@ -95,6 +95,7 @@ class Foe extends Actor:
 		var o := w.pl
 		if seen() and absf(o.z - z) < 10 and box().grow(1).intersects(o.box()):
 			o.on_hit(Hit.new("body", dmg, _away(), push, self))
+		if w.cob and seen() and box().grow(1).intersects(w.cob.box()): w.cob.on_hit(Hit.new("body", dmg, (w.cob.p - p).normalized(), push, self))
 
 	func _away() -> Vector2: return look().normalized() if look() != Vector2.ZERO else dir
 

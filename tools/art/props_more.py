@@ -1,8 +1,8 @@
 """Props of the story: Osk's house, Saltry, the Sea Cave, the roads. Run: python tools/art/props_more.py
 Same style and measures as props.py (flat furniture, light from the upper left). Names and use: docs/ART.md."""
 from pix import *
-import props, props_nature
-from draw import Pic
+import random, props, props_nature
+from draw import Pic, curve
 from props import bell, BR, GD, WD, ST, IR, GY
 
 PAPER, LINE = '#f8f0d8', '#8880a0'
@@ -909,6 +909,97 @@ def poster_ivy(k='vane'):
     im.blit(p.edge('k').out(), 0, 0); return im
 
 
+BARK = ramp('#80583c', 5)
+CROWN = ramp('#50a048', 5)
+
+
+def rootbell_tree(t=0.):
+    """the Rootbell: a huge old oak, a small bell grown into the trunk over a gateway between its roots (112x100, middle of the sill at 56,90).
+    t 0 = roots knotted over the gateway, 1 = drawn aside; the way through is 32 wide"""
+    def rope(c, p, z, r0, r1, n=5):                                           # a root: a smooth bent line that thins out
+        q = curve([(x, y, 0) for x, y in p], False, n); m = len(q) - 1
+        for i in range(m):
+            r = lambda j: r0 + (r1 - r0) * (j / m) ** 1.3
+            c.limb((q[i][0], q[i][1], z), (q[i + 1][0], q[i + 1][1], z), r(i), r(i + 1), BARK)
+    c = Clay(112, 100)
+    c.cone(56, 26, 88, 24, 30, 0, BARK, curve=.3)
+    for i, (p, r0, r1) in enumerate((                                         # the trunk is grown together of many stems that run out into roots
+            (((79, 24), (81, 50), (88, 74), (108, 86)), 7, 1.6), (((33, 24), (31, 50), (24, 74), (4, 86)), 7, 1.6),
+            (((72, 24), (76, 48), (82, 78), (96, 94)), 7, 2), (((40, 24), (36, 48), (30, 78), (16, 94)), 7, 2),
+            (((50, 24), (47, 40), (38, 60), (33, 82), (27, 97)), 6.5, 2.2), (((64, 24), (66, 40), (75, 60), (79, 82), (86, 97)), 6.5, 2.2),
+            (((57, 24), (55, 38), (58, 52)), 5.5, 4))):
+        c.group(); rope(c, p, 32 + i * 3, r0, r1)
+    for i, (x, y, rx, ry) in enumerate(((56, 10, 17, 10), (34, 12, 14, 10), (78, 12, 14, 10), (16, 20, 13, 10), (96, 20, 13, 10), (46, 18, 13, 9), (67, 18, 13, 9), (29, 23, 12, 9), (84, 23, 12, 9),
+                                        (10, 31, 9, 7), (102, 31, 9, 7), (55, 27, 11, 8), (22, 33, 10, 7), (90, 33, 10, 7), (39, 30, 9, 7), (72, 30, 9, 7))):
+        c.group().ball(x, y, 60 + i * 2, rx, ry, 8, CROWN)
+    im = c.render(thr=3); R = random.Random(4); L = [tuple(q) for q in CROWN]
+    hue = lambda x, y: tuple(int(v) for v in im.get(x, y)[:3])
+    for _ in range(420):                                                      # leaves, as on the other trees
+        x, y = R.randrange(3, 108), R.randrange(2, 40); p = hue(x, y)
+        if p in L[2:]:
+            i = L.index(p)
+            for a, b, j in ((x, y, max(1, i - 1)), (x + 1, y, max(1, i - 1)), (x, y - 1, min(4, i + 1))):
+                if hue(a, b) in L[1:]: im.put(a, b, L[j])
+    for y in range(56, 91):                                                   # the gateway: a round arch, dark, with a worn sill
+        hw = 16 if y >= 70 else 16 * (1 - ((70 - y) / 14.5) ** 2) ** .5
+        for x in range(112):
+            d = abs(x + .5 - 56)
+            if d <= hw: im.put(x, y, INK if y < 87 else BARK[0])
+            elif d <= hw + 1.2: im.put(x, y, INK)
+    k = Clay(112, 100); e = t * t * (3 - 2 * t)
+    for i, (shut, s) in enumerate(((((39, 54), (45, 66), (41, 78), (46, 92)), -1), (((73, 54), (66, 66), (71, 79), (66, 92)), 1), (((46, 51), (56, 62), (50, 76), (56, 92)), -1),
+                                   (((67, 51), (55, 64), (63, 78), (60, 93)), 1), (((40, 62), (52, 70), (64, 74), (74, 86)), -1), (((73, 60), (62, 72), (50, 78), (38, 87)), 1))):
+        o = i // 2                                                            # drawn aside: along the rim, the tips curled outwards
+        away = ((56 + s * (6 + o * 5), 53 + o * 2), (56 + s * (17 + o * 2.4), 62 + o * 3), (56 + s * (19 + o * 2), 78), (56 + s * (24 + o * 3), 91 - o * 4))
+        k.group(); rope(k, [(a + (x - a) * e, b + (y - b) * e) for (a, b), (x, y) in zip(shut, away)], 6 + i * 6, 3.6, 1.5)
+    im.blit(k.render(), 0, 0)
+    for y in range(100):                                                      # one ink for all outlines: 14 colours
+        for x in range(112):
+            if im.get(x, y)[3] and hue(x, y) in ((32, 16, 32), (24, 32, 32)): im.put(x, y, INK)
+    G = {'k': INK, 'Y': '#f8e070', 'G': '#d8a038', 'g': '#885828'}
+    for y, r in enumerate(('.....kkkk.....', '....kYGGgk....', '...kYGGGggk...', '...kYGGGggk...', '..kYYGGGGggk..', '..kYGGGGGggk..', '..kYGGGGGggk..', '.kYYGGGGGgggk.', 'kYYGGGGGGGgggk', 'kgggggggggggGk', '.kkkkkGGkkkkk.', '.....kGgk.....', '......kk......')):
+        for x, ch in enumerate(r):
+            if ch != '.': im.put(49 + x, 42 + y, G[ch])
+    return im
+
+
+def singcap(kind='high', f=0):
+    """a mushroom that sings (28x34, foot at 14,31). high: tall and slim under a pointed blue cap; low: squat and broad under a flat plum cap.
+    f 0 = still, mouth shut; 1..3 = singing: draws breath (squashed), sings (stretched, mouth wide), sinks back"""
+    sq = (0, -2, 2, 1)[f]; hi = kind == 'high'
+    c = Clay(28, 34); C = ramp('#3c90a8' if hi else '#985070', 5); T = ramp('#d0b888', 4)
+    if hi:
+        top, rim = 4 - sq, 16 - sq
+        c.cone(14, rim - 3, 29, 2.6, 3.6, 0, T, curve=-.2).ball(14, 29, 0, 4.4, 2.4, 3, T)
+        c.group().cone(14, top, rim, 1, 7.6 - sq * .4, 6, C, curve=.2).ball(14, rim - .5, 6, 8.2 - sq * .4, 2, 6, C)
+    else:
+        top, rim = 11 - sq, 20 - sq
+        c.cone(14, rim - 3, 29, 6, 7.4, 0, T, curve=-.1).ball(14, 28.6, 0, 8.4, 2.8, 4, T)
+        c.group().ball(14, rim - 2, 6, 12.6 - sq * .4, 7 + sq * .5, 7, C)
+    im = c.render()
+    if not hi:                                                                # the cap is flat underneath, its shadow on the stem
+        for y in range(rim + 1, 29):
+            for x in range(28):
+                d = abs(x - 13.5)
+                if not im.get(x, y)[3] or y > 25: continue
+                if d > 8: im.a[y, x] = 0
+                elif d > 7: im.put(x, y, INK)
+                else: im.put(x, y, T[1 if y == rim + 1 or x > 18 else 3 if x < 12 else 2])
+        for x in range(28):                                                   # close the outline under the rim
+            if im.get(x, rim)[3] and not im.get(x, rim + 1)[3]: im.put(x, rim, INK)
+    for x, y, n in (((13, 8, 2), (17, 13, 2), (10, 13, 2)) if hi else ((13, 13, 3), (6, 17, 2), (20, 17, 2))):
+        im.rect(x, y - sq, n, 2, '#f8f0d8')
+    ey, e = rim + (4 if hi else 3), 1 if hi else 3
+    for x in (13 - e, 14 + e):
+        im.put(x, ey, INK)
+        if f != 2: im.put(x, ey + 1, INK)
+    big = ('kkkk', 'kRRk', 'kRRk', '.kk.') if hi else ('.kkkkkk.', 'kRRRRRRk', 'kRRRRRRk', '.kkkkkk.')
+    for y, l in enumerate(big if f == 2 else (('kk',) if hi else ('.kkkk.',))):
+        for x, ch in enumerate(l):
+            if ch != '.': im.put(14 - len(l) // 2 + x, ey + 2 + y, INK if ch == 'k' else '#a03848')
+    return im
+
+
 def build():
     d = osk_drawer
     S('osk_drawer', 16, 20, locked=d(), opening=(8, [d(), d(3), d(6), d(8, 'spoon')]), spoon=d(8, 'spoon'), coat=d(8, 'coat'), fork=d(8, 'fork'), empty=d(8))
@@ -949,6 +1040,8 @@ def build():
     S('campfire', 16, 29, lit=(8, [campfire(f) for f in range(4)]), out=campfire(0, False)); S('snare', 11, 23, set=snare(), sprung=snare('sprung'))
     S('nest_tree', 18, 60, **{k: nest_tree(k) for k in ('shut', 'open', 'fresh')}); S('thistle', 15, 39, full=(2, [thistle(f=0), thistle(f=1)]), bald=thistle(True))
     S('holt_log', 20, 43, **{k: holt_log(i) for i, k in enumerate(('bare', 'sprout', 'shoot', 'tree'))})
+    S('rootbell_tree', 56, 90, shut=rootbell_tree(0), opening=(8, [rootbell_tree(t) for t in (.25, .5, .75, 1)]), open=rootbell_tree(1))
+    for k in ('high', 'low'): S('singcap_' + k, 14, 31, still=singcap(k), sing=(7, [singcap(k, f) for f in (1, 2, 2, 3)]))
     S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
     S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))
     S('poster_post', 10, 30, **{k: poster_post(k) for k in ('bell', 'moustache', 'over', 'thanks', 'torn', 'vane')}, ivy=poster_ivy())

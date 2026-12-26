@@ -94,9 +94,41 @@ def crabhole():
     for x, y in ((1, 8), (3, 4), (8, 3), (12, 4), (14, 8)): im.ellipse(x + .5, y + .5, 2, 1.6, ST[2]); im.put(x, y, ST[4])
     return im
 
-def crackwall():
-    im = Canvas(16, 16); 
-    for a, b in (((8, 0), (6, 4)), ((6, 4), (9, 8)), ((9, 8), (7, 12)), ((7, 12), (10, 15)), ((9, 8), (14, 6)), ((6, 4), (1, 6)), ((7, 12), (2, 14))): im.line(*a, *b, '#18101c', 2 if a == (6, 4) else 1); 
+def cracks(paths, wide=()):
+    # laid over the wall of the place (src/props.gd, class Hollow): the dark line and a light edge at its right
+    im = Canvas(16, 16); K = '#18101c'; H = '#b8a8b0'
+    for pts in paths:
+        for a, b in zip(pts, pts[1:]): im.line(a[0] + 1, a[1], b[0] + 1, b[1], H, 1)
+    for x, y, n in wide: im.rect(x + n, y, 1, 1, H)
+    for pts in paths:
+        for a, b in zip(pts, pts[1:]): im.line(*a, *b, K, 1)
+    for x, y, n in wide: im.rect(x, y, n, 1, K)
+    return im
+
+def crackwall(top=False):
+    # a wall only a blast opens: a gap one could put a hand in, rubble at its foot
+    if top: return cracks([((8, 1), (6, 4), (8, 8), (7, 12), (9, 15)), ((6, 4), (2, 3)), ((8, 8), (13, 10)), ((7, 12), (3, 14))], [(6, 5, 2), (6, 6, 3), (7, 7, 3), (7, 8, 3), (6, 9, 3), (6, 10, 2)])
+    im = cracks([((9, 2), (7, 5), (8, 8), (7, 15)), ((7, 5), (3, 3)), ((9, 8), (14, 6)), ((8, 11), (13, 13)), ((6, 11), (2, 10))], [(7, 5, 2), (6, 6, 3), (6, 7, 4), (7, 8, 4), (7, 9, 4), (6, 10, 5), (6, 11, 5), (6, 12, 4), (6, 13, 5), (5, 14, 6), (5, 15, 6)])
+    for x, y in ((3, 14), (12, 15)): im.rect(x - 1, y - 1, 4, 2, '#18101c'); im.rect(x, y - 1, 2, 1, ST[4])
+    return im
+
+def hollow(top=False):
+    # a wall a big swing opens: only hairlines, nothing broken off yet
+    if top: return cracks([((8, 3), (7, 6), (9, 9), (8, 12)), ((9, 9), (12, 10))])
+    return cracks([((9, 5), (7, 8), (9, 11), (8, 14)), ((7, 8), (4, 9)), ((9, 11), (12, 12))])
+
+def deadtree():
+    # `hollow` in a row of trees: a dead, bare trunk between the green ones, split from the top, dark inside
+    im = Canvas(22, 30); B = ramp('#9c8878', 6)
+    for a, b, c, d, n in ((6, 11, 2, 5, 2), (2, 5, 2, 2, 1), (4, 8, 1, 8, 1), (15, 10, 19, 5, 2), (19, 5, 20, 2, 1), (17, 7, 16, 3, 1)): im.line(a, b, c, d, B[3], n)
+    im.poly([(6, 9), (8, 5), (10, 10), (12, 9), (14, 3), (16, 8), (16, 23), (19, 28), (14, 27), (11, 28), (8, 27), (3, 28), (6, 23)], B[3])
+    im.poly([(6, 9), (8, 5), (9, 9), (8, 24), (4, 27), (6, 23)], B[4])
+    im.line(7, 9, 7, 22, B[5], 1)
+    im.poly([(14, 9), (15, 5), (16, 9), (16, 23), (18, 27), (15, 25)], B[2])
+    for y in (12, 17, 21): im.line(14, y, 15, y + 1, B[1], 1)
+    im.poly([(10, 11), (12, 10), (12, 15), (14, 18), (13, 23), (11, 25), (9, 22), (9, 17)], '#18101c')
+    im.line(9, 17, 9, 22, B[1], 1); im.line(13, 17, 13, 22, B[4], 1)
+    im.outline()
     return im
 
 def brazier(f, lit=True, blue=False):
@@ -397,7 +429,7 @@ def main():
     S('smallbell', 8, 24, idle=small_bell(0), swing=(14, [small_bell(s) for s in sw]), grey=small_bell(0, GY))
     S('tidestone', 12, 30, low=tidestone(0), high=tidestone(1)); S('sounding', 9, 25, off=sounding(0), lit=sounding(1))
     S('lever', 8, 15, off=lever(0), on=lever(1)); S('plate', 8, 8, off=plate(0), on=plate(1), heavy=plate(0, '#7880a0'), heavyon=plate(1, '#7880a0'))
-    one('post', post(), oy=20); S('vane_prop', 16, 31, r=vane(0), d=vane(1), l=vane(2), u=vane(3)); one('crabhole', crabhole(), oy=10); one('crackwall', crackwall(), oy=8)
+    one('post', post(), oy=20); S('vane_prop', 16, 31, r=vane(0), d=vane(1), l=vane(2), u=vane(3)); one('crabhole', crabhole(), oy=10); S('crackwall', 8, 8, idle=crackwall(), top=crackwall(True)); S('hollow_tree', 11, 29, idle=deadtree()); S('hollow', 8, 8, idle=hollow(), top=hollow(True))
     S('brazier', 8, 27, lit=(8, [brazier(f) for f in range(4)]), out=brazier(0, False), blue=(8, [brazier(f, True, True) for f in range(4)]))
     S('chest', 8, 16, shut=chest(0), open=chest(1)); S('bigchest', 16, 26, shut=chest(0, True), open=chest(1, True))
     S('door', 16, 32, plain=door('plain'), lock=door('lock'), boss=door('boss'), shut=door('shut'), seal=door('seal'), open=door('plain', True), way=way(), bossopen=door('boss', True))

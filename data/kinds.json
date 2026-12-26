@@ -37,7 +37,7 @@
 "tidebell": {"doc": "turns the tide", "arg": "", "keys": {}, "sheet": "tidebell", "solid": [22, 12]},
 "brazier": {"doc": "lit=1: burns from the start; can be lit and blown out", "arg": "", "keys": {"set": "signal", "time": "int", "lit": "flag"}, "sheet": "brazier", "anim": "out", "solid": [7, 8]},
 "crabhole": {"doc": "small way through, to the hole named to=", "arg": "", "keys": {"to": "name"}, "sheet": "crabhole", "off": [8, 8], "flat": 1},
-"hollow": {"doc": "a wall that sounds hollow and gives way to a big swing", "arg": "", "keys": {"set": "signal"}, "sheet": "crackwall", "solid": [8, 16], "off": [8, 8]},
+"hollow": {"doc": "a wall that sounds hollow and gives way to a big swing", "arg": "", "keys": {"set": "signal"}, "sheet": "hollow", "solid": [8, 16], "off": [8, 8]},
 "mirror": {"doc": "throws light and shots back", "arg": "", "keys": {}, "sheet": "mirror", "solid": [13, 9]},
 "spikes": {"doc": "hurt while up; open= lowers them; every=ticks: up and down in turn", "arg": "", "keys": {"open": "cond", "every": "int"}, "sheet": "spikes", "anim": "up", "off": [8, 8], "flat": 1},
 "wind": {"doc": "blows along dir= over size=", "arg": "", "keys": {"open": "cond", "force": "int"}},

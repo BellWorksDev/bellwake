@@ -9,7 +9,7 @@ const HOP_END := 1.55
 const SWING_T := 13
 const CHARGE_T := 40
 
-var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land
+var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land cob (waits for Cob)
 var sn := 0                           # ticks in this state
 var face := Vector2.DOWN
 var inv := 0                          # ticks nothing can hurt her
@@ -65,9 +65,10 @@ func tick() -> void:
 			if sn > 12: to("walk")
 		"fall", "sink":
 			if sn > 32 and not Main.me.changing: _back()
+		"cob": pose("idle")
 		"door": _door()
 		"land": _landing()
-	if st in ["walk", "swing", "charge", "ring", "hurt", "swim"]: _floor()
+	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob"]: _floor()
 	visible = inv == 0 or st == "hop" or (inv / 3) % 2 == 0
 	arm.z_index = 0 if face == Vector2.UP else 1
 	arm.queue_redraw()
@@ -113,11 +114,25 @@ func _walk() -> void:
 		elif Game.gear("clapper"): swing()
 		else: pose("idle")
 		return
+	if Ctl.just.b:
+		Ctl.eat("b")
+		pose("idle")
+		if _item(): return
+	if Ctl.just.l and Game.s.items.size() > 1:
+		Game.s.item = Game.s.items[(Game.s.items.find(Game.s.item) + 1) % Game.s.items.size()]
+		Snd.sfx("menu_move")
+		Game.changed.emit()
 	if pushing > 8: pose("push")
 	elif moved:
 		pose("walk")
 		_feet()
 	else: pose("idle")
+
+func _item() -> bool:
+	## B: the chosen item. True when it takes her out of walking
+	match Game.s.item:
+		"cob": return Cob.start(w)
+	return false
 
 func leave(how: String, d: Vector2) -> void:
 	## out through a door: she goes on by herself while the picture turns black
@@ -215,6 +230,7 @@ func _swing() -> void:
 		var c := p + Vector2(0, -8) + face * (long * 0.5 + 2)
 		var half := Vector2(long * 0.5, 15) if face.x != 0 else Vector2(15, long * 0.5)
 		var h := Hit.new("clapper", int(Game.s.clapper) * (2 if combo == 3 else 1), face, 3.0 if combo < 3 else 5.0, self)
+		h.big = combo == 3
 		if w.strike(Rect2(c - half, half * 2), h, seen) > 0: w.stop = 3 if combo < 3 else 6
 	if sn >= 9 and Ctl.just.a and combo < 3: swing(); return
 	if sn >= SWING_T:

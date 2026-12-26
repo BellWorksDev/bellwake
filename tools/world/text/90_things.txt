@@ -285,3 +285,16 @@ get: You got a sack of *wool*! It is the softest thing you've ever been handed b
 name: Thistledown
 short: It keeps trying to leave.
 get: You got a pocket of *thistledown*! You sneeze.
+
+// ---- things in the maps that belong to no single place ----
+
+// played by the game when Nell tries a `crabhole` and Cob is not with her (before he joins, and later while he is away)
+## talk crabhole_small
+? act>=13
+: A hole about as wide as a small brass bell. You wait a moment, in case somebody complains about it.
+again
+: The hole is too small for you. It was never you who did the holes.
+?
+: You get one arm in, up to the elbow. The rest of you is too big.
+again
+: Still too small. Somebody the size of a teacup could walk right in.

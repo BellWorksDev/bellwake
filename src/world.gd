@@ -15,6 +15,8 @@ const DIRS := {"u": Vector2i.UP, "d": Vector2i.DOWN, "l": Vector2i.LEFT, "r": Ve
 var map: Maps.Map
 var grid: Grid
 var pl: Player
+var cob: Cob                            # while he is out the camera follows him
+var drift := Vector2.ZERO              # how far the camera still is from where it belongs: it glides there
 var scroll := false                   # open map: the camera runs over all rooms
 var acts: Array[Actor] = []
 var ys := Node2D.new()                # the actors, sorted by their feet
@@ -207,6 +209,7 @@ func enter(r: Maps.Room, slide: bool) -> void:
 		elif room: sleep(room.name)
 	bounds = Rect2(Vector2.ZERO, Vector2(grid.w, grid.h) * T) if scroll else Rect2(r.px())
 	room = r
+	drift = Vector2.ZERO
 	cam = aim()
 	if scroll: _near()
 	Game.s.seen[map.id + "/" + r.name] = 1
@@ -343,7 +346,9 @@ func tick() -> void:
 			for n: String in awake.keys(): check(map.by[n])
 			mood()
 		if pl.st != "door": _edge()
-		if sl == 0: cam = aim()
+		if sl == 0:
+			drift = drift * 0.88 if drift.length() > 1.0 else Vector2.ZERO
+			cam = (aim() + drift).round()
 		_zones()
 		if scroll and t % 8 == 0: _near()
 
@@ -390,7 +395,9 @@ func _slide() -> void:
 		sweep()
 		pl.safe = pl.p
 
-func aim() -> Vector2: return look(pl.p)
+func aim() -> Vector2: return look(cob.p if cob else pl.p)
+
+func glide() -> void: drift = cam - aim()          # the camera has someone else to follow: no jump
 
 func look(q: Vector2) -> Vector2:
 	## where the camera stands to show q; a place in another room is shown within that room

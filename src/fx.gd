@@ -60,3 +60,21 @@ class Ring extends Actor:             # a Toll: a ring of sound that everything 
 		var m := int(q * 3.2)
 		for i in m:
 			if i % 8 < 6: draw_rect(Rect2((Vector2.from_angle(TAU * i / m) * Vector2(q, q * 0.8)).round(), Vector2(2, 1)), c)
+
+class Bit extends Actor:              # a piece that flies off, falls, hops once and goes; `a`: leaf gold snow ember dust wood stone ice feather petal
+	var a := "stone"
+	var v := Vector2.ZERO
+	var up := 2.0
+	var hops := 0
+	func setup() -> void: skin("bit", a)
+	func tick() -> void:
+		p += v
+		z += up
+		up -= 0.2
+		if z <= 0.0 and up < 0.0:
+			z = 0.0
+			hops += 1
+			up = 1.2 if hops == 1 else 0.0
+			v *= 0.5 if hops == 1 else 0.0
+		visible = at < 40 or at % 4 < 2
+		if at > 56: remove()

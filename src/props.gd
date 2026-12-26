@@ -20,6 +20,8 @@ static func make(k: String, en := {}) -> Actor:
 		"chest": return Chest.new()
 		"take": return Take.new()
 		"gate": return Gate.new()
+		"hollow": return Hollow.new()
+		"crabhole": return Crabhole.new()
 	return Thing.new() if Maps.kind(k) else null
 
 static func find(en: Dictionary) -> Array:
@@ -192,6 +194,7 @@ class Lever extends Thing:
 		on = not k.begins_with("@") and Game.flag(k)
 		play("on" if on else "off")
 	func can_use() -> bool: return true
+	func for_cob() -> bool: return true
 	func use() -> void: send(not on)
 	func on_send(v: bool) -> void:
 		play("on" if v else "off")
@@ -510,7 +513,11 @@ class Take extends Thing:
 	func tick() -> void:
 		n += 1
 		if sheet == "icon": z = 2 + roundf(sin(n * 0.07) * 1.5)
-		if w.pl.st == "walk" and not Main.me.talk.busy and box().grow(2).intersects(w.pl.box()): take()
+		if Main.me.talk.busy: return
+		if w.pl.st == "walk" and box().grow(2).intersects(w.pl.box()): take()
+		elif w.cob and w.cob.st == "walk" and box().grow(2).intersects(w.cob.box()):
+			if got[0] != "brass" or e.has("scene"): w.cob.home()          # he brings it to her, and she holds it up
+			take()
 
 class Gate extends Thing:
 	## two cells wide, solid until open= is true. A sheet with the pose `opening` plays it once on the way
@@ -542,3 +549,66 @@ class Gate extends Thing:
 		if not box().grow(1).intersects(w.pl.box()):          # shut again only when she is out of it
 			Snd.sfx("door_shut")
 			put(false)
+
+class Hollow extends Actor:
+	## closed, its cell is a wall of the place itself (taken from beside it) with fine cracks on it. It answers a Toll with a hollow knock,
+	## only the big third blow breaks it. `Grid.was` is not used: the open cell is what the map has there
+	func setup() -> void:
+		var g := w.grid
+		var i: int = e.y * g.w + e.x
+		if recall():
+			if g.wl[i]: g.wl[i] = 0; g.redo(e.x, e.y)
+			send(true)
+			remove()
+			return
+		var k := 0
+		for c: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var x: int = e.x + c.x
+			var y: int = e.y + c.y
+			if k == 0 and g.inside(x, y): k = g._wall(x, y)
+		if k == 0: k = Maps.look_up("#", Maps.TH[room.o.get("theme", "town")], {})[1]
+		if g.wl[i] == 0: g.wl[i] = k; g.redo(e.x, e.y)
+		wide = 8; tall = 16
+		p = Vector2(e.x * World.T + 8, e.y * World.T + 16)
+		if Grid.wtree[g.wl[i]]:                  # in a row of trees: a dead, split trunk
+			skin("hollow_tree")
+			return
+		pic = Vector2(0, -8)                     # the picture has its middle in the middle of the cell
+		skin("hollow", "top" if g._mode(e.x, e.y) == 2 else "idle")
+	func on_toll(_from: Vector2) -> void:
+		Snd.sfx("bump", 0.0, 0.6)
+		w.shake(3)
+		_chips(2)
+	func on_hit(h: Hit) -> bool:
+		if h.kind != "clapper": return false
+		if not h.big:
+			Snd.sfx("bump", -2.0, 0.8)
+			_chips(1)
+			return true
+		Snd.sfx("crack")
+		Snd.sfx("secret", -4.0)
+		w.shake(8)
+		_chips(7)
+		for q in 3: w.puff("fx", "puff", p + Vector2(q * 6 - 6, -4 - q % 2 * 5))
+		w.grid.wl[e.y * w.grid.w + e.x] = 0
+		w.grid.redo(e.x, e.y)
+		remember()
+		send(true)
+		remove()
+		return true
+	func _chips(n: int) -> void:
+		for q in n:
+			var b := Fx.Bit.new()
+			b.v = Vector2(Game.r(-0.9, 0.9), Game.r(0.1, 0.8))
+			b.up = Game.r(1.0, 2.4)
+			w.add(b, p + Vector2(Game.r(-6, 6), 1))
+			b.z = Game.r(2, 10)
+
+class Crabhole extends Thing:
+	## a way for Cob to the hole named to=. He walks in; Nell sends him in with the use button, whatever item is chosen
+	static func spot(en: Dictionary) -> Vector2: return Vector2(int(en.x) * 16 + 8, int(en.y) * 16 + 11)
+	func mouth() -> Rect2: return Rect2(int(e.x) * 16 + 3, int(e.y) * 16 + 2, 10, 12)
+	func can_use() -> bool: return w.cob == null
+	func use() -> void:
+		if Game.item("cob"): Cob.start(w, spot(e))
+		else: Main.me.talk.with("crabhole_small")
