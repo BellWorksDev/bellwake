@@ -157,11 +157,11 @@ cob: He's still *working*. Nobody ever told him he could stop.
 > music "" 1
 > wait 60
 : The captain straightens his coat. There is a good deal of sea in it.
-captain: That was my bell.
+captain sad: That was my bell.
 nell: Yes, Captain.
 captain: I rang it all that night, you know. I thought, if they can't ring for us, we'll ring for them.
 > wait 40
-ask captain: Tell me one thing. My passengers. Are they ashore?
+ask captain sad: Tell me one thing. My passengers. Are they ashore?
 - Yes. All of them.
   > wait 60
   captain: ...
@@ -176,7 +176,7 @@ captain: Then I'll have those orders now, if you please.
 nell: You're relieved, Captain. We've got the watch.
 > anim captain salute
 > wait 60
-captain: I stand relieved.
+captain shut: I stand relieved.
 > anim captain give
 : He puts a book into your hands, and squares it, so that it won't slide.
 > hide captain fade

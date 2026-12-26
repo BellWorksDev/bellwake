@@ -90,6 +90,11 @@ func jingle(n: String) -> void:
 	if _j.stream: _j.play()
 	else: _jdone()
 
+func hush() -> void:
+	## cuts a jingle short; the music that comes next starts at once
+	_j.stop()
+	_m.stream_paused = false
+
 func jingle_on() -> bool: return _j.playing
 
 func _jdone() -> void:

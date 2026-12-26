@@ -22,6 +22,10 @@ var acts: Array[Actor] = []
 var ys := Node2D.new()                # the actors, sorted by their feet
 var fx := Node2D.new()                # above them
 var mask := Node2D.new()              # black around the room
+var veil := Node2D.new()              # dark over everything but her, when she has fallen
+var dark := 0.0
+var came := Vector2.ZERO              # where she came into this room
+var came_face := Vector2.DOWN
 var files := {}                       # bucket -> solid actors
 var room: Maps.Room
 var awake := {}                       # room name -> {number of the entity: its actor}
@@ -41,7 +45,8 @@ var sl_from := Rect2()
 var sl_cam := Vector2.ZERO
 var sl_dir := Vector2.ZERO
 
-func open(id: String, view: Vector2, mark := "start") -> void:
+func open(id: String, view: Vector2, mark := "start", spot := Vector2.INF) -> void:
+	## she arrives at the place `mark`, or exactly at `spot` (coming back after a defeat)
 	vs = view
 	Game.changed.connect(_stale)
 	map = Maps.load_map(id)
@@ -58,12 +63,41 @@ func open(id: String, view: Vector2, mark := "start") -> void:
 	mask.z_index = 20
 	mask.draw.connect(_mask)
 	add_child(mask)
-	var at := place(mark)
+	veil.z_index = 22
+	veil.draw.connect(func() -> void: if dark > 0: veil.draw_rect(Rect2(cam.floor(), vs).grow(8), Color(0.03, 0.03, 0.09, dark)))
+	add_child(veil)
+	var at := place(mark) if spot == Vector2.INF else spot
 	pl = Player.new()
 	add(pl, at)
 	pl.safe = at
 	enter(map.room_at(at), false)
+	if spot != Vector2.INF:                 # the tide or a gate may have taken the spot meanwhile
+		pl.p = pl.dry(at)
+		pl.safe = pl.p
+		cam = aim()
+	note()
 	show_now()
+
+func note() -> void:
+	## she has just come into this room: from here she goes on after a defeat (and when a saved game is loaded)
+	came = pl.p
+	came_face = pl.face
+	Game.s.map = map.id
+	Game.s.at = [int(pl.p.x), int(pl.p.y)]
+
+func living(k: String) -> Actor:
+	## the first living thing of this kind in the room she is in
+	for a in acts:
+		if a.e.get("k", "") == k and not a.gone and a.room == room: return a
+	return null
+
+func back() -> Vector2:
+	## where she goes on after a defeat: where she came into this room; if it was the boss, at the map's `retry`
+	if living("boss"):
+		for r in map.rooms:
+			for en in r.ents:
+				if en.k == "retry": return Vector2(en.x * T + 8, en.y * T + 13)
+	return came
 
 func find(k: String) -> Dictionary:
 	## the entity with this name: `start`, `start NAME`, `mark NAME`, or anything with id=NAME
@@ -375,7 +409,9 @@ func _zones() -> void:
 func _edge() -> void:
 	if scroll:
 		var r := map.room_at(pl.p)
-		if r and r != room: enter(r, false)
+		if r and r != room:
+			enter(r, false)
+			note()
 		return
 	var c := pl.p - Vector2(0, 4)
 	if bounds.has_point(c): return
@@ -398,6 +434,7 @@ func _slide() -> void:
 			if n != room.name: sleep(n)
 		sweep()
 		pl.safe = pl.p
+		note()
 
 func aim() -> Vector2: return look(cob.p if cob else pl.p)
 

@@ -104,7 +104,8 @@ cob sad: No. That's rather the trouble with hugging.
 > set burdock_rest
 > cam sorrel 60
 > wait 30
-: She is a small bell for so big a tree. Round her lip, in moss: *Little Sorrel. For the ones who were nearly home.*
+: And there she hangs, in the hollow of him. She is a small bell for so big a tree.
+: Round her lip, in moss: *Little Sorrel. For the ones who were nearly home.*
 > cam nell 40
 
 ## scene rootbell_ring
@@ -430,6 +431,14 @@ again
 : "SNARES." Under it, newer: "Taken up. Mind the bog instead. T."
 ?
 : "SNARES." That is all it says. Whoever wrote it felt that it was enough.
+
+// before the last room of Rootbell Hollow: who he is, how he is undone, and afterwards a last word
+## talk rootbell_plaque
+? rootbell_done
+: "HOLD ON TO HER." Someone has let moss grow over the first word. The rest still reads very well.
+?
+: "We hung Little Sorrel in the hollow of a young tree, and asked him to hold on to her in the wind."
+: "He is good at it. If ever he won't let go: one end of the line to the knot, the other to the post."
 
 ## talk logs_deep
 ? deep_latch

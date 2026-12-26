@@ -12,7 +12,7 @@
 ##..HHHHH....~~~~~~~.FFFFFFFFF#.......##
 ##..HHcHH.::.~~~~~~~.FWWWFWWWF#.HHHHH.##
 ##....::::::.~~~.~~~.FWWWFWWWF#.HHHHH.##
-##........::.~~~~~~~.FWWWFWWWF#.HHcHH.##
+##........::.~~~.~~~.FWWWFWWWF#.HHcHH.##
 ##.w......::.~~~~~~~.FWWWFWWWF#...:...##
 ##.w....*.::..~~~~~..FWWWFWWWF#...:...##
 ##........::*........FWWWFWWWF#...:...##

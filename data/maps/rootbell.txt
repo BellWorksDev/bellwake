@@ -39,7 +39,8 @@
 #########::#########
 + 10,10 boss burdock scene=boss_burdock_start if="!burdock_rest"
 + 10,10 prop burdock anim=rest solid=64x16 if="burdock_rest"
-+ 10,7 mark sorrel
+// Little Sorrel is the bell in the hollow of his picture: no second bell stands in this room
++ 10,9 mark sorrel
 + 10,12 mark bell_spot
 + 8,12 zone rootbell_ring size=5x2 if="burdock_rest !rootbell_done"
 // a post for each side of him, and two further down: hook a knot, hook a post
@@ -185,7 +186,7 @@
 #########::#########
 #########::#########
 + 9,6 retry
-// waiting for its text: + 7,3 sign rootbell_plaque
++ 7,3 sign rootbell_plaque look=flat_rock
 + 5,8 pot drop=heart
 + 14,8 pot drop=heart
 + 5,3 pot drop=brass:5
@@ -203,9 +204,9 @@
 ##......,,,,......##
 #########..#########
 #########..#########
-+ 9,9 chest moorline id=line_chest big=1 scene=rootbell_moorline
++ 9,8 chest moorline id=line_chest big=1 scene=rootbell_moorline
 + 7,2 post
-+ 12,8 post
++ 12,9 post
 + 4,8 pot
 + 17,4 chest brass:20 id=line_brass
 
@@ -259,16 +260,17 @@
 :::::::::::::::..,,,,,,..:::::::::::::::
 ##.......::....,,,,,,,,.....oooooooo..##
 ##.......::.....,,,,,,......oo...ooo..##
-##.......::.................oooooooo..##
+##.......::.................oo...ooo..##
 #########::#############################
 #########::#############################
 + 9,1 lock boss=1 id=boss_lock
 + 29,1 lock id=line_lock
 + 20,7 mark slide_end
 // seen on the way in, reached on the way back with the line
-+ 31,8 post
-+ 30,8 chest brass:50 id=hall_chest
-+ 27,8 post
+// (a chest opens only from below, and the line drops her in front of the post: both need floor)
++ 32,9 post
++ 31,8 chest brass:50 id=hall_chest
++ 26,9 post
 + 3,3 pot
 + 3,9 pot drop=brass:1
 + 36,3 pot drop=heart

@@ -278,7 +278,7 @@ func _floor() -> void:
 
 func _land(q: Vector2) -> bool: return free_at(q) and w.over(q) == 0 and w.over(q - Vector2(0, 3)) == 0
 
-func _dry(q: Vector2) -> Vector2:
+func dry(q: Vector2) -> Vector2:
 	## the safe spot, or if the tide has taken it the nearest free cell; the search never passes a wall
 	if _land(q): return q
 	var c0 := Vector2i((q - Vector2(0, 4)) / 16)
@@ -298,7 +298,7 @@ func _dry(q: Vector2) -> Vector2:
 	return q
 
 func _back() -> void:
-	safe = _dry(safe)
+	safe = dry(safe)
 	p = safe
 	spr.visible = true
 	to("walk")
@@ -311,7 +311,7 @@ func lose(n: int) -> void:
 	Game.changed.emit()
 	if Game.s.hp == 0:
 		to("dead")
-		play("dead")
+		play("dead", false, 0)
 		w.died.emit()
 
 func on_hit(h: Hit) -> bool:

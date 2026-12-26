@@ -50,7 +50,7 @@
 + 34,2 lever set=@back
 // from act 7 the tide comes in here; at low tide she can walk to the chest
 + 3,8 swap t open="act>=7" size=4x2
-+ 4,9 chest brass:50 id=tide_chest if="act>=7"
++ 4,8 chest brass:50 id=tide_chest if="act>=7"
 
 @room rock at=0,2
 ####################
@@ -149,7 +149,7 @@
 + 16,5 foe murmur
 + 4,8 hollow id=deep_hollow keep=1
 + 7,9 sounding set=@deep
-+ 2,10 chest brass:20 id=deep_chest
++ 2,9 chest brass:20 id=deep_chest
 + 13,8 gate open="@deep clear" id=deep_gate keep=1
 + 15,9 retry
 + 13,10 pot

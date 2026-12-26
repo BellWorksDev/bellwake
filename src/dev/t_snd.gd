@@ -8,6 +8,7 @@ func play() -> void:
 	m.speed = 4                     # steps are 13 ticks apart, so the rule "once in two frames" does not swallow any
 	fresh()
 	m.start_map("dev_map")
+	pl.inv = 100000                 # a brinelurk there beats her during the long waits, and a defeat stops the music and blocks go()
 	await wait(3)
 	pl.p = Vector2(3 * 16 + 8, 6 * 16 + 12)
 	var g := w.grid
@@ -75,6 +76,7 @@ func play() -> void:
 	await wait(3)
 	ok(Snd._m.playing and not Snd._m.stream_paused and Snd.now == "cave", "a track goes on after a jingle")
 	# to another place, through black
+	ok(not m.changing and not m.defeat.on and Game.s.deaths == 0, "nobody beat her here (deaths %d, hearts %d, changing %s, defeat %s)" % [Game.s.deaths, Game.s.hp, m.changing, m.defeat.on])
 	var t0 := m.t
 	m.go("test")
 	var most := [0.0]

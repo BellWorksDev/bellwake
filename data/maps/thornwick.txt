@@ -11,7 +11,7 @@
 %%%%%%%%%%..%%%%%%%%%%%%%%%%::%%%%%%%%%%
 %%%%%%%%%%::%%%%%%%%%%%%%%%.::..%%%%%%%%
 %%%%%%....::....%%%%%%%%%%..::.......%%%
-%%%%%.::::::....%%%%%%%%%%.w::........%%
+%%%%%.::::::....%%%%%%.%%%.w::........%%
 %%%%%.:.......ww..%%%%......::...*....%%
 %%%%%.:.*.........%%%%%%%%..::......*.%%
 %%%%%.:......%%%%%%%%%%%%%..::...ww...%%
@@ -148,8 +148,8 @@ H: tile g=grass f=solid
 // secrets
 + 25,7 bush
 + 24,7 bush drop=brass:5
-+ 22,7 chest brass:30 id=thorn_nook
-+ 7,29 chest brass:50 id=thorn_islet
++ 22,6 chest brass:30 id=thorn_nook
++ 7,28 chest brass:50 id=thorn_islet
 + 35,25 crackwall id=thorn_rock
 + 34,23 chest brass:100 id=thorn_rock_chest
 + 36,23 pot drop=brass:5

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Walks through a map without Godot: can Nell get to everything, at every stage of the story?
 Run: python tools/world/walk.py MAP [STAGE ...]     (no stages: all of them; --at x,y starts there instead of `start`; --doors: also from every door, for rooms that are not joined;
-     --tools: as if she had every later tool: cracked walls open, deep water and pits can be crossed)
+     --tools: as if she had every later tool: cracked walls and locks open, deep water and pits can be crossed)
 Uses the reader of tools/mapcheck.py, the boxes in data/kinds.json and her own box (10 x 7 at the feet), on a grid of 4 pixels.
 Prints what cannot be reached or stands inside a wall. A plain check: no jumping, no dash, no pushing, tide low.
 From the stage "lost" on she has the clapper and Cob: `clear` holds (she can fight), `hollow` walls, bushes and pots break, and Cob fetches what lies
@@ -64,10 +64,11 @@ def walk(name, stage, at=None, doors=False, tools=False):
     stage, *more = stage.split("+")   # act3+mill_pond: the stage and flags that levers have set
     act, fl = STAGES[stage][0], set(STAGES[stage][1].split()) | set(more)
     _, rooms = M.read(name)
-    cells, ents, boxes = {}, [], []
+    cells, ents, boxes, pits = {}, [], [], set()
     for r in rooms:
         for y, row in enumerate(r.rows):
             for x, c in enumerate(row):
+                if c in "~o": pits.add((r.x + x, r.y + y))
                 cells[r.x + x, r.y + y] = solid_tile(r, c) and not (tools and c in "~o")
                 for e in r.leg.get(c, []):
                     if e["k"] != "tile": ents.append(dict(e, x=r.x + x, y=r.y + y))
@@ -77,10 +78,10 @@ def walk(name, stage, at=None, doors=False, tools=False):
         if e["k"] == "swap" and holds(e["o"].get("open", ""), act, fl) and "@" not in e["o"].get("open", ""):
             w, h = map(int, e["o"].get("size", "1x1").split("x"))
             for i in range(w):
-                for j in range(h): cells[e["x"] + i, e["y"] + j] = solid_tile(rooms[0], e["a"])
+                for j in range(h): pits.discard((e["x"] + i, e["y"] + j)); cells[e["x"] + i, e["y"] + j] = solid_tile(rooms[0], e["a"])
         b = box(e)
         if e["k"] in ("hollow", "bush", "pot") and stage not in ("new", "morning"): continue
-        if e["k"] == "crackwall" and tools: continue
+        if e["k"] in ("crackwall", "lock") and tools: continue
         if b and not ("open" in e["o"] and holds(e["o"]["open"], act, fl)):
             x, y = feet(e); boxes.append((x - b[0], y - b[1], x + b[0], y, e))
     def free(x, y):
@@ -122,6 +123,8 @@ def walk(name, stage, at=None, doors=False, tools=False):
         elif e["k"] in ("zone", "door"): ok = any(e["x"] * 16 - 4 <= sx <= e["x"] * 16 + 20 and e["y"] * 16 - 4 <= sy <= e["y"] * 16 + 20 for sx, sy in seen)
         else: ok = any(abs(x - sx) <= 8 and abs(y - sy) <= 8 for sx, sy in seen)
         if not ok: out.append(where + ": out of reach")
+        elif e["k"] == "chest" and ((e["x"], e["y"] + 1) in pits or not any(abs(x - sx) <= 8 and 0 < sy - y <= 14 for sx, sy in seen)):
+            out.append(where + ": no room to stand below it (chests open only from below)")
     return out, len(seen)
 
 if __name__ == "__main__":

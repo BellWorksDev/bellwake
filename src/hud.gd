@@ -50,7 +50,7 @@ func low() -> bool: return Game.s.hp > 0 and Game.s.hp <= 4
 
 func tick() -> void:
 	calm = 0 if m.talk and m.talk.scene else calm + 1
-	visible = m.world != null and calm > 10        # not in scenes, nor in the moment between two
+	visible = m.world != null and calm > 10 and m.world.dark == 0.0        # not in scenes, nor in the moment between two
 	if not visible: return
 	if hp < 0: reset()
 	if lost > 0: lost -= 1

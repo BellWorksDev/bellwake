@@ -12,6 +12,7 @@ var out := TextureRect.new()
 var ui := CanvasLayer.new()
 var hud: Hud
 var talk: Talk
+var defeat: Defeat
 var post: ShaderMaterial
 var world: World
 var scale := 4
@@ -44,6 +45,8 @@ func _ready() -> void:
 	ui.add_child(hud)
 	talk = Talk.new(self)
 	ui.add_child(talk)
+	defeat = Defeat.new(self)
+	ui.add_child(defeat)
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -96,15 +99,18 @@ func fit() -> void:
 		world.cam = world.aim()
 	resized.emit()
 
-func start_map(id: String, at := "") -> void:
+func start_map(id: String, at := "", spot := Vector2.INF, face := Vector2.DOWN) -> void:
 	if world: world.free()
 	world = World.new()
 	sv.add_child(world)
 	sv.move_child(world, 0)
-	world.open(id, Vector2(view), at if at else "start")
+	world.open(id, Vector2(view), at if at else "start", spot)
+	world.died.connect(defeat.begin)
 	hud.reset()
 	var d := world.place_dir(at if at else "start")
-	if d: world.pl.face = Vector2(World.DIRS[d])
+	if spot != Vector2.INF: world.pl.face = face
+	elif d: world.pl.face = Vector2(World.DIRS[d])
+	world.came_face = world.pl.face
 
 func go(id: String, at := "", how := "", dir := Vector2.ZERO) -> void:
 	## leave for another place, through black. With `how` (walk stairs edge hole) she is seen leaving in direction `dir` and
