@@ -1094,7 +1094,73 @@ def marl(m='n', talk=False):
     return p.tidy().edge('k').out()
 
 
-DONE = {'nell': nell, 'yesternell': yesternell, 'osk': osk, 'maud': maud, 'pim': pim, 'dorrit': dorrit, 'vane': vane, 'cob': cob, 'captain': captain, 'crake': crake, 'verger': verger, 'wick': wick, 'pernel': pernel, 'aldous': aldous, 'pim_older': pim_older, 'wren': wren, 'hesper': hesper, 'marl': marl}
+def tamsin(m='n', talk=False):
+    p = Pic(64, 64, dict(a='#fcd4a4', b='#e8a47c', c='#bc6c58', d='#74343c', **{'1': '#f4a860', '2': '#cc6c34', '3': '#8c4028', '4': '#4c2428'},
+                         w='#fff8ec', x='#d0c4b8', r='#90a858', s='#5c7c40', t='#344c34', k='#181028', i='#5c9c54'),
+            {'a': 'd', 'b': 'd', 'c': 'd', '1': '4', '2': '4', '3': '4', '4': '4', 'w': 'd', 'x': 'd', 'r': 't', 's': 't', 't': 't'})
+    hy = {'sad': 1, 'shock': -1}.get(m, 0)
+    # cloak over the shoulders, closed with a bone toggle
+    co = p.fill('s', '3,64! 4.4,58.6 10,54 20,50 44,50 54,53.6 60,58.4 61.4,64!')
+    p.fill('r', '3,64! 4.4,58.6 10,54 20,50.6 22,53 14,57 10.6,61 10,64!', co); p.fill('t', '48,51 55,54 60,58.4 61.4,64! 52,64! 52.6,58', co)
+    p.stroke('t', '15,64 16,60 20,56.6', .6, .6, co, mid=1.3)
+    p.fill('d', '25,46! 42,46! 41,57! 34,60 27,57!'); p.fill('t', '22,50 28,56 34,59 40,56.4 44,50.6 48,55 40,64! 28,64! 20,56', co)
+    p.stroke('s', '22,52 28,58.4 34,61', 1.6, 1, mid=2.6); p.stroke('s', '46,52.6 41,58.6 35.6,61', 1.4, 1, mid=2.2); p.stroke('r', '22.4,51.6 27.6,57.4 32,60', .5, .5, mid=1)
+    # hood, with a mended tear
+    p.at(0, hy)
+    h = p.fill('s', '19,53 13.4,49 10,41 8.4,30 10,18.6 16,8.6 25,3 35,1.6 43,3.6 50,9 54.6,18 56,28 55,38 51.6,46 46,52.6 40,46! 26,46!')
+    p.fill('r', '14.6,47 10.6,38 9.6,29 11.4,18.6 17,9.6 25.6,4 35,2.4 39,3.4 30,7.6 22,13 17,21 15,31 15.4,40', h)
+    p.fill('t', '43,3.6 50,9 54.6,18 56,28 55,38 51.6,46 46,52.6 43,48 48,40 50,30 49.4,20 46,11', h)
+    p.fill('t', '18,48 15.6,38 15.8,27 19,17.6 26,11 35,9 43,11.6 48,19 49.6,29 48,40 43.6,48.6 34,54 24,52', h); p.fill('k', '20,47 17.6,37 17.8,28 20.6,19.4 27,13 35,11 42,13.4 46.4,20 47.8,29 46.6,39 43,46.6 34,52 25,51', h)
+    p.stroke('r', '17,44 14.4,36 14.6,27 18,17 25.4,9.8 34,7.4', .6, .5, h, mid=1.1)
+    p.stroke('t', '22,6.6 24,9 25,13 24,16', .8, .8, h)
+    for q in ('21,10 26.4,8.4', '21.8,13 27.4,12', '21,16.6 26,15.4'): p.stroke('x', q, .8, .8, h)
+    # head: longer and leaner than her brother's, the same freckles
+    f = p.fill('b', '20,20 19.2,28 20.2,36 23,42.4 28,47.6 33,51 37,51 41,47.4 44.4,42 46,37 45.2,33 46.2,28 45.4,20 36,14 26,15')
+    p.fill('a', '23,34 27,37.6 33,38 35.4,40.4 33,42.6 29,43 25,40.6 22.4,37', f); p.fill('a', '25,24 32,22 40,22.6 40.6,28 36,30 27,29', f); p.fill('a', '34,47 37.6,47 37.4,49.4 34.6,49.4', f); p.fill('a', '41.4,37 44.4,36.6 43.4,39.6 41.6,40', f)
+    p.fill('c', '19,18 47,18 47,27 44,25 41,23.6 36,21.6 31,22.4 26,25 22.6,29 22,34 23.6,39.6 28,44.4 32.4,48 34.6,51.6 28,50 21,43 17,33', f)
+    p.fill('c', '24.6,30.4 33,30.4 34,34.6 32,36.4 26,36.4 24.4,34', f); p.fill('c', '40,30.4 46,30.4 45.6,35.4 41,35.6', f)
+    # nose: long and straight
+    no = p.fill('b', '36,29 39,29.6 40,34 42.6,38.4 41.6,40.8 37.6,41 35.4,39.4 36.4,35'); p.fill('a', '37,29.6 38.6,30 39.4,34.6 41.6,38.4 39,39.4 37.4,37', no)
+    p.stroke('c', '36,32 36.4,35.6 35.4,39 37.4,41 41,41', .8, .8, no, mid=1.2); p.rows(40, 38, ['w']); p.rows(37, 41, ['d..d'])
+    for x, y in ((31, 39), (28, 38), (30, 41), (26, 39), (43, 38), (42, 40), (33, 40)): p.rows(x, y, ['c'])
+    EY = {'n': (['.kkkkk..', 'kkkkkkkk', '.xwkwkwk', '..wikkw.'], ['.kkkk.', 'kkkkkk', 'xkwkwk', '.ikkw.']),
+          'happy': (['..kkkk..', '.kkkkkk.', 'kk.cc.kk', 'k......k'], ['.kkkk.', 'kkkkkk', 'k.cc.k']),
+          'sad': (['.kkkk...', 'kkkkkkk.', 'kxwkwkw.', '.xwikkw.', '..xiix..'], ['..kkk.', '.kkkkk', 'kwkwkw', 'xikki.', '.xiix.']),
+          'angry': (['kkk.....', 'kkkkkkk.', 'kwwkwkkk', '.xikkiw.'], ['....kk', '.kkkkk', 'kkwkww', 'xikki.']),
+          'shock': (['..kkkk..', '.kwwwwk.', 'kwwwwwwk', 'xwwkwkw.', 'xwwikkiw', '..xwiiw.'], ['.kkkk.', 'kwwwwk', 'wwwwww', 'wwkwkw', 'wikkiw', '.wiiw.']),
+          'shut': (['k......k', 'kk....kk', '.kkkkkk.', '...cc...'], ['k....k', 'kk..kk', '.kkkk.', '..cc..'])}[m]
+    y0 = {'n': 32, 'happy': 32, 'sad': 31, 'angry': 32, 'shock': 30, 'shut': 32}[m]
+    p.rows(25, y0, EY[0]); p.rows(40, y0, EY[1])
+    # mouth: a level line that gives little away
+    if talk or m == 'shock':
+        if m == 'happy': p.rows(33, 43, ['........d', 'dkkkkkkkk', '.kwwwwwk.', '..kddkk..', '...ccc...'])
+        elif m == 'angry': p.rows(34, 44, ['.kkkkkk', 'kwwwwwk', '.kdddk.'])
+        elif m == 'shock': p.rows(36, 43, ['.kkk.', 'kkkkk', 'kdddk', '.kkk.'])
+        else: p.rows(34, 44, ['kkkkkkk', '.kwwwk.', '..ddd..'])
+    elif m == 'happy': p.rows(33, 43, ['.........d', 'd......dd.', '.dddddd...', '...ccc....'])
+    elif m == 'sad': p.rows(34, 44, ['..dddd..', '.d....d.', 'd..cc..d'])
+    elif m == 'angry': p.rows(34, 44, ['.dddddd.', 'd......d', '..ccc...'])
+    else: p.rows(33, 44, ['dddddddd.', '........d', '...cccc..'])
+    # hair: parted under the hood, a loose strand across the brow
+    g = p.fill('3', '18.6,38! 17.8,28 20.6,19.4 27,13 35,11 42,13.4 46.4,20 47.8,28 47,34! 45.4,28 43,23.4 38.6,20 34,18.6 30,21.4 25.6,24.6 22.4,29 21,34')
+    p.fill('2', '20,31 21.6,23 26,17 33,13.6 36,16 30,19.6 24.6,23.6 21.6,28', g); p.fill('2', '37,14 42,16.4 45.6,22 46.4,28 43.6,22.6 38.6,18.6', g)
+    p.stroke('1', '21.6,25 25,20 31,16.4', .5, .5, g, mid=1.7); p.stroke('1', '39,15.6 42.6,18.6 44.6,22', .4, .4, g, mid=1.1)
+    p.stroke('4', '35.4,12 35,16 34,18.6', .8, .8, g); p.stroke('4', '20.6,29 24,23.4 30,19', .4, .5, g, mid=.8)
+    p.stroke('3', '34.6,16 37,21 36,26 33.6,29', 1.4, .5, mid=1.8); p.stroke('2', '35,17 36.8,21 36,25', .6, .4, mid=.9)
+    B = {'n': ('24.6,29.6 29,28.4 34,30', '39.6,30 42.6,28.4 46,29.4'), 'happy': ('24.6,28.8 29,27 34,28.8', '39.6,28.6 42.6,26.8 46,28.2'), 'sad': ('24.6,30.6 29,28.6 34,27.4', '39.6,27.4 42.6,28.6 46,30.4'),
+         'angry': ('24.6,28.4 29,29.4 34.4,32', '39.4,32 42.6,29.4 46,28.6'), 'shock': ('24.6,27.4 29,25.4 34,27', '39.6,27 42.6,25.2 46,26.8'), 'shut': ('24.6,30.4 29,29.4 34,30.6', '39.6,30.6 42.6,29.4 46,30.4')}[m]
+    for s in B: p.stroke('4', s, .9, .7, mid=2)
+    # the braid, out of the hood and down the front
+    p.at(0, 0); bx = [(20.6, 46), (19, 50.6), (18.4, 55.2), (18.6, 59.8), (19.4, 64.4)]
+    for j, (x, y) in enumerate(bx):
+        q = p.fill('3', f'{x - 1},{y - 3.4} {x + 3},{y - 3} {x + 4.6},{y} {x + 1.6},{y + 2.6} {x - 2.4},{y + 3} {x - 4.4},{y} {x - 3.4},{y - 2.4}')
+        p.fill('2', f'{x - 3.4},{y - 1.6} {x + .4},{y - 2.6} {x + 1},{y + .4} {x - 2},{y + 2.4} {x - 3.8},{y + .4}', q); p.stroke('1', f'{x - 2.8},{y - 1} {x - .2},{y - 1.6}', .6, .5, q, mid=1.2); p.stroke('4', f'{x + 4},{y - 1.6} {x + .8},{y + .4} {x - 1.4},{y + 3}', .5, .5, q, mid=.9)
+    # a carved bone toggle on a cord
+    p.stroke('d', '28,58.6 34,60.6 42,57.4', 1, 1); p.fill('d', '29,60.4 31,58 40,56.4 43,57.6 42.4,61 33,63.4 29.6,63'); p.fill('x', '30,60.6 31.4,59 40,57.4 42,58.2 41.4,60.4 33,62.4 30.4,62'); p.stroke('w', '31.4,60 40.6,58.2', 1.1, 1.1); p.rows(35, 59, ['dd', 'dd'])
+    return p.tidy().edge('k').out()
+
+
+DONE = {'nell': nell, 'yesternell': yesternell, 'osk': osk, 'maud': maud, 'pim': pim, 'dorrit': dorrit, 'vane': vane, 'cob': cob, 'captain': captain, 'crake': crake, 'verger': verger, 'wick': wick, 'pernel': pernel, 'aldous': aldous, 'pim_older': pim_older, 'wren': wren, 'hesper': hesper, 'marl': marl, 'tamsin': tamsin}
 
 
 def build(names=None):

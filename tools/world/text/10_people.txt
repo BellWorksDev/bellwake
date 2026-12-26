@@ -244,7 +244,12 @@ nell: But I'll tell them. All of it. And I'll tell them you lit the lamps.
 self: *You* lit them. I only knew where they were.
 > give shard wick
 > set wick_6
-? act>=16
+? act>=20
+self happy: There's a *rota*. Twelve names on it. I've got a chair by the big light, and I'm to sit in it.
+self: Tonight's young Pim. He's brought a sandwich, and a sword. I said she only needs *oil*.
+again
+self: I slept, last night. Right through. I woke in a fright, and she was still lit.
+? act>=16 act<20
 self: She's burning well, the big light. I don't let her out of my sight. I've learned that much.
 ? act>=14
 self happy: Hear that? Five bells, and every window lit! I could *retire*!

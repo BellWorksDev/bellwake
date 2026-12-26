@@ -606,7 +606,7 @@ self: It's Granny Toller who leads. It's always Granny Toller who leads.
 ? act>=16
 : One leaf has come loose from the little tree. It has got as far as the rim of the pot.
 ?
-: A very small tree in a jar. *Water me on Mondays*, says the card. *Tell me about the kites on Tuesdays.*
+: A very small tree in a pot. *Water me on Mondays*, says the card. *Tell me about the kites on Tuesdays.*
 
 // Fenn's chair by Granny Toller's door, after the ending
 ## talk fenn_chair

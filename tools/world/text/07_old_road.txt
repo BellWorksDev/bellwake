@@ -73,7 +73,7 @@ self: There's room for lots more.
 
 // walked into without the Vigil Lantern
 ## talk murk_road
-? act>=16
+? act>=16 act<20
 : Off the road there is only grey. The stones show the way.
 ?
 : You take one step into the grey, and it makes no sound. You take it back.

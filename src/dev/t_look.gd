@@ -5,16 +5,23 @@ func play() -> void:
 	var a := OS.get_cmdline_user_args().slice(2)
 	fresh()
 	var with := ""
+	var put: Array[String] = []
 	for f in a.slice(3):
 		if f.begins_with("act="): Game.s.act = int(f.substr(4)); Game.s.tide = Game.s.act < 7
 		elif f == "tide": Game.s.tide = true
 		elif f.begins_with("talk="): with = f.substr(5)
+		elif f.begins_with("put="): put.append(f.substr(4))      # put=X,Y:SHEET:ANIM:DX,DY tries a prop that no map has yet
 		elif "=" in f: Game.s.bag[f.get_slice("=", 0)] = int(f.get_slice("=", 1))      # a counter: post=2
 		else: Game.put(f)
 	var at: String = "" if a.size() < 3 or a[2] in ["-", "all"] else a[2]
 	m.start_map(a[1], "" if "," in at else at)
 	if "," in at: pl.p = Vector2(int(at.get_slice(",", 0)) * 16 + 8, int(at.get_slice(",", 1)) * 16 + 8)
-	await wait(40)
+	await wait(4)
+	for i in put.size():
+		var t := put[i].split(":")
+		var c := t[0].split(",")
+		w.spawn({k = "prop", a = t[1], anim = t[2], off = t[3], x = int(c[0]), y = int(c[1])}, w.room, 9000 + i)
+	await wait(65)
 	ok(w.map.id == a[1], "map is open")
 	if a.size() > 2 and a[2] == "all":
 		for r in w.map.rooms:
@@ -37,9 +44,10 @@ func play() -> void:
 func meet(k: String, pic: String) -> void:
 	var who: Actor = null
 	for x in w.acts:
-		if x.e.get("k") == "npc" and x.e.a == k: who = x
+		if x.e.get("k") in ["npc", "sign"] and x.e.a == k: who = x
 	ok(who != null, k + " is there")
 	if who == null: return
+	print("  %s: visible %s, drawn at %s, z %d, colour %s, anim %s, %s" % [k, who.is_visible_in_tree(), who.global_position, who.z_index, who.modulate, who.get("anim"), who.e])
 	var c := Vector2i((who.p / 16).floor())
 	var there := false
 	for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:

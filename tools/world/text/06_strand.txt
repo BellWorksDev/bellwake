@@ -358,7 +358,15 @@ again
 // ---------------- the Strand ----------------
 
 ## talk madge name="Madge Winkle" sheet=fisher2 voice=text_a
-? act>=16
+? act>=20 crab_paid
+self happy: There's a new cup! It's bigger. The Widow's looking at it already.
+cob: It has ten handles.
+self: One for each leg. I thought, if anybody can drink from it, it's him.
+again
+self: Lord Nip's memoirs are out. Four pages, all of them about the start.
+? act>=20
+self happy: Racing's on again! They woke up facing the wrong way, all of them. Nobody minded. They go sideways.
+? act>=16 act<20
 self sad: Nobody's racing. The crabs just sit there. I didn't know a crab could look at the sky.
 ? crab_paid
 self happy: Champion of the Strand! There's no cup. There *was* a cup. The Widow lives in it now.
@@ -419,7 +427,13 @@ again
 self: Three races, three champions. Bring him over when he's stretched his legs. All ten.
 cob: *Ten*. I shall be civil. I shall simply win.
 
-## talk dab name=Dab sheet=boy voice=text_a hushed="act>=16"
+## talk dab name=Dab sheet=boy voice=text_a hushed="act>=16 act<20"
+? act>=20
+self shock: I found it! The *right* boot! Number twelve!
+nell: So nobody has to hop any more.
+self: He never came for them. So I'm growing beans in the left ones. The right one's for *best*.
+again
+self: There's thirteen names on the board now. I can read all of them. I did it out loud.
 ? act>=14
 self happy: I heard five bells, one after the other! I wrote them down, but it just says *bong*.
 ? act>=8
@@ -433,7 +447,15 @@ self: That's not a law. It's just manners.
 again
 self: I've found eleven left boots. I think there's a man out there *hopping*.
 
-## talk tarry name="Old Tarry" sheet=sailor voice=text_c hushed="act>=16"
+## talk tarry name="Old Tarry" sheet=sailor voice=text_c hushed="act>=16 act<20"
+? act>=20
+self: Put your ear to her now. Go on. ...Nothing, eh? That's what finished sounds like.
+nell: Will you take the brass?
+self: I *polished* it.
+again
+self: Smoke over Reedmouth, this morning. Eel smoke. I never thought I'd be glad of the smell.
+? act>=14
+self happy: Hear them? Five, all told. You could steer by that with your eyes shut. I tried. Mind the beacon.
 ? act>=9
 self sad: Reedmouth's gone quiet. You can smell when a village has gone quiet. No smoke.
 ? log_read
@@ -461,11 +483,19 @@ self: Mind, when the tide's in, she's got forty foot of water over her. In at th
 ## talk sign_wreck
 ? act>=16 act<20
 : "THIS WRECK IS CLOSED. There is nothing in it." There is nobody left awake to mind if you look.
+? act>=20
+: The old board is gone. On the new one stand thirteen names, in good plain paint. Beside the last there's a paw.
+again
+: Under the names, in small writing: *Ferry Ismere. Half past seven from Reedmouth. Late, and expected.*
 ?
 : "THIS WRECK IS CLOSED. There is nothing in it. Do not look for it." -- *By order, the Vergers.*
 cob: They do make a place sound interesting.
 
 ## talk strand_figurehead
+? act>=20
+: The wooden lady looks out to sea. Her neck is bare, but for one stitch of wool on a splinter.
+again
+: It's a warm day. She'll manage.
 ?
 : A wooden lady, up to the waist in sand. She looks out to sea with one hand over her eyes.
 again
@@ -473,7 +503,13 @@ again
 
 // ---------------- Shell Coves and South Shore ----------------
 
-## talk quince name=Quince sheet=merchant voice=text_c hushed="act>=16"
+## talk quince name=Quince sheet=merchant voice=text_c hushed="act>=16 act<20"
+? act>=20
+self sad: He came, the customs man. Walked straight in. Found the sea doors, found the barrels.
+nell: What did he do?
+self: Said thank you for the cheese. Now he comes on Thursdays. It's *ruining* me. I've had to buy a second cup.
+again
+self: These are barrels. This is a cave. There. I feel no different.
 ? act>=14
 self happy: Customs man's awake again in Kilnmarket. I sent him a cheese. It's good to have somebody to hide from.
 ? gear:eelskin
