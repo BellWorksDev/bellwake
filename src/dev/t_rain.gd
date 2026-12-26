@@ -26,6 +26,7 @@ func play() -> void:
 	await wait(60)
 	await pic("rain_begins")
 	ok(w.rain.on and w.rain.k > 0.2, "it begins again")
+	ok(Snd.placed("rain") and AudioServer.get_bus_index("At_rain") > 0, "and is heard")
 	# spread over the whole picture, no two at the same place
 	var got := {}
 	var quarter := [0, 0, 0, 0]

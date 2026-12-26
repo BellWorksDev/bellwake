@@ -184,5 +184,9 @@
   "crow": {"loop": false, "loop_start": 0.0, "length": 0.5654, "bpm": 0},
   "crow_wing": {"loop": false, "loop_start": 0.0, "length": 0.1633, "bpm": 0},
   "straw": {"loop": false, "loop_start": 0.0, "length": 0.4093, "bpm": 0},
-  "rain": {"loop": true, "loop_start": 0.0, "length": 13.0, "bpm": 0}
+  "rain": {"loop": true, "loop_start": 0.0, "length": 13.0, "bpm": 0},
+  "clatter": {"loop": false, "loop_start": 0.0, "length": 0.077, "bpm": 0},
+  "rattle": {"loop": false, "loop_start": 0.0, "length": 0.4209, "bpm": 0},
+  "snap": {"loop": false, "loop_start": 0.0, "length": 0.1457, "bpm": 0},
+  "breath": {"loop": false, "loop_start": 0.0, "length": 0.4762, "bpm": 0}
 }

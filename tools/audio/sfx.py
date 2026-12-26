@@ -1073,3 +1073,44 @@ def rain():
     near = norm(drops(int(110 * d), 1300, 4200, .004, .012, 'a')); mud = norm(drops(int(45 * d), 380, 900, .012, .028, 'b'))
     t = np.arange(n) / d / FS; sway = 1 + .05 * np.sin(TAU * 2 * t) + .04 * np.sin(TAU * 5 * t + 1)
     return (air * 1. + low * .45 + chip * .38 * sway + near * .5 + mud * .35) * sway
+
+
+# ---- the warnings of the later foes --------------------------------------------------------------------------
+
+def _wood(f, d, dec):
+    """A dry piece of wood struck: two crooked partials that die at once, and the tick of the blow."""
+    return mix((osc('tri', (f * 1.06, f), d) + .55 * osc('sin', f * 2.71, d) * env(d, .0004, dec * .5)) * env(d, .0004, dec),
+               ln(.004, 21000) * env(.004, .0002, .0015) * .5)
+
+
+@fx(LOW)
+def clatter():
+    # wooden wings knocked together, tock-tick; the game repeats it every 5 to 7 ticks at changing pitch, so it is short and dry
+    return mix(_wood(930, .045, .009), (.046, _wood(1240, .05, .008) * .8))
+
+
+@fx(LOW)
+def rattle():
+    # a tin cap trembling on the ground: uneven taps, quickening, then it lifts and is still
+    r = S.rng('rattle'); L = []; t = 0.
+    while t < .4:
+        f = r.uniform(.96, 1.05) * (2150 if len(L) % 2 else 1780); d = .05
+        x = (osc('sq50', f, d) * .35 + osc('sin', f * 1.52, d) * .6 + osc('sin', f * 2.43, d) * .35) * env(d, .0004, .011)
+        L.append((t, mix(x, ln(.006, 30000, True) * env(.006, .0002, .002) * .5) * r.uniform(.75, 1) * (.7 + .3 * np.sin(np.pi * min(1, t / .4 + .15)))))
+        t += (.052 - .055 * t) * r.uniform(.88, 1.12)
+    return mix(*L)
+
+
+@fx(MID)
+def snap():
+    # a plant shuts like a snare: a springy whip upward, then two woody halves meet
+    return mix(osc('sq25', (240, 980), .035, (60, 45)) * env(.035, .002) * .3, nz(.035, (1200, 5200), 1.6, seed='sn') * swell(.035, .85, 1.5) * .7,
+               (.03, _wood(760, .07, .013)), (.032, nz(.03, 2900, 1.2, seed='so') * env(.03, .0004, .006) * .9),
+               (.04, osc('tri', (330, 300), .12, (90, 38)) * env(.12, .002, .036) * .45))
+
+
+@fx(LOW, .12)
+def breath():
+    # a small breath drawn in through the mouth: air that rises and brightens, with only a trace of a voice in it, and nothing sharp
+    d = .45
+    return (nz(d, (700, 1500), 2.2, seed='br1') + nz(d, (1700, 3000), 2.6, seed='br2') * .6 + osc('sin', (392, 587), d, (18, 7)) * .1) * swell(d, .72, 1.)

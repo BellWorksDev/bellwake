@@ -100,7 +100,7 @@ func tick() -> void:
 			if kv.length() > 0.2:
 				move(kv)
 				kv *= 0.85
-			spr.position.x = [0, 1, 0, -1][(sn / 2) % 4] if sn < 12 else 0
+			pic.x = [0, 1, 0, -1][(sn / 2) % 4] if sn < 12 else 0
 			if sn >= HIDE_T:
 				inv = 40
 				to("walk")

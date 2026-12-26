@@ -1,5 +1,5 @@
 extends "res://src/dev/t_foe2.gd"
-## The later foes: Thimble, Burrback. A second argument saves pictures there (folder), a third picks one foe.
+## The later foes: Thimble, Burrback, Clatterbat. A second argument saves pictures there (folder), a third picks one foe.
 
 func play() -> void:
 	m.start_map("dev_map")
@@ -9,6 +9,10 @@ func play() -> void:
 	await wait(2)
 	if want("thimble"): await thimble()
 	if want("burrback"): await burrback()
+	if want("clatterbat"): await clatterbat()
+	if want("snarefern"): await snarefern()
+	if want("draftmoth"): await draftmoth()
+	if want("hushling"): await hushling()
 
 func state(f: Foes.Foe, s: String, most := 400) -> bool:
 	return await until(func() -> bool: return f.st == s, most)
@@ -128,4 +132,210 @@ func burrback() -> void:
 	ok(await blow(f) and f.st == "die", "walking about, it can be hurt and beaten")
 	await wait(12)
 	await pic("burrback_die")
+	ok(await until(func() -> bool: return f.gone, 60), "and it is gone")
+
+func clatterbat() -> void:
+	var f: Foes.Foe = await fresh_foe("clatterbat", Vector2(50, 0))
+	f.rest = 9999
+	ok(not await blow(f) and f.hp == 2, "clatterbat: slips away from a blow")
+	ok(f.p.distance_to(pl.p) > 24, "and is %d px off" % f.p.distance_to(pl.p))
+	await still()
+	var got := 0
+	for i in 5:
+		if await blow(f): got += 1
+		await wait(12)
+	ok(got == 0, "five more blows in a row: none lands")
+
+	f = await fresh_foe("clatterbat", Vector2(60, 0))
+	ok(await state(f, "clatter"), "it stops and clatters")
+	ok(Game.s.hp == 16, "nothing hurt her until now")
+	var t0 := m.t
+	await wait(12)
+	await pic("bat_clatter")
+	ok(await state(f, "swoop", 60) and m.t - t0 >= 18, "announced for %d ticks" % (m.t - t0))
+	await wait(14)
+	await pic("bat_swoop")
+	ok(await until(func() -> bool: return Game.s.hp == 14, 50), "standing still, she is hurt: half a chime")
+	ok(await state(f, "low", 60), "then it is out of breath")
+	await wait(4)
+	await pic("bat_low")
+	ok(await blow(f) and f.hp == 1, "a blow lands")
+	ok(await state(f, "roam", 90), "and it rises again")
+	ok(await until(func() -> bool: return f.z > 13, 60), "to its height")
+
+	# struck in the swoop, with the real button
+	f = await fresh_foe("clatterbat", Vector2(60, 0))
+	await state(f, "clatter")
+	f.p = pl.p + Vector2(50, 0)
+	pl.face = Vector2.RIGHT
+	await state(f, "swoop", 60)
+	await until(func() -> bool: return f.p.x - pl.p.x < 27, 40)
+	await press("a")
+	ok(await until(func() -> bool: return f.hp == 1, 14), "struck as it swoops, it is hurt")
+	ok(Game.s.hp == 16, "and she is not")
+
+	# a step to the side
+	f = await fresh_foe("clatterbat", Vector2(60, 0))
+	await state(f, "clatter")
+	await until(func() -> bool: return f.sn == 22, 40)
+	var side := (f.p - pl.p).orthogonal().normalized()
+	for i in 14:
+		pl.move(side * 1.7)
+		await wait(1)
+	await state(f, "low", 90)
+	ok(Game.s.hp == 16, "a step to the side is enough")
+
+	f = await fresh_foe("clatterbat", Vector2(40, 0))
+	f.rest = 9999
+	w.toll(pl.p, 90)
+	ok(await state(f, "low", 40), "a Toll brings it down")
+	f.hp = 1
+	ok(await blow(f) and f.st == "die", "there a blow beats it")
+	await wait(12)
+	await pic("bat_die")
+	ok(await until(func() -> bool: return f.gone, 60), "and it is gone")
+
+func snarefern() -> void:
+	var f: Foes.Foe = await fresh_foe("snarefern", Vector2(60, 0))
+	var at := f.p
+	f.rest = 9999
+	var got := 0
+	for i in 4:
+		if await blow(f): got += 1
+		await wait(12)
+	await press("a")
+	await until(func() -> bool: return f.duck > 8, 20)
+	await pic("fern_duck")
+	ok(got == 0 and f.hp == 3, "snarefern: ducks from every blow")
+
+	f = await fresh_foe("snarefern", Vector2(30, 0))
+	at = f.p
+	ok(await state(f, "tremble"), "she comes close: it trembles")
+	var t0 := m.t
+	await wait(10)
+	ok(f.pic.x != 0 and f.spr.position.x != 0, "and that can be seen")
+	await pic("fern_tremble")
+	pl.p = f.p + Vector2(-24, 0)
+	ok(await until(func() -> bool: return Game.s.hp == 13, 60) and m.t - t0 >= 24, "it bites her after %d ticks" % (m.t - t0))
+	ok(f.st == "chew", "and is not stuck then")
+
+	f = await fresh_foe("snarefern", Vector2(30, 0))
+	at = f.p
+	await state(f, "tremble")
+	await until(func() -> bool: return f.sn == 22, 40)
+	for i in 8:
+		pl.move(Vector2(-2, 0))
+		await wait(1)
+	await until(func() -> bool: return f.st == "snap" and f.sn >= 5, 40)
+	await pic("fern_snap")
+	ok(await state(f, "stuck", 40) and Game.s.hp == 16, "a step back: it bites the air")
+	await wait(3)
+	await pic("fern_stuck")
+	ok(await blow(f) and f.hp == 2, "stuck, it can be struck")
+	ok(f.p == at, "it stays where its roots are")
+	ok(await state(f, "roam", 90) and not await blow(f), "then it ducks again")
+
+	f = await fresh_foe("snarefern", Vector2(4, -30))
+	await state(f, "tremble")
+	await until(func() -> bool: return f.sn == 22, 40)
+	pl.p += Vector2(0, 16)
+	ok(await state(f, "stuck", 40) and Game.s.hp == 16, "it bites downwards too")
+	await wait(3)
+	await pic("fern_down")
+
+	f = await fresh_foe("snarefern", Vector2(26, 0))
+	w.toll(pl.p, 90)
+	ok(await state(f, "stuck", 40) and Game.s.hp == 16, "a Toll makes it snap past her")
+	f.hp = 1
+	ok(await blow(f) and f.st == "die", "there a blow beats it")
+	await wait(14)
+	await pic("fern_die")
+	ok(await until(func() -> bool: return f.gone, 60), "and it is gone")
+
+func draftmoth() -> void:
+	var f: Foes.Foe = await fresh_foe("draftmoth", Vector2(60, 0))
+	f.rest = 9999
+	ok(not await blow(f) and f.hp == 2, "draftmoth: a blow only wafts it away")
+	await wait(90)
+	ok(f.far() > 40, "it keeps its distance: %d px" % f.far())
+
+	f = await fresh_foe("draftmoth", Vector2(60, 0))
+	ok(await state(f, "fan"), "it stands in the air and fans")
+	var t0 := m.t
+	await wait(14)
+	await pic("moth_fan")
+	ok(await state(f, "gust", 60) and m.t - t0 >= 24, "announced for %d ticks" % (m.t - t0))
+	var from := pl.p
+	await wait(18)
+	await pic("moth_gust")
+	ok(await state(f, "tired", 60), "then it sinks, tired")
+	ok(pl.p.distance_to(from) > 30, "the gust pushed her %d px" % pl.p.distance_to(from))
+	ok(Game.s.hp == 16, "that alone does not hurt")
+	await until(func() -> bool: return f.z < 4, 30)
+	await pic("moth_tired")
+	ok(await blow(f) and f.hp == 1, "on the ground a blow lands")
+	ok(await state(f, "roam", 90) and await until(func() -> bool: return f.z > 12, 60), "and it rises again")
+
+	f = await fresh_foe("draftmoth", Vector2(60, 0))
+	await state(f, "fan")
+	await until(func() -> bool: return f.sn == 22, 40)
+	pl.p += (f.p - pl.p).orthogonal().normalized() * 36
+	from = pl.p
+	await state(f, "tired", 90)
+	ok(pl.p.distance_to(from) < 1, "beside the gust she stands firm")
+
+	f = await fresh_foe("draftmoth", Vector2(50, 0))
+	f.rest = 9999
+	w.toll(pl.p, 90)
+	ok(await state(f, "tired", 40), "a Toll brings it down")
+	await wait(16)
+	f.hp = 1
+	ok(await blow(f) and f.st == "die", "there a blow beats it")
+	await wait(12)
+	await pic("moth_die")
+	ok(await until(func() -> bool: return f.gone, 60), "and it is gone")
+
+func hushling() -> void:
+	var f: Foes.Foe = await fresh_foe("hushling", Vector2(50, 0))
+	f.rest = 9999
+	ok(not await blow(f) and f.hp == 3, "hushling: a blow goes through it")
+	pl.p = f.p
+	await wait(60)
+	ok(Game.s.hp == 16, "thin as it is, it does no harm")
+	await pic("hush_thin")
+
+	f = await fresh_foe("hushling", Vector2(50, 0))
+	ok(await state(f, "breath"), "it draws breath")
+	var t0 := m.t
+	await wait(16)
+	await pic("hush_breath")
+	ok(f.spr.modulate.a > 0.9, "and gets solid")
+	ok(await state(f, "reach", 60) and m.t - t0 >= 24, "announced for %d ticks" % (m.t - t0))
+	ok(await until(func() -> bool: return Game.s.hp == 13, 60), "it reaches her")
+	ok(await state(f, "after", 60), "and stands solid for a moment")
+	await wait(3)
+	await pic("hush_after")
+	ok(await blow(f) and f.hp == 2, "there a blow lands")
+	ok(await state(f, "roam", 90), "then it goes thin")
+	await wait(30)
+	ok(not await blow(f) and f.hp == 2, "and blows go through again")
+
+	f = await fresh_foe("hushling", Vector2(50, 0))
+	await state(f, "breath")
+	await until(func() -> bool: return f.sn == 22, 40)
+	var side := (f.p - pl.p).orthogonal().normalized()
+	for i in 14:
+		pl.move(side * 1.7)
+		await wait(1)
+	await state(f, "after", 90)
+	ok(Game.s.hp == 16, "a step to the side is enough")
+
+	f = await fresh_foe("hushling", Vector2(40, 0))
+	f.rest = 9999
+	w.toll(pl.p, 90)
+	ok(await state(f, "after", 40), "a Toll makes it solid")
+	f.hp = 1
+	ok(await blow(f) and f.st == "die", "there a blow beats it")
+	await wait(12)
+	await pic("hush_die")
 	ok(await until(func() -> bool: return f.gone, 60), "and it is gone")
