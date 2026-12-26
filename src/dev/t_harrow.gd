@@ -82,6 +82,7 @@ func play() -> void:
 	ok(Game.flag("scarecrow_done") and ways() == "durl", "all four look at the crow: " + ways())
 	await pic("flies")
 	await wait(20)
+	ok(["vane_turn", "straw", "crow", "crow_wing"].all(func(n): return Snd.last.has(n)), "post, straw, the crow and its wings are heard: %s" % [Snd.last])
 	ok(all("chest").any(func(a): return a.e.get("id") == "shard_3"), "the chest with the shard is there")
 	ok(not w.acts.any(func(a): return a.sheet == "crow" and a is not Props.Flight and not a.gone), "the crow has left the post")
 	await wait(240)

@@ -4,6 +4,12 @@ extends Bot
 func heard(k: String) -> int: return Snd.last.count(k)
 func db(b: String) -> float: return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(b))
 
+func claim(n: int, l: Array, start := false) -> void:
+	## n frames in which things claim a sound: [offset, second]
+	for i in n:
+		for c in l: Snd.place("mill_wheel", c[0], 160.0, start and i == 0, c[1] if c.size() > 1 else -1.0)
+		await get_tree().physics_frame
+
 func play() -> void:
 	m.speed = 4                     # steps are 13 ticks apart, so the rule "once in two frames" does not swallow any
 	fresh()
@@ -88,3 +94,24 @@ func play() -> void:
 	var p0 := pl.p
 	await walk("right", 20)
 	ok(pl.p != p0, "and she walks there")
+	# sounds that have a place
+	Snd.last.clear()
+	await claim(4, [[Vector2(200, 0)]], true)
+	ok(not Snd.placed("mill_wheel") and heard("mill_wheel") == 0, "too far away it is not even begun")
+	await claim(4, [[Vector2(100, 0)], [Vector2(-60, 0)]], true)
+	var q: Snd.Place = Snd._pl["mill_wheel"]
+	ok(Snd.placed("mill_wheel") and heard("mill_wheel") == 1, "two of them near: one sound")
+	ok(q.pan.pan < -0.3 and absf(q.v - (1.0 - 36.0 / 136.0)) < 0.01, "the nearer one is heard, from the left: side %.2f, loudness %.2f" % [q.pan.pan, q.v])
+	ok(AudioServer.get_bus_send(AudioServer.get_bus_index(q.a.bus)) == &"Sfx", "it goes through the sounds' volume")
+	await claim(1, [[Vector2(120, 0)]])
+	ok(q.pan.pan < 0.0 and q.v > 0.6, "walking past it does not jump: side %.2f, loudness %.2f" % [q.pan.pan, q.v])
+	await claim(40, [[Vector2(120, 0)]])
+	ok(q.pan.pan > 0.7 and q.v < 0.32, "but follows: side %.2f, loudness %.2f" % [q.pan.pan, q.v])
+	await claim(3, [[Vector2(0, 0), 5.0]], true)
+	ok(absf(Snd.second("mill_wheel") - 5.0) < 0.4, "begun again at second 5: %.2f" % Snd.second("mill_wheel"))
+	await claim(30, [[Vector2.ZERO]])
+	var v0 := q.v
+	await claim(8, [])
+	ok(v0 > 0.99 and q.v < 0.9 and Snd.placed("mill_wheel"), "nobody claims it: it fades (%.2f)" % q.v)
+	await claim(30, [])
+	ok(not Snd.placed("mill_wheel"), "and stops")

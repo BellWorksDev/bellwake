@@ -162,6 +162,11 @@ func play() -> void:
 		await to(Vector2i(37, 18))
 		await wait(40)
 		await pic("caps_" + str(s[1]))
+		var near: Array = w.acts.filter(func(a): return a is Props.Singcap and a.visible and a.an == "sing" and a.p.distance_to(w.ear()) < 100)
+		for n: String in ["singcap_high", "singcap_low"]:
+			if not near.any(func(a): return a.e.a == n): continue
+			Snd.last.clear()
+			ok(await until(func(): return Snd.last.has(n), 160), "%s: %s sings" % [s[0], n])
 	# the hollow logs: too small for her, not for Cob
 	await begin("start", 3)
 	Game.gain("item", "cob")

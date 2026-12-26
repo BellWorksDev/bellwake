@@ -436,6 +436,8 @@ func _slide() -> void:
 		pl.safe = pl.p
 		note()
 
+func ear() -> Vector2: return cob.p if cob else pl.p          # from where sounds with a place are heard
+
 func aim() -> Vector2: return look(cob.p if cob else pl.p)
 
 func glide() -> void: drift = cam - aim()          # the camera has someone else to follow: no jump

@@ -15,6 +15,15 @@ var _tw: Tween
 var _vol := {"Music": 1.0, "Sfx": 1.0}
 var _duck := 0.0              # 0 = full, 1 = the music steps back (6 dB) while somebody speaks
 var _low := false
+var _pl := {}                 # sound -> its Place
+var _cl := {}                 # sound -> what was claimed for it since the last frame: [loudness, side, start, second]
+
+class Place:
+	## one sound that comes from somewhere: its own player and bus, so it can be softer, left or right, and stopped
+	var a := AudioStreamPlayer.new()
+	var pan := AudioEffectPanner.new()
+	var v := 0.0                       # loudness now, 0..1
+	var idle := 0                      # frames since the last claim
 
 func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,6 +40,58 @@ func _ready() -> void: options()
 func options() -> void:       # after every change on the options screen
 	volume("Music", Game.opt.music)
 	volume("Sfx", Game.opt.sfx)
+
+func place(n: String, off: Vector2, reach: float, start: bool, from := -1.0) -> void:
+	## a sound with a place, claimed anew every tick by the thing that makes it. off = where it is, seen from the ear; reach = px at
+	## which nothing is left of it. start = begin it now; with `from` at that second, and what still sounds of it is cut off. Of several things with the same sound the loudest is
+	## heard. Without a claim (another map, a scene, the pause) it fades.
+	var v := clampf(1.0 - (off.length() - 24.0) / (reach - 24.0), 0.0, 1.0)
+	if v <= 0.0: return
+	var c: Array = _cl.get(n, [0.0, 0.0, false, -1.0])
+	if v >= c[0]: _cl[n] = [v, clampf(off.x / reach, -0.8, 0.8), start or c[2], from]
+	elif start: c[2] = true
+
+func placed(n: String) -> bool: return _pl.has(n) and _pl[n].a.playing
+
+func second(n: String) -> float: return _pl[n].a.get_playback_position() if placed(n) else 0.0
+
+func _place(n: String) -> Place:
+	if _pl.has(n): return _pl[n]
+	var q := Place.new()
+	var i := AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(i, "At_" + n)
+	AudioServer.set_bus_send(i, "Sfx")
+	AudioServer.add_bus_effect(i, q.pan)
+	q.a.bus = "At_" + n
+	q.a.max_polyphony = 2              # the tail of one note goes on under the next
+	q.a.stream = load("res://audio/sfx/%s.wav" % n)
+	add_child(q.a)
+	_pl[n] = q
+	return q
+
+func _physics_process(_d: float) -> void:
+	for n: String in _cl: _place(n)
+	for n: String in _pl:
+		var q: Place = _pl[n]
+		var c: Array = _cl.get(n, [])
+		if c.is_empty():
+			q.idle += 1
+			if q.idle > 3: q.v = move_toward(q.v, 0.0, 0.06)      # about 0.3 s
+			if q.v <= 0.0 and q.a.playing: q.a.stop()
+		else:
+			q.idle = 0
+			var fresh: bool = not q.a.playing
+			q.v = c[0] if fresh else move_toward(q.v, c[0], 0.05)
+			q.pan.pan = c[1] if fresh else move_toward(q.pan.pan, c[1], 0.05)
+			if c[2]:
+				last.append(n)
+				if last.size() > 40: last.pop_front()
+				q.a.volume_db = linear_to_db(maxf(q.v * q.v, 0.0001))
+				if c[3] >= 0.0: q.a.stop()
+				q.a.play(maxf(c[3], 0.0))
+		q.a.volume_db = linear_to_db(maxf(q.v * q.v, 0.0001))
+	_cl.clear()
 
 func duck(on: bool) -> void: _low = on
 

@@ -28,6 +28,8 @@ static func make(k: String, en := {}) -> Actor:
 		"sounding": return Sounding.new()
 		"tune": return Tune.new()
 		"tidestone": return Tidestone.new()
+		"prop":
+			if str(en.get("a", "")).begins_with("singcap"): return Singcap.new()
 	return Thing.new() if Maps.kind(k) else null
 
 static func find(en: Dictionary) -> Array:
@@ -268,6 +270,11 @@ class Swap extends Actor:
 			else: _put(c, _want(c))
 		if not busy: run = -1
 
+class Singcap extends Thing:
+	## a mushroom that sings: a note every two rounds of its picture, from where it stands. The high ones lead on, the low ones astray
+	func tick() -> void:
+		if an == "sing" and visible: Snd.place(e.a, p - w.ear(), 112.0, int(at) % 69 == 1)
+
 class Wheel extends Thing:
 	## the mill wheel. It turns until the flag stop= is set; a shard sits on its pale board and goes round with it
 	const N := 48                             # pictures in one turn; `dry` has every sixth of them
@@ -294,7 +301,13 @@ class Wheel extends Thing:
 				at = n * 60 / FPS
 			return
 		n = int(at * FPS / 60.0) % N
-		if _stop() and n % 6 == 0: play("dry", false, n / 6)
+		if _stop() and n % 6 == 0:
+			play("dry", false, n / 6)
+			return
+		# splash and heavy board agree with the picture: started at its second, and again if the two drift apart
+		var sec := fmod(at / 60.0, float(N) / FPS)
+		var far := absf(Snd.second("mill_wheel") - sec)
+		Snd.place("mill_wheel", p - Vector2(0, 19) - w.ear(), 176.0, not Snd.placed("mill_wheel") or minf(far, 8.0 - far) > 0.4, sec)
 	func board() -> Vector2:
 		## the middle of the pale board from the wheel's feet (`wheel_shard` in tools/art/props_more.py)
 		return (Vector2(0, -19) + Vector2.from_angle(deg_to_rad(195.0 - n * 360.0 / N)) * 19.0).round()
@@ -360,7 +373,7 @@ class Scarecrow extends Sign:
 		remember(way + 1)
 		play(WAY[way])
 		Snd.sfx("vane_turn", 0.0, 0.8)
-		Snd.sfx("cut_grass", -6.0, 0.8)
+		Snd.vary("straw")
 	func tick() -> void:
 		if turn == 0: return
 		turn -= 1
@@ -372,7 +385,9 @@ class Scarecrow extends Sign:
 		for a in w.acts:
 			if a is Scarecrow and not a.gone and a.e.set == e.set and not a.right(): all = false
 		if not all:
-			if right() and c: c.play("caw")       # it has noticed: this one looks at it
+			if right() and c:                     # it has noticed: this one looks at it
+				c.play("caw")
+				Snd.sfx("crow")
 			return
 		w.signal_to(self, e.set, true)
 		Snd.jingle("j_secret")
@@ -380,6 +395,7 @@ class Scarecrow extends Sign:
 			var f := Flight.new()
 			f.of = c
 			w.add(f, c.p)
+			Snd.sfx("crow")
 			c.visible = false
 			w.puff("fx", "puff", c.p + Vector2(0, 2))
 	func crow() -> Actor:
@@ -398,7 +414,7 @@ class Flight extends Actor:
 		var k := maxf(at - 6, 0.0)
 		p.x += minf(k * 0.05, 2.0)
 		z = minf(k * 0.6, 20.0) + maxf(k - 20.0, 0.0) * 1.3
-		if at % 14 == 1 and at < 100: Snd.sfx("kite_flutter", -4.0, 1.4)
+		if at % 27 == 1 and at < 136: Snd.vary("crow_wing")
 		if at > 220: remove()
 
 class BurrSheep extends Thing:

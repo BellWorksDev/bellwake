@@ -33,6 +33,10 @@ func play() -> void:
 	var seen := 0
 	var hid := 0
 	var last := sh.p
+	var sp := m.speed
+	m.speed = 1                      # as in the game: the sound must keep up with the picture by itself
+	await wait(30)
+	Snd.last.clear()
 	var far := 0.0
 	for i in 480:
 		await wait()
@@ -41,6 +45,10 @@ func play() -> void:
 		far = maxf(far, (sh.p - Vector2(0, sh.z)).distance_to(last))
 		last = sh.p - Vector2(0, sh.z) if i > 0 else last
 	ok(seen > 300 and hid > 120, "one turn: in the open %d ticks, under water %d" % [seen, hid])
+	ok(Snd.last.count("mill_wheel") <= 2, "it is begun once a turn: %d" % Snd.last.count("mill_wheel"))
+	var off := absf(Snd.second("mill_wheel") - wh.n / 6.0)
+	ok(Snd.placed("mill_wheel") and minf(off, 8.0 - off) < 0.6, "the wheel is heard, in step with its picture (%.2f s apart)" % off)
+	m.speed = sp
 	await until(func(): return sh.visible)
 	await pic("turning")
 	w.strike(Rect2(sh.p - Vector2(20, 40), Vector2(40, 50)), Actor.Hit.new("clapper", 1, Vector2.UP, 0, pl))
@@ -57,11 +65,13 @@ func play() -> void:
 	await wait(300)
 	ok(g.ground(26, 9) == "dirt" and g.ground(22, 6) == "dirt", "the pond is dry: %s %s" % [g.ground(26, 9), g.ground(22, 6)])
 	ok(wh.an == "dry", "the wheel stands still")
+	ok(not Snd.placed("mill_wheel"), "and is silent")
 	await pic("dry")
 	await press("a")
 	await wait(400)
 	ok(not Game.flag("mill_pond") and g.ground(26, 9) == "deep", "pulled again: the water is back")
 	ok(wh.an == "turn", "and the wheel turns")
+	ok(Snd.placed("mill_wheel"), "and is heard again")
 	await press("a")
 	await wait(400)
 	m.start_map("millbrook")
