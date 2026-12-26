@@ -1,0 +1,67 @@
+// The Spare Sail, Marjoram's inn at Galewick. On the left the common room, through the gap in the wall the beds. She never leaves it: her talk
+// (innwife) heals in every act, in the grey too, from the cup she is holding out.
+// Small stories: the board of the highest kite; the traveller in hats, who came to the windiest town on Carrow with forty of them; the flour.
+@map galewick_inn unit=20x12 theme=house music=galewick title="The Spare Sail" grey="act>=16 act<20 | galewick_grey act<=13"
+@room inn at=0,0 size=2x1
+########################################
+########################################
+##.................##.................##
+##.................##.................##
+##.................##.................##
+##.................##.................##
+##....................................##
+##....................................##
+##....,,,,.........##.................##
+##....,,,,.........##.................##
+##....,,,,.........##.................##
+#######:################################
++ 7,11 door galewick/inn id=door dir=d
++ 7,9 start dir=u
+// stove, Marjoram and the counter; she walks round it on the left
++ 14,2 prop stove
++ 14,2 sign inn_stove look=none
++ 12,2 prop shelf anim=jars
++ 11,4 npc innwife id=innwife dir=d
++ 10,5 prop counter
++ 11,5 prop counter
++ 11,5 sign innwife look=none
++ 12,5 prop counter
++ 13,5 prop counter
+// flour, in the corner by the door to the beds
++ 17,2 prop barrel
++ 18,2 prop barrel
++ 18,3 prop barrel
++ 17,2 sign inn_flour look=none
+// the board of kites on the wall
++ 5,2 prop poster_post anim=over
++ 5,2 sign inn_board look=none
+// tables
++ 4,6 prop table anim=food if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 4,6 prop table anim=idle if="galewick_grey act<=13 | act>=16 act<20"
++ 2,6 prop stool
++ 6,6 prop stool
++ 14,8 prop table anim=food if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 14,8 prop table anim=idle if="galewick_grey act<=13 | act>=16 act<20"
++ 12,8 prop stool
++ 16,8 prop stool
++ 2,2 prop lamp anim=lit if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 2,2 prop lamp anim=off if="galewick_grey act<=13 | act>=16 act<20"
++ 2,10 pot
++ 17,10 pot
++ 18,10 pot
+// the beds: the traveller in hats has the first until act 14
++ 23,3 prop bed anim=blue
++ 23,3 sign inn_hats look=none
++ 23,3 prop blanket over=1 solid=0 off=0,-6 if="act<14"
++ 28,3 prop bed anim=green
++ 28,3 sign inn_bolts look=none
++ 33,3 prop bed anim=red
++ 33,3 sign inn_bolts look=none
++ 25,3 prop stool
++ 30,3 prop stool
++ 28,8 prop rug anim=green solid=0
++ 36,2 prop shelf anim=books
++ 36,9 prop lamp anim=lit if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 36,9 prop lamp anim=off if="galewick_grey act<=13 | act>=16 act<20"
++ 21,10 pot
++ 22,10 pot

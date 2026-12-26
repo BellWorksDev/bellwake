@@ -97,8 +97,8 @@ again
 self: He won't get stuck. I put a beetle in there once, and *it* was fine.
 
 // Hesper Quill: awake in act 4 and the start of 5, grey till the five bells ring (act 14), grey again from 16
-## talk hesper name=Hesper sheet=hesper portrait=p_hesper voice=text_b hushed="act>=16 | galewick_grey act<=13" here="galewick_seen"
-? keep:watch !given:watch act>=14 act<=15
+## talk hesper name=Hesper sheet=hesper portrait=p_hesper voice=text_b hushed="act>=16 act<20 | galewick_grey act<=13" here="galewick_seen"
+? keep:watch !given:watch act>=14 act<=15 | keep:watch !given:watch act>=20
 self: What's that you've got? It's ticking. It isn't? I could have sworn...
 > wait 30
 self shock: That's my handwriting. In the lid. I scratched that with a sail needle.
@@ -107,13 +107,22 @@ self sad: Ten past nine. He'd said he'd be home by nine. And he was never late, 
 > return watch
 > give brass 50
 self: Twelve years I've been cross with him for ten minutes.
-? keep:watch !given:watch act>=16 | keep:watch !given:watch galewick_grey act<=13
+? keep:watch !given:watch act>=16 act<20 | keep:watch !given:watch galewick_grey act<=13
 : Hesper's hand is half open. You lay the watch in it.
 > call memory_watch
 : Very slowly, the grey fingers close. Somewhere under them, something ticks. Once.
 > return watch
 > give brass 50
-? act>=16 | galewick_grey act<=13
+? act>=20 given:watch
+self happy: Ten past nine, it said. For twelve years. So I waited until it *was* ten past nine.
+self happy: And then I wound it.
+again
+self: It runs slow. So did he. I've stopped putting it right.
+? act>=20
+self happy: I told you to be rude to that door, and you *were*! They heard it down in Thornwick!
+again
+self: Kettle's on. That tall girl's here on Sundays. She brings her own cup now, and leaves it.
+? act>=16 act<20 | galewick_grey act<=13
 : Hesper stands between you and somebody who isn't there any more. Her arms are out.
 again
 nell: I'll finish it, Hesper. I'll come back and be rude to your door.

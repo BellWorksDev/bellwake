@@ -1,0 +1,50 @@
+// The clock house of Galewick, where Hesper winds the clocks. One room, one screen: everything in it can be seen from the door.
+// One idea: the pin of the clock-house bell goes round in the works of the big clock (9,2, up the ladder). The lever by the stairs (17,8) stops the
+//   works for a few seconds, then they start again by themselves: pull, run to the ladder, take the pin, hang it in the bell (13,2).
+//   In the grey the clocks stand still, so the lever is not needed then.
+// Small stories: the tall clock that was right because it was wrong (Ferdy's ten minutes, ends with given:watch); the second cup; the brass mill.
+// ART: wished for (docs/handoff/world.md, "Requests still open"): a tall clock at 5,2, wall clocks at 7,2, the works of the big clock at 9,2. Until
+//   they are drawn, those three are readable spots without a picture.
+@map galewick_clock unit=20x12 theme=house music=galewick title="The Clock House" grey="act>=16 act<20 | galewick_grey act<=13"
+@room clock at=0,0 size=1x1
+####################
+####################
+##................##
+##................##
+##................##
+##................##
+##.....,,,........##
+##.....,,,........##
+##.....,,,........##
+##................##
+##................##
+#########:##########
++ 9,11 door galewick/clock id=door dir=d
++ 9,9 start dir=u
+// back wall: ledgers, the tall clock, the wall of clocks, the ladder to the works, the bell, spare parts
++ 3,2 prop shelf anim=books
++ 3,2 sign clock_books look=none
++ 5,2 sign clock_tall look=none
++ 7,2 sign clock_wall look=none
++ 9,1 prop ladder solid=0
++ 9,2 prop ladder solid=0
++ 9,2 sign clock_pin look=none if="@works !pin_galewick | !pin_galewick galewick_grey act<=13 | !pin_galewick act>=16 act<20"
++ 9,2 sign clock_works look=none if="pin_galewick | !@works !galewick_grey act<=13 | !@works act>=14 act<16 | !@works act>=20"
++ 13,2 sign bell_galewick look=smallbell
++ 15,2 prop shelf anim=jars
+// the lever that stops the works
++ 17,8 lever set=@works time=270 id=works_lever
+// the bench
++ 15,5 prop table anim=tools
++ 15,5 sign clock_bench look=none
++ 13,5 prop stool
+// the tea table, laid for two
++ 4,7 prop tea_table
++ 4,7 sign clock_tea look=none
++ 2,7 prop stool
++ 6,7 prop stool
++ 2,10 prop lamp anim=lit if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 2,10 prop lamp anim=off if="galewick_grey act<=13 | act>=16 act<20"
++ 13,10 prop crate
++ 15,10 pot
++ 16,10 pot

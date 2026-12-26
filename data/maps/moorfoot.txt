@@ -48,7 +48,7 @@ H: tile g=moor f=solid
 + 28,33 start
 + 28,35 door thornwick/north id=south dir=d how=edge size=2x1
 // waiting for their maps (give the other map's door the id written here, or change it here)
-// + 0,12 door galewick/east id=west dir=l how=edge size=1x2
++ 0,12 door galewick/east id=west dir=l how=edge size=1x2
 // + 39,9 door sunder_vale/west id=east dir=r how=edge size=1x2
 // + 17,0 door frostfoot/south id=north dir=u how=edge size=2x1
 + 30,32 sign sign_moorfoot

@@ -1,0 +1,184 @@
+// Galewick, the town of mills and kites. East: Moorfoot. North-west, through the town gate: Highmoor and the Galeworks.
+// One idea: one open field in the middle, everything else round it on a ring road; from every screen you see a mill.
+//   STATE: ground, houses, mills, marks, scenes, people and the signs that have a text are in. The clock house and the inn have insides (galewick_clock,
+//                galewick_inn). Still to come: the road to Highmoor (parked), the chase (main).
+//   act 4        the kite festival; act 5 begins when Hesper gives the key and the gate opens
+//   galeworks    the mills turn; back through the gate the town is hushed (galewick_hushed), then the run to the old pine in the east
+//   grey         from then up to act 13, and act 16 to 19
+// The sixth mill stands on Moorfoot.
+@map galewick unit=20x12 theme=moor music=galewick title="Galewick" grey="act>=16 act<20 | galewick_grey act<=13"
+@room town at=0,0 size=2x3
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%.%..........##%%.%..%.%..%%%%.%...%%%%
+:::::::::::...##...........%%%........%%
+::::::::::::..##..wwww................%%
+%%........::..##.wwwwww..............%%%
+%%########::####..wwww......HHH.......%%
+%%########::####.HHH........HHH.......%%
+%%....,...::.....HHH..HHHHH.H.H.......%%
+%%%%......::....,H.H..HHHHH.....HHHHH%%%
+%%%%...,..::........,.HHcHH.....HHHHH.%%
+%%%%......::::::::::::ccccc::::.HHcHH.%%
+%%.,HHHHH:::::::::::::ccccc:::::.::...%%
+%%.*HHHHH::.......,.....*.....::*::..%%%
+%%%,HHcHH::...................::.::www%%
+%%%...:::::.,.................::.::...%%
+%%....:::::.....,...,.........::.::...%%
+%%%..,..*::.........,.......*.::::::::::
+%%%......::..........,........::::::::::
+%%..HHH..::...,.*.........,...::......%%
+%%..HHH..::,..................::...,%%%%
+%%..H.H..:::::::::::::::::::::::....%%%%
+%%%......:::::::::::::::::::::::....%%%%
+%%.......::........::......,..::.*HHH.%%
+%%%%,...*::..wwww..::.........::..HHH.%%
+%%%%..,..:HHHHHwww.::..wHHHHH.::..H.H%%%
+%%%%.....:HHHHHww.,::.wwHHHHH.::......%%
+%%%.----.:HHcHH....::...HHcHH.::.wwww.%%
+%%.-~~~~~--.::::::::::::::::::::wwwwww%%
+%%-~~~~~~~~-:::::::::::::::::::..wwwww%%
+%%-~...~~~~-..::HHH..........,...,www.%%
+%%-~...~~~~-....HHH.......,........,.%%%
+%%-~...~~~~-....H.H.....%%%%..,....,.%%%
+%%.-~~~~~~-........%....%%%%%.....,%%.%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+H: tile g=moor f=solid
++ 37,18 start
+// ---- roads out: east to Moorfoot; the Highmoor road stays parked until that map exists ----
++ 39,17 door moorfoot/west id=east dir=r how=edge size=1x2
+// + 0,3 door highmoor/east id=west dir=l how=edge size=1x2
+// ---- the west gate: open once Hesper has given the key ----
++ 10,7 gate look=town_gate:shut open="galeworks_open"
+// ---- houses: clock house, Granny Toller, inn, Nettie and Stott, Hesper. Their doors come with the texts and the two inside maps ----
++ 24,10 prop h_gale2 solid=0
++ 24,10 door galewick_clock/door id=clock dir=u
++ 34,11 prop h_gale1 solid=0
++ 12,27 prop h_inn solid=0 off=12,0
++ 12,27 door galewick_inn/door id=inn dir=u
++ 26,27 prop h_gale1 solid=0
++ 6,14 prop h_gale1 solid=0
+// ---- mills: still until the Galeworks run, still again in the grey ----
++ 18,9 prop windmill anim=stop solid=0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 18,9 prop windmill anim=idle solid=0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 29,8 prop windmill anim=stop solid=0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 29,8 prop windmill anim=idle solid=0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 35,25 prop windmill anim=stop solid=0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 35,25 prop windmill anim=idle solid=0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 5,21 prop windmill anim=stop solid=0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 5,21 prop windmill anim=idle solid=0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 17,32 prop windmill anim=stop solid=0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 17,32 prop windmill anim=idle solid=0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
+// ---- marks for the scenes. Figures a scene shows and that are not here (Vane, Crake, the Vergers, Tamsin) are made by the scene itself ----
++ 10,9 mark galewick_gate
++ 9,9 mark gate_left
++ 12,9 mark gate_right
++ 20,16 mark galewick_field
++ 16,16 mark field_middle
++ 20,15 mark hesper_dance
++ 15,15 mark nell_front
++ 20,11 mark kite_sky
++ 37,17 mark tamsin_enter
+// ---- scenes ----
++ 36,17 zone galewick_arrive size=1x2 if="!galewick_seen"
+// a ring round Hesper: from whichever side she comes on to the field, she meets her first; the kite only goes up in the middle
++ 24,13 zone hesper_meet size=5x8 if="galewick_seen !met_hesper"
++ 12,13 zone hesper_meet size=3x8 if="galewick_seen !met_hesper"
++ 15,13 zone hesper_meet size=9x1 if="galewick_seen !met_hesper"
++ 15,20 zone hesper_meet size=9x1 if="galewick_seen !met_hesper"
++ 18,15 zone festival_fly size=3x3 if="met_hesper !flown"
+// the kite has flown, she has a moment to herself; as she leaves the middle of the field the grey coats come through the gate
++ 24,13 zone vergers_count size=5x8 if="flown !vergers_counted"
++ 12,13 zone vergers_count size=3x8 if="flown !vergers_counted"
++ 15,13 zone vergers_count size=9x1 if="flown !vergers_counted"
++ 15,20 zone vergers_count size=9x1 if="flown !vergers_counted"
+// back through the west gate: by the north road, over the grass, or by the west road
++ 13,11 zone galewick_hushed size=1x10 if="galeworks_done !galewick_grey"
++ 9,15 zone galewick_hushed size=4x1 if="galeworks_done !galewick_grey"
++ 35,14 zone galewick_escaped size=2x7 if="galewick_chase act<6"
+// MAIN: two Vergers hunt her from nell_front to the pine, if="galewick_chase act<6" (docs/handoff/world.md, "GALEWICK: the chase"):
+// MAIN: verger1 starts at 10,9, verger2 at 12,9 (proposal: at the east crossing 30,17, so that she must take the south road)
+// ---- people: they stand where the grey will find them, and there they wake up again ----
++ 22,16 npc hesper dir=l
++ 17,19 npc toller dir=d
++ 16,19 npc rye dir=r
++ 18,19 npc barley dir=l
++ 28,10 npc bodkin dir=u
++ 25,28 npc nettie dir=d
++ 17,13 npc perrin dir=l
++ 14,18 npc pella dir=d
++ 13,14 npc stott dir=u
++ 23,18 npc fidd dir=l
++ 25,11 npc lark dir=d if="galewick_grey"
+// ---- signs ----
++ 35,19 sign sign_galewick
++ 9,5 sign sign_galeworks
+// doors; the clock house and the inn can be walked into
++ 34,11 sign door_toller look=none
++ 26,27 sign door_nettie look=none
++ 6,14 sign door_hesper look=none
+// mills; Number One stands on Moorfoot, Number Four is the one Bodkin talks to
++ 35,25 sign mill_two look=none
++ 17,32 sign mill_three look=none
++ 29,8 sign mill_four look=none
++ 18,9 sign mill_five look=none
++ 5,21 sign mill_six look=none
+// the kite made of Vane's poster: on the grass at the festival, caught on the mill in the grey
++ 26,16 sign poster_galewick look=kite:blue if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 19,9 sign poster_galewick look=none if="act<14 galewick_grey | act>=16 act<20"
++ 19,10 prop kite anim=blue high=1 solid=0 off=6,-44 if="act<14 galewick_grey | act>=16 act<20"
+// ---- kites over the roofs. Perrin's red one is the highest and never comes down; the others are fewer once the Vergers have counted ----
++ 17,13 prop kite anim=idle high=1 solid=0 off=-16,-62
++ 21,13 prop kite anim=blue high=1 solid=0 off=-8,-46
++ 13,16 prop kite anim=blue high=1 solid=0 off=-10,-48 if="!vergers_counted | galeworks_done"
++ 27,17 prop kite anim=idle high=1 solid=0 off=10,-44 if="!vergers_counted | galeworks_done"
++ 20,20 prop kite anim=blue high=1 solid=0 off=6,-40 if="!vergers_counted | galeworks_done"
+// Pella's kites, not dry yet
++ 13,19 prop kite anim=blue flat=1 solid=0
++ 15,19 prop kite anim=idle flat=1 solid=0
+// ---- what comes and goes with the story ----
+// Rilla's tree beside Perrin: in a jar, then in the ground (stand-in pictures until art has a tree in a pot)
++ 16,12 sign perrin_tree look=flower_jar if="act>=14 act<20 post>=1"
++ 16,12 sign perrin_tree look=bush if="act>=20 post>=1"
+// Fenn's chair by Toller's door
++ 35,12 sign fenn_chair look=chair:down if="act>=20"
+// the letters Lark sorts by the clock-house steps while everybody stands still again
++ 26,11 sign lark_letters look=note:blue if="act>=16 act<20 post>=3"
++ 26,11 prop note anim=gold solid=0 off=-7,-2 if="act>=16 act<20 post>=3"
++ 26,11 prop note anim=red solid=0 off=7,-1 if="act>=16 act<20 post>=3"
++ 27,11 prop note anim=blue solid=0 off=2,-3 if="act>=16 act<20 post>=3"
+// after the ending: Pella's kite of Nell, one of the two who counted, his kite in the pond, flowers by the gate
++ 14,18 prop kite anim=idle high=1 solid=0 off=-6,-52 if="act>=20"
++ 12,30 npc verger_kite dir=l
++ 9,30 prop kite anim=blue flat=1 solid=0 if="act>=20"
++ 9,10 prop flowers anim=red solid=0 if="act>=20"
++ 12,10 prop flowers anim=blue solid=0 if="act>=20"
+// ---- the festival ----
++ 21,13 prop lamp anim=off
++ 27,13 prop lamp anim=off
++ 22,13 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 24,13 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 26,13 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act<14 !galewick_grey | act>=14 act<16 | act>=20"
++ 22,13 prop bunting anim=still solid=0 high=1 off=0,-30 if="act<14 galewick_grey | act>=16 act<20"
++ 24,13 prop bunting anim=still solid=0 high=1 off=0,-30 if="act<14 galewick_grey | act>=16 act<20"
++ 26,13 prop bunting anim=still solid=0 high=1 off=0,-30 if="act<14 galewick_grey | act>=16 act<20"
++ 27,19 prop stall anim=blue
++ 21,20 prop feast_table anim=pie
++ 19,13 prop gate_bench
+// ---- the old pine by the east road, and what Tamsin has hung in it ----
++ 35,15 prop tree anim=pine
++ 36,15 prop snare anim=set solid=0 if="galewick_chase act<6"
++ 36,15 prop snare anim=sprung solid=0 if="act>=6 act<14"
+// ---- the mill pond: a throw with the Moorline to the islet and back ----
++ 13,31 post
++ 6,31 post
++ 4,30 chest brass:50 id=gale_pond
+// ---- pots and bushes ----
++ 37,10 pot drop=brass:5
++ 32,12 pot
++ 3,14 pot
++ 22,27 bush drop=brass:5
++ 31,33 bush
++ 12,3 bush
++ 4,3 bush

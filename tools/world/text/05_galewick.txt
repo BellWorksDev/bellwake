@@ -296,9 +296,13 @@ cob: It's down! Mind the string!
 cob: One more gust! For Ferdy!
 
 // ---------------- Galewick ----------------
-// Grey from the end of act 5 until the five bells ring in act 14, and again from act 16.
+// Grey from the end of act 5 until the five bells ring in act 14, and again from act 16 until the ending (act 20).
 
-## talk toller name="Granny Toller" sheet=granny voice=text_a hushed="act>=16 | galewick_grey act<=13"
+## talk toller name="Granny Toller" sheet=granny voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self happy: That chair? That's Fenn's. It's only for Fridays. ... Saturdays, he's still in it.
+again
+self: I put up both hands for him to stay. That's *carried*, that is. Arthur would have seconded.
 ? act>=16
 : Granny Toller has both hands up. She must have been voting again.
 ? galewick_grey act<=13
@@ -316,7 +320,11 @@ self: I've flown a kite here seventy years. I've lost sixty-eight. It's giving, 
 again
 self: You want a long tail. In a kite. In a man, it's a warning.
 
-## talk bodkin name=Bodkin sheet=miller voice=text_c hushed="act>=16 | galewick_grey act<=13"
+## talk bodkin name=Bodkin sheet=miller voice=text_c hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self happy: Morning! That's Number Four you can hear. *Singing*! It was never shyness. She wanted oil.
+again
+self: I say good night to them as well, now. It takes me till nearly breakfast.
 ? act>=16 | galewick_grey act<=13
 : Bodkin the miller, white with flour and grey underneath. He's laughing, or he was.
 ? act>=14
@@ -328,7 +336,11 @@ self: Six mills, and not one that turns. I dust them. I say good morning. You've
 again
 self: Good morning, Number Four. ... She's shy.
 
-## talk nettie name=Nettie sheet=farmwife voice=text_a hushed="act>=16 | galewick_grey act<=13"
+## talk nettie name=Nettie sheet=farmwife voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self happy: Miri's coming for a week! She wrote four pages about herself! I had to ask after the *geese*!
+again
+self: The last line says, "I am well, and I've new shoes." So I *know* it's true.
 ? act>=16 | galewick_grey act<=13
 : Nettie has a letter in her hand, in her sister's writing. She had got as far as "PS".
 ? act>=14
@@ -340,7 +352,15 @@ self: My sister Miri's in Bellfield. She writes me two pages about the geese, an
 again
 self: The one line is always "I am well". That's how I know.
 
-## talk perrin name=Perrin sheet=kiteboy voice=text_a hushed="act>=16 | galewick_grey act<=13"
+## talk perrin name=Perrin sheet=kiteboy voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20 post>=1
+self happy: We planted the tree! In the *ground*! Rilla says I'm not to look at it every day. It gets shy.
+again
+self: My kite came down to see. By itself! Then it went back up. That's *two* records.
+? act>=20
+self happy: I took the red kite in last night. Only for the night! It was *tired*. It said so.
+again
+self: It's back up now. That's a *new* record. I'm starting from nothing. It's more fun.
 ? act>=16 | galewick_grey act<=13
 : Perrin is leaning back against a string that isn't pulling any more. You don't dare to touch it.
 ? act>=14 post>=1
@@ -356,7 +376,13 @@ self happy: See the red one? That's mine! That's the highest! My cousin Kit's go
 again
 self: If you let go, it's gone. If you hold too tight, it breaks. You've got to sort of *ask* it.
 
-## talk pella name=Pella sheet=girl voice=text_a hushed="act>=16 | galewick_grey act<=13"
+## talk pella name=Pella sheet=girl voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self happy: Look up! That's *you*! I did the eyebrows twice. It flies better the crosser it is.
+nell: I don't look like that.
+self: You're doing it *now*.
+again
+self: I'm doing a grey coat next. It's going to be smiling. I haven't told them.
 ? act>=16 | galewick_grey act<=13
 : Pella is sitting on the grass with a pot of paste. She has painted half a smile on a kite.
 ? act>=14
@@ -368,7 +394,11 @@ self: This one's a fish. This one's a bird. This one was a bird, but Perrin sat 
 again
 self: I'm going to make one with *your* face. Hold still. No, your *cross* face.
 
-## talk stott name="Uncle Stott" sheet=gramps voice=text_c hushed="act>=16 | galewick_grey act<=13"
+## talk stott name="Uncle Stott" sheet=gramps voice=text_c hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self: Wind's all round the compass today. Can't make up its mind. It's been let out, see. Give it a week.
+again
+self: I bowed to it this morning. It took my hat. I'd call that a yes.
 ? act>=16 | galewick_grey act<=13
 : Uncle Stott has one finger wet and held up, to find the wind. He's still waiting for it.
 ? act>=14
@@ -380,7 +410,17 @@ self: Up in the Galeworks the wind runs in lanes. Can't walk against it. But the
 again
 self: And if you're blown back, be polite. It was here first.
 
-## talk fidd name=Corrie sheet=bard voice=text_b hushed="act>=16 | galewick_grey act<=13"
+## talk fidd name=Corrie sheet=bard voice=text_b hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20 given:watch
+self: We leave the last gap in. Last night there was a comb in it. Hesper had hers in her pocket.
+self: Nobody looked round. Nobody asked. We just played the next bit a little softer.
+again
+self happy: And *two*, three, four!
+? act>=20
+self: We leave both gaps in. Last night there was a comb in one of them. None of us owns a comb.
+self: So who was it? Nobody asked. You don't, in Galewick. You just play the next bit softer.
+again
+self happy: And *two*, three, four!
 ? act>=16 | galewick_grey act<=13
 : Corrie's bow is lying across the strings. You could count the notes it was about to play.
 ? act>=14 given:watch
@@ -396,7 +436,13 @@ self: Festival tune's got four parts. We're down to two. We leave the gaps in, t
 again
 self: The third part was Ferdy's. He played the comb.
 
-## talk innwife name=Marjoram sheet=farmwife voice=text_a hushed="act>=16 | galewick_grey act<=13"
+## talk innwife name=Marjoram sheet=farmwife voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self happy: Full up! Every bed! There's a Verger in the bath, singing. You'll have soup, though.
+> heal 0
+again
+self: He *asked* if he could sing. I said, dear, there's no other way to get clean.
+> heal 0
 ? act>=16 | galewick_grey act<=13
 : Marjoram is holding out a cup of something. It has gone cold, but it was poured for whoever came next.
 > heal 0
@@ -415,7 +461,170 @@ again
 self: Another bowl? You're no trouble. The troublesome ones say *please*.
 > heal 0
 
+// ---------------- Doors and mills of the town. Number One stands on Moorfoot (mill_moor); Two to Six go round the town, Four is the one Bodkin greets ----------------
+## talk door_toller
+? act>=20
+: Granny Toller's door. Under the kite tails hangs a man's hat. It has given up going home.
+? act>=16 | galewick_grey act<=13
+: Granny Toller's door stands ajar. She had only gone out for one dance.
+? act>=14 post>=2
+: On the hook by Granny Toller's door hangs a man's hat. He has gone home without it. *Twice*.
+? act>=14
+: Granny Toller's door. Inside, somebody is pushing the table against the wall, to make room to dance.
+?
+: Granny Toller's door. On the hook hang sixty-eight kite tails, and not one kite.
+
+## talk door_nettie
+? act>=20
+: *Mind the paint*, says the door. *It's for Miri.* The step has been painted as well, and so has the cat's dish.
+? act>=16 | galewick_grey act<=13
+: Nettie's door. One shutter is half closed. The wind that was closing it has gone.
+? act>=14
+: Behind the door somebody is reading aloud about geese. "*Which* goose?" asks Uncle Stott. "Start again."
+?
+: *Nettie*, says the door. And under it, smaller: *and Stott. Shut it, there's a draught. North-east.*
+
+## talk door_hesper
+? act>=20
+: Hesper's door. On the mat stands a second pair of boots, very long ones. It must be Sunday.
+? act>=16 | galewick_grey act<=13
+: Hesper's door is open. On a nail hangs her other apron, with the pocket turned inside out.
+? act>=14
+: Three aprons hang by Hesper's door. The pockets have labels now: *Keys. Not keys. Fork.*
+?
+: *I'm at the clock house. If I'm not, I'm on the field. If I'm not there either, look up. Hesper.*
+
+## talk mill_two
+? act>=20
+: Number Two. Five young swallows sit on the sill. When the sails go round, so do their heads.
+? act>=16 | galewick_grey act<=13
+: Number Two. A feather was falling past the door. It has stopped an inch above the step.
+? act>=14
+: Number Two. On the door: *The swallows have moved to the back. They were asked first.*
+? galeworks_done
+: Number Two is turning, and a swallow is telling it exactly what she thinks of that.
+?
+: Number Two. A swallow has built her nest on the brake. Somebody has put up a very small fence.
+
+## talk mill_three
+? act>=20
+: Number Three. *Flour. Also cake.* The word *cake* has been underlined by several people.
+? act>=16 | galewick_grey act<=13
+: Number Three. The sails have stopped in a cross. On the door is a floury hand, still wet.
+? act>=14
+: Number Three. Sacks are queueing up at the door, all the way down to the pond. Each has a name on it.
+? galeworks_done
+: Number Three. The board says *Flour soon.* Somebody has just run out and crossed out the *soon*.
+?
+: Number Three. *Flour soon*, says the board. The *soon* has been painted over fresh, four times.
+
+## talk mill_four
+? act>=20
+: Number Four. An oil can stands on the step, with a ribbon round it. She's singing. She does the low part, too.
+? act>=16 | galewick_grey act<=13
+: Number Four doesn't move. On the step stands a cup of tea that somebody had brought her.
+? act>=14
+: Number Four goes round with a little squeak each time, like somebody saying *excuse me*.
+? galeworks_done
+: Number Four started a moment after all the others. She'd wanted to see whether they meant it.
+?
+: Number Four. On the door is a note, in small letters: *Please don't stare. She'll come out when she's ready.*
+
+## talk mill_five
+? act>=20
+: Number Five. There's a new notch in the doorpost, just at the top of your head. *Nell*, it says.
+again
+nell: I'm taller than that. ... I'm *going* to be taller than that.
+? act>=16 | galewick_grey act<=13
+: Number Five. A new notch in the doorpost is only half cut, and so is the name beside it. *Wi*, it says.
+? act>=14
+: Number Five. The newest notch in the doorpost is finished. *Win*, it says. *On her toes.*
+? galeworks_done
+: Number Five shakes from top to bottom. Sixty years of dust are coming down the stairs.
+?
+: Number Five. The doorpost is full of notches: children, sixty years of them. The top one says *Bodkin. Stop it.*
+
+## talk mill_six
+? act>=20
+: Number Six. *From the top you can see the sea.* Underneath, in new paint: *And hear it.*
+? act>=16 | galewick_grey act<=13
+: Number Six. A ladder leans on the wall. On the third rung stands a lunch, with one bite taken.
+? act>=14
+: Number Six. Up in the cap somebody shouts that he can see the sea. "And?" shouts somebody below. "It's *wet*!"
+? galeworks_done
+: Number Six has the west wind first of all. She's going so fast that the ladder is trembling.
+?
+: Number Six, the last one. *From the top you can see the sea*, says the door. *Bring a ladder.*
+
+// Bodkin's two millers. With the mills standing they have nothing to do but dance; Toller has one in each hand (see toller)
+## talk rye name=Rye sheet=miller voice=text_c hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self: We only get the slow ones now. She gives all the quick ones to Fenn.
+again
+self happy: He's awful. He's the worst I've ever seen. She won't hear a *word*.
+? act>=16 act<20 | galewick_grey act<=13
+: Rye the miller has one foot off the ground. There's a clean print in the flour where it was.
+? act>=14
+self shock: My foot's come down! I've been thinking about that foot for *weeks*!
+? vergers_counted
+self: He wrote down our feet, too. "Four boots, stamping." I was only *tapping*.
+?
+self: No wind, no flour. No flour, no work. So we dance. She says it's good for the mills.
+again
+self: Left, left, *hop*. If you go right, you meet Barley.
+
+## talk barley name=Barley sheet=miller voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self happy: Number Four sings, so we've stopped needing Corrie. Don't tell Corrie.
+again
+self: I hop when she hops. I've ground eleven sacks in waltz time.
+? act>=16 act<20 | galewick_grey act<=13
+: Barley the miller is in the air. Only just, and with great care, but he's in the air.
+? act>=14
+self happy: Did you see how long I stayed up? *Nobody's* ever stayed up that long!
+? vergers_counted
+self sad: I trod on one of the grey ones. By mistake. He said "Thank you". That's not *right*, is it?
+?
+self: Rye counts, I hop. When I count, we both fall over.
+again
+self: It's Granny Toller who leads. It's always Granny Toller who leads.
+
+// ---------------- Things that come and go with the story ----------------
+// Rilla's tree: in a pot by Perrin once the letter has been carried, in the ground after the ending
+## talk perrin_tree
+? act>=20
+: Rilla's tree, planted out. A string runs round it, and a card: *Shh. It's settling in.*
+? act>=16
+: One leaf has come loose from the little tree. It has got as far as the rim of the pot.
+?
+: A very small tree in a jar. *Water me on Mondays*, says the card. *Tell me about the kites on Tuesdays.*
+
+// Fenn's chair by Granny Toller's door, after the ending
+## talk fenn_chair
+? post>=2
+: A chair with a cushion. The card says *Fridays*. Somebody has added *and Saturdays*, and then *oh, stay*.
+?
+: A chair in the sun, for anyone who has danced too long. The cushion has a kite on it.
+
+// Lark sorts while the town is grey for the second time
+## talk lark_letters
+?
+nell: "To Nettie. To Nettie. To Bodkin's mill, the shy one. To Nettie."
+: Every pile is tied up with kite string, and every bow is the same size.
+
+// one of the two grey coats who came to the count with Crake (Barley trod on his foot); he came back after the ending
+## talk verger_kite name=Verger sheet=verger portrait=p_verger voice=text_c here="act>=20"
+?
+self: I was here for the count, miss. Sixty-two voices. Nobody had told me to look *up*.
+nell: And now?
+self happy: Now I've got a kite. It's in the pond. The boy says that's a perfectly good start.
+again
+self: He says I'm to *ask* it. I've asked it. I've asked it in *writing*.
+self: A miller trod on my foot here, that day. Nobody had ever danced with me before.
+
 ## talk bell_galewick
+? mended_galewick act>=16 act<20 | mended_galewick galewick_grey act<=13
+: The clock-house bell, mended, and as quiet as the rest. But it isn't the bell's fault this time.
 ? mended_galewick
 : The clock-house bell, mended. Every clock in the room has begun, politely, to agree with it.
 ? pin_galewick
@@ -431,7 +640,116 @@ self: Another bowl? You're no trouble. The troublesome ones say *please*.
 again
 : Something is rattling round and round, up in the works of the big clock. Something pin-sized.
 
+## talk clock_works
+? pin_galewick
+: The works of the big clock. It has stopped rattling, and runs a good deal more smugly.
+?
+: The works of the big clock. Brass wheels, turning. A little iron pin goes round with them, and round again.
+nell: I could reach it. I'd like to keep the hand, though.
+again
+: A card on the ladder: *To stop her, pull the lever by the wall. She won't STAY stopped. H. Quill.*
+
+## talk clock_pin
+?
+: The wheels stand still. You lean in, up to the shoulder. The pin sits between two teeth, polished like a spoon.
+> sfx pickup
+> set pin_galewick
+nell: Osk's mark! That's the pin of the clock-house bell.
+
+// Ferdy's watch gained ten minutes a day and he never told her. She set her best clock by it (see hesper, keep:watch, and memory_watch)
+## talk clock_tall
+? act>=16 act<20 | galewick_grey act<=13
+: The tall clock has stopped. It still stands ten minutes ahead of all the others.
+? given:watch
+: The tall clock goes with all the others now. The old card is gone. There's a new one.
+: *Ten minutes! Every day! He might have SAID.* Then a very small heart, crossed out, and drawn again.
+?
+: The tall clock is ten minutes ahead of every other clock in the room. A card hangs from its key.
+: *Set by Ferdy's watch, the last night he was home. This one is RIGHT. The rest are wrong. H. Q.*
+again
+: It ticks a little louder than the others. It sounds quite sure of itself.
+
+## talk clock_wall
+? act>=16 act<20 | galewick_grey act<=13
+: Eleven clocks, all stopped at the same minute. They aren't broken. They look like people who've been asked to hush.
+? act>=20
+: Eleven clocks, all going. There's a nail for a twelfth beside them. Hesper has hung a kite on it.
+?
+: Eleven clocks, one for each winter. Hesper says she winds them to pass the time.
+nell: And it does pass. You can hear it.
+
+## talk clock_books
+? act>=20
+: Books of kites and winds. The newest is a book of letters, tied with string. *Quill to Quill,* it says. *Not sent.*
+?
+: Books of kites and winds, one for each year. In the oldest, every second page is in another hand, small and neat.
+
+## talk clock_bench
+? act>=20
+: The little brass mill has two people at its door now. One has a clapper. She looks cross. It's a very good likeness.
+? act>=16 act<20 | galewick_grey act<=13
+: A brass mill, no bigger than an egg. You blow on it. The sails go round once, and stop, as if they'd been told off.
+?
+: A brass mill, no bigger than an egg. You blow on it. All its sails go round, and a tiny door opens, and shuts.
+again
+: One of the four sails is a tooth from a clock wheel. You'd never know.
+
+## talk clock_tea
+? act>=16 act<20 | galewick_grey act<=13
+: Two cups. The tea in the one has a skin on it. The other is clean.
+? act>=14
+: Two cups, both used. One has jam on the handle, and a thumbprint about the size of Lark's.
+?
+: Two cups. One's been used. The other is clean, and still a little wet. It gets washed every night all the same.
+
+// ---------------- The Spare Sail: Marjoram's inn ----------------
+## talk inn_stove
+? act>=16 act<20 | galewick_grey act<=13
+: The stove is out. The soup has gone solid, with the spoon standing up in it. It always did stand up.
+?
+: Soup. The spoon is standing up in it by itself.
+
+## talk inn_flour
+? act>=16 act<20 | galewick_grey act<=13
+: Flour. Not one footprint in the dust, not even a mouse's.
+? galeworks_done
+: Flour, warm from the stones. Somebody has written *AT LAST* in it with a finger.
+?
+: Last year's flour. No mill has turned since the big bell stopped, so nobody dares to ask how much there is.
+
+## talk inn_board
+? act>=20
+: *HIGHEST KITE: Perrin.* Beneath it: *Crossest kite: Nell.* That one has been voted for. By everybody.
+? act>=14 act<16
+: *HIGHEST KITE: Perrin. Up all summer, nobody holding it.* Beneath, in his writing: *That doesn't count.*
+? flown
+: *HIGHEST KITE: Perrin. Perrin. Perrin.* Right at the bottom, in fresh chalk: *Nell (sideways).*
+?
+: *HIGHEST KITE: Perrin. Perrin. Perrin.* Higher up, nearly rubbed away: *F. Quill,* seven years running.
+
+## talk inn_hats
+? act>=20
+: A postcard is pinned over the bed. *Boots are going splendidly. They stay where you put them.*
+? act>=14
+: The bed is made. On the pillow lies a hat, with a note: *With thanks. I am going into boots.*
+? galewick_grey act<=13
+: The traveller in hats has gone grey with one hand on his head. Asleep, and still holding on.
+?
+: A traveller in hats is asleep. He came to Galewick with forty of them. He's wearing the other one.
+
+## talk inn_bolts
+?
+: The bed is bolted to the floor. *You will hardly ever need this,* says a notice.
+again
+: There's a date under *hardly ever*. It's last Tuesday's.
+
 ## talk lark name=Lark sheet=kitegirl voice=text_a here="galewick_grey"
+? post>=3 act>=20
+self: He came *himself*. Vane. On foot, at night, with my letter. It had gone all soft from reading.
+self: I said, "It's only half arrived until you've said it." So he read it out. "Why?" And then he answered.
+self sad: "It hurt to hear the world go on. So I made it stop. That was never mine to do."
+again
+self: It's a bad answer. He knows. But he brought it to the door. That's *post*, that is.
 ? post>=3 act>=18
 self: I've written one to him, you know. Vane. It only says, "Why?" You can be my post, this once.
 ? post>=3 act>=16
@@ -470,7 +788,7 @@ ask self n: Three letters. All for Thornwick. Will you be the post?
   self happy: Then *run*! It has to get there while the wind's still in it!
 - Not yet
   self: That's all right. They've waited this long.
-? act>=14 act<=15
+? act>=14 act<=15 | act>=20
 self: You're the one with the Bellows! I've three letters here for Thornwick. They're *old*. They're from before.
 self sad: I kept them dry, the whole time. My kite's broken, and nobody was awake to be asked.
 nell: Give them here. I'll go.
@@ -542,6 +860,11 @@ cob: He's thought about that. You can tell.
 : *THE GALEWORKS. Mind the wind. The wind does not mind you.*
 
 ## talk poster_galewick
+? act>=20
+: Vane's poster, still flying. Somebody has crossed out a word, very neatly. *Please keep*, it says.
+? act>=16
+: The poster kite is back on the mill, and it hangs quite still. *Please keep quiet*, it says.
+cob: It got its way, then. For now.
 ? act>=14 act<=15
 : Vane's poster is flying again, with four bows now. Everybody gets a turn at the string.
 ? galewick_grey
