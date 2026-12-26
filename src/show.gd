@@ -138,7 +138,9 @@ func play(n: String, who := "") -> void:
 		"nell_swings_at_vane": await _swings()
 		"voice_out": _voice_out(who)
 		"voice_in_glass": await _voice_in()
-		_: push_error("scene effect not built yet: %s" % n)
+		_:
+			Talk.unbuilt.append("fx " + n)
+			push_error("scene effect not built yet: %s" % n)
 
 # --- Saltry: the clapper goes into the sea
 

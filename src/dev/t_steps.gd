@@ -121,3 +121,28 @@ func play() -> void:
 	ok(pl.p.distance_to(w.place("bell_side")) < 1 and m.hold == 0, "she is at the mark, free")
 	await wait(10)
 	ok(not get_tree().paused and m.hold == 0, "holding Start opened nothing")
+	texts()
+
+func texts() -> void:
+	## every step in the text files is one that talk.gd knows
+	var re := RegEx.create_from_string("(?m)^\\t\\t\"(\\w+)\":")
+	var code := FileAccess.get_file_as_string("res://src/talk.gd")
+	var known := re.search_all(code.substr(code.find("func one("))).map(func(r: RegExMatch) -> String: return r.get_string(1))
+	ok(known.size() > 30, "%d kinds of steps read from talk.gd" % known.size())
+	var odd := {}
+	for f in ["scenes", "talk", "misc", "journal", "items", "bosses"]: seek(Talk.data(f), known, odd, f)
+	ok(odd.is_empty(), "every step in the texts is built: %s" % [odd])
+
+func seek(v: Variant, known: Array, odd: Dictionary, at: String) -> void:
+	if v is Dictionary:
+		for k: String in v: seek(v[k], known, odd, at + "/" + k if at.count("/") < 2 else at)
+	elif v is Array:
+		if v.size() > 0 and v.all(func(x: Variant) -> bool: return x is Array and x.size() > 0 and x[0] is String):
+			for s: Array in v:
+				if not s[0] in known: odd.get_or_add(s[0], []).append(at)
+				if s[0] == "ask":
+					for c: Array in s[4]: seek(c[1], known, odd, at)
+				if s[0] == "if":
+					for k in range(2, s.size()): seek(s[k], known, odd, at)
+		else:
+			for x: Variant in v: seek(x, known, odd, at)

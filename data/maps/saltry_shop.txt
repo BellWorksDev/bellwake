@@ -30,8 +30,9 @@
 + 8,5 prop counter
 + 9,5 prop counter
 + 6,4 npc dorrit id=dorrit dir=d if="!cave_done | osk_taken act<14 | act>=20"
-+ 6,5 sign dorrit look=none if="!cave_done | osk_taken act<14"
-+ 6,5 sign shop_card look=none if="cave_done !osk_taken | act>=14"
++ 6,5 sign dorrit look=none if="!cave_done | osk_taken act<14 | act>=20"
++ 6,5 sign shop_card look=none if="cave_done !osk_taken | act>=14 act<20"
++ 8,5 sign shop_card look=none if="act>=20"
 + 3,5 sign shop_round look=none
 // the store: what came off the cart
 + 14,2 prop crate

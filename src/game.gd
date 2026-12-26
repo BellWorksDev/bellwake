@@ -4,7 +4,7 @@ extends Node
 const VER := 1
 const ITEMS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
 const NEW := {"ver": VER, "act": 0, "time": 0, "hp": 16, "max": 16, "brass": 0, "shards": 0, "clapper": 1, "item": "",
-	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "bag": {}, "heard": {}, "mem": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
+	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "bag": {}, "tin": [], "heard": {}, "mem": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
 	"tide": true, "map": "", "at": [0, 0], "deaths": 0, "seen": {}}
 const SET0 := {"music": 0.8, "sfx": 0.9, "shake": true, "flash": true, "contrast": false, "text": 1, "easy": 1, "lcd": 0, "zoom": 0,
 	"touch": 1.0, "touch_a": 0.6, "full": true, "vibrate": true, "keys": {}, "pad": {}}
@@ -85,6 +85,16 @@ func worn(k: String) -> bool: return k in s.worn
 func heal(n: int) -> void:
 	s.hp = clampi(s.hp + n, 0, s.max)
 	changed.emit()
+
+func tin_places() -> int: return ["tin", "tin_2", "tin_3"].filter(func(k: String) -> bool: return flag(k)).size()      # the lunch tin and its two trays: things
+func tin_room() -> bool: return s.tin.size() < tin_places()
+
+func eat(id: String) -> bool:
+	## something out of the tin. False if there is none, or no need
+	if not id in s.tin or s.hp >= s.max: return false
+	s.tin.erase(id)
+	heal(Shop.HEAL.get(id, 4))
+	return true
 
 func brass(n: int) -> void:
 	s.brass = clampi(s.brass + n, 0, 9999)

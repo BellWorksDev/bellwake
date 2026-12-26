@@ -10,6 +10,7 @@ const RED := Color(1.0, 0.5, 0.45)
 const LEAVE := {"kind": "", "id": "", "price": 0}
 const POOR := "That is *more brass* than you have."            # where the shop has no words of its own (`poor`, `full`)
 const FULL := "You could not eat another bite. Every chime is *full*."
+const HEAL := {"bun": 4, "roll": 4, "loaf": 8, "cheese": 8, "pie": 16}      # quarters of a chime
 
 signal chose                   # cur, or the last row to leave
 
@@ -85,18 +86,27 @@ func _buy(g: Dictionary, d: Dictionary) -> void:
 		_no()
 		await t.say(d.get("poor", POOR), t.card(owner_))
 		return
-	if g.kind == "food" and Game.s.hp >= Game.s.max:
+	var room: bool = g.kind == "food" and Game.tin_room()
+	var need: bool = Game.s.hp < Game.s.max
+	if g.kind == "food" and not need and not room:
 		_no()
 		await t.say(d.get("full", FULL), t.card(owner_))
 		return
-	t.box.say("*%s* for *%d brass*?" % [item(g).get("name", g.id), p], t.card(owner_), ["Buy it", "Not now"])
+	t.box.say("*%s* for *%d brass*?" % [item(g).get("name", g.id), p], t.card(owner_),
+		(["Eat it", "In the tin"] if room and need else ["In the tin"] if room else ["Buy it"]) + ["Not now"])
 	await t.box.step
+	var does: String = t.box.opts[t.box.cur]
 	t.box.opts = []
-	if t.box.cur != 0: return
+	if does == "Not now": return
 	Game.brass(-p)
 	Snd.sfx("brass")
-	if g.kind == "food":
-		Game.heal(16 if g.id == "pie" else 4)
+	if does == "In the tin":
+		Game.s.tin.append(g.id)
+		Game.changed.emit()
+		Snd.sfx("menu_ok")
+		await t.say("It goes in the *lunch tin*. That makes *%d of %d*." % [Game.s.tin.size(), Game.tin_places()])
+	elif g.kind == "food":
+		Game.heal(HEAL.get(g.id, 4))
 		await t.say(item(g).get("get", "You ate it."))
 	else:
 		visible = false

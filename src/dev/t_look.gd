@@ -6,12 +6,14 @@ func play() -> void:
 	fresh()
 	var with := ""
 	var put: Array[String] = []
+	var grey := false
 	for f in a.slice(3):
 		if f.begins_with("act="): Game.s.act = int(f.substr(4)); Game.s.tide = Game.s.act < 7
 		elif f == "tide": Game.s.tide = true
 		elif f.begins_with("talk="): with = f.substr(5)
 		elif f.begins_with("brass=") or f.begins_with("hp="): Game.s[f.get_slice("=", 0)] = int(f.get_slice("=", 1))
-		elif f.begins_with("put="): put.append(f.substr(4))      # put=X,Y:SHEET:ANIM:DX,DY tries a prop that no map has yet
+		elif f == "grey": grey = true      # the place is grey, whatever its map says
+		elif f.begins_with("put="): put.append(f.substr(4))      # put=X,Y:SHEET:ANIM:DX,DY[:colour] tries a prop that no map has yet; "colour" keeps its colours in a grey place
 		elif "=" in f: Game.s.bag[f.get_slice("=", 0)] = int(f.get_slice("=", 1))      # a counter: post=2
 		elif ":" in f: Game.s[Cond.LISTS[f.get_slice(":", 0)]].append(f.get_slice(":", 1))      # given:boat, item:NAME
 		else: Game.put(f)
@@ -22,7 +24,10 @@ func play() -> void:
 	for i in put.size():
 		var t := put[i].split(":")
 		var c := t[0].split(",")
-		w.spawn({k = "prop", a = t[1], anim = t[2], off = t[3], x = int(c[0]), y = int(c[1])}, w.room, 9000 + i)
+		w.spawn({k = "prop", a = t[1], anim = t[2], off = t[3], x = int(c[0]), y = int(c[1]), colour = "1" if t.size() > 4 else "0"}, w.room, 9000 + i)
+	if grey:
+		w.greyed = true
+		Main.me.post.set_shader_parameter("place", 1.0)
 	await wait(65)
 	ok(w.map.id == a[1], "map is open")
 	if a.size() > 2 and a[2] == "all":

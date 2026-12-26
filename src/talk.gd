@@ -34,6 +34,7 @@ static func data(f: String) -> Dictionary:
 	if not _d.has(f): _d[f] = JSON.parse_string(FileAccess.get_file_as_string("res://data/text/%s.json" % f))
 	return _d[f]
 static var _d := {}
+static var unbuilt: Array = []         # steps met that no code knows: a fault in every test (bot.gd)
 
 func with(id: String) -> void:
 	## the player speaks to somebody or reads something
@@ -177,4 +178,6 @@ func one(s: Array) -> void:
 		"jingle": if not skip: Snd.jingle(s[1])
 		"sfx": if not skip: Snd.sfx(s[1])
 		"shop": await shop.open(s[1], float(s[2]) if s.size() > 2 else 1.0)
-		_: push_error("step not built yet: %s" % str(s).left(80))
+		_:
+			unbuilt.append(str(s).left(80))
+			push_error("step not built yet: %s" % str(s).left(80))

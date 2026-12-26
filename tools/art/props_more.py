@@ -410,6 +410,68 @@ def town_gate(k):
     return im
 
 
+def town_gate_side(k, end):
+    """the same gate in a wall that runs up the screen, walked through left and right: end 'n' = the far post (28x40, foot 36), 's' = the near one (28x64, foot 50).
+    Seen from there a leaf shows only its upper edge; open: the far leaf stands square to the wall and shows its face, the near one is folded back along it"""
+    n = end == 'n'; im = Canvas(28, 40 if n else 64); top = 2 if n else 16
+    def edge(x, y0, y1):                                                             # a leaf from above: plank ends, straps bent over the edge
+        im.rect(x, y0, 7, y1 - y0, INK)
+        for y in range(y0, y1):
+            i = (y - y0) % 5; im.rect(x + 1, y, 5, 1, WD[2] if i == 4 else WD[4]); im.put(x + 1, y, WD[3] if i == 4 else WD[5]); im.put(x + 5, y, WD[1] if i == 4 else WD[3])
+    def strap(x, y):
+        im.rect(x - 1, y - 1, 9, 5, INK); im.rect(x, y, 7, 3, IR[2]); im.rect(x, y, 7, 1, IR[4]); im.put(x + 1, y + 1, IR[5])
+    if k == 'open' and n:                                                            # full face, hinged on the post
+        im.rect(1, 10, 17, 25, INK)
+        for i in range(3): im.rect(2 + i * 5, 11, 5, 23, WD[3]); im.rect(2 + i * 5, 11, 1, 23, WD[4]); im.rect(6 + i * 5, 11, 1, 23, WD[1])
+        im.rect(2, 11, 15, 1, WD[5])
+        for y in (14, 28): im.rect(2, y, 15, 3, IR[2]); im.rect(2, y, 15, 1, IR[4]); im.put(4, y + 1, IR[5]); im.put(9, y + 1, IR[5]); im.put(14, y + 1, IR[5])
+    if k == 'open' and not n:                                                        # folded back: upper edge, then its narrow end
+        edge(11, 24, 40); im.rect(11, 23, 7, 1, INK); im.rect(11, 39, 7, 25, INK); im.rect(12, 40, 5, 23, WD[2]); im.rect(12, 40, 1, 23, WD[3]); im.rect(16, 40, 1, 23, WD[1]); im.rect(12, 40, 5, 1, WD[4])
+        for y in (43, 57): im.rect(12, y, 5, 3, IR[2]); im.rect(12, y, 5, 1, IR[4])
+    x = 18
+    im.rect(x, top, 8, 35, INK); im.rect(x + 1, top + 1, 6, 33, GY[3]); im.rect(x + 1, top + 1, 6, 2, GY[5]); im.rect(x + 6, top + 3, 1, 31, GY[1])
+    for y in (9, 17, 25): im.rect(x + 1, top + y, 6, 1, GY[1])
+    if k == 'shut' and n: edge(x, 13, 38); im.rect(x, 12, 7, 1, INK); strap(x, 17)
+    if k == 'shut' and not n:
+        q = Canvas(28, 64); q.blit(im, 0, 0); im.a[:] = 0
+        edge(x, 3, 20); strap(x, 11); im.blit(q, 0, 0)
+        im.rect(x - 1, 0, 9, 6, INK); im.rect(x, 1, 7, 4, WD[5]); im.rect(x, 4, 7, 1, WD[3]); im.rect(x + 2, 1, 3, 4, IR[3]); im.rect(x + 2, 1, 3, 1, IR[5])     # the bar where the leaves meet
+    return im
+
+
+def cape_far():
+    """Lantern Cape far out at sea, 56x30, waterline at y 26: a headland in the haze, so no dark outline; its light is `cape_light`"""
+    im = Canvas(56, 30); D, M, L, T = '#48708c', '#5c86a0', '#7ca4b8', '#c8dce4'
+    top = [24, 23, 23, 22, 21, 21, 20, 19, 19, 18, 18, 17, 17, 16, 16, 15, 15, 15, 14, 14, 13, 13, 13, 12, 12, 12, 12, 12, 13, 13, 14, 17, 18, 20, 20, 21, 23, 23, 24, 25]
+    for i, t in enumerate(top):
+        x = i + 7; im.rect(x, t, 1, 26 - t, M); im.put(x, t, L)
+        if i > 24: im.rect(x, t + 1, 1, 25 - t, D)
+    for x, y, h in ((13, 22, 4), (18, 20, 6), (19, 19, 3), (24, 18, 5), (25, 21, 5), (29, 16, 6), (30, 19, 7)): im.rect(x, y, 1, h, D)     # clefts
+    for x, y, h in ((15, 21, 3), (21, 19, 4), (27, 17, 5), (32, 15, 4), (37, 17, 3), (40, 21, 2)): im.rect(x, y, 1, h, L if x < 33 else M)
+    im.rect(24, 11, 5, 5, M); im.rect(23, 11, 7, 1, D); im.rect(24, 10, 5, 1, D); im.rect(27, 8, 1, 2, D); im.rect(24, 12, 1, 3, L)                     # the keeper's cottage
+    im.rect(31, 5, 5, 8, T); im.rect(35, 5, 1, 8, L); im.rect(34, 6, 1, 7, L); im.rect(30, 12, 7, 1, M)              # the tower
+    im.rect(30, 4, 7, 1, D); im.rect(31, 1, 5, 3, D); im.rect(32, 0, 3, 1, D)                                        # gallery, lantern room, roof
+    for x, y, n in ((4, 26, 6), (12, 26, 9), (24, 26, 12), (39, 26, 9), (9, 27, 5), (20, 27, 8), (36, 27, 7)): im.rect(x, y, n, 1, '#a8d8f0')   # surf
+    return im
+
+
+def cape_light(k):
+    """the light on it and its path on the water, 56x56 on the same origin; k 0..7: slowly up and down"""
+    im = Canvas(56, 56); A, B, C, E = '#fff8d8', '#ffd870', '#f0a040', '#c87838'
+    n = (0, 1, 2, 3, 3, 2, 3, 1)[k]; x, y = 33, 2
+    im.rect(x - 1, y - 1, 3, 3, B); im.rect(x, y - 1, 1, 3, A)
+    if n: im.rect(x - 1, y, 3, 1, A)
+    if n > 1: im.rect(x - 2, y - 1, 1, 3, C); im.rect(x + 2, y - 1, 1, 3, C); im.rect(x - 4, y, 2, 1, B); im.rect(x + 3, y, 2, 1, B)
+    if n > 2: im.rect(x - 7, y, 2, 1, C); im.rect(x + 6, y, 2, 1, C); im.rect(x - 1, y - 1, 3, 3, A)
+    w = (3, 5, 4, 7, 5, 6, 3, 5, 3, 1)                                                                               # strokes, further apart the nearer they come
+    for i, b in enumerate(w):
+        if i > 5 + n + (n > 1): break
+        yy = 28 + i * 2 + i * i // 12; d = (0, 1, -1, 1, 0, -1, 1, 0, -1, 0)[(i + k) % 10]; b = max(1, b + n - 2)
+        im.rect(x - b // 2 + d, yy, b, 1, (E, C, B, B)[n] if i < 6 else (E, E, C, C)[n])
+        if n > 1 and i < 5 and b > 3: im.rect(x + d, yy, 1 + n % 2, 1, A if n > 2 else B)
+    return im
+
+
 def gate_bench():
     """one leaf of the gate laid over two stones: Garrick's bench"""
     im = Canvas(32, 20)
@@ -1620,6 +1682,15 @@ _IC = {
     # the log book: blue leather, brass corners and clasp, a bell on the cover
     'ismere_log': ('..kkkkkkkkkkkk..', '.knOObbbbbbOOnk.', '.knOBBBbbbbboOk.', '.knBBBbOobbbbbk.', '.knBBbOOoobbbbk.', '.knBbbOOoobbkkkk', '.knBbbOOoobkOOok', '.knBbOOOooobkook',
                    '.knBbbbkkbbbkkkk', '.knbbbbbbbbbbbk.', '.knobbbbbbbbook.', '.knoobbbbbboonk.', '.kCkkkkkkkkkkkk.', '.kCCCCCCCCCCck..', '.kkcccccccccck..', '..kkkkkkkkkkkk..'),
+    # a round bun: shiny sugar top, five currants, pale crumb under the crust
+    'bun': ('................', '................', '.....kkkkkk.....', '...kkTTTTTTkk...', '..kTTCCTTTTTtk..', '.kTTCWCTkTTTttk.', '.kTkCCTTTTTkttk.', 'kTTTTTTTTTTTtttk',
+           'kTTTTkTTTkTTtttk', 'kTTTTTTTTTTtttdk', 'kttTTTTTTTtttddk', 'kdttttttttttdddk', '.kcCCCCCCCCCcck.', '..kccccccccckk..', '...kkkkkkkkk....', '................'),
+    # eel pie in its dish: crimped rim, a slit, the eel looking out of the crust
+    'pie': ('................', '.....kkkk.......', '....kGGGgk......', '...kGWkGggk.....', '...kGGGGggk.....', '....kkkkGgkkk...', '..kkTTTkGgkTTkk.', '.kTTCCTkGgkTTTtk',
+           '.kTCTTTTkkTTdTtk', 'kOTTTdTTTTTdTTtk', 'kOoOTTdTTTTTTOok', '.kkOoOOoOOoOookk', '.kWkkkkkkkkkkbk.', '..kBWWBBBBbbnk..', '...kkBBbbbnkk...', '.....kkkkkk.....'),
+    # a creased sheet, scrawl in lines of uneven length, a shard drawn in the corner, a grease spot from the pie
+    'dorrit_list': ('...kkkkkkkkkk...', '..kCWWWWWWWCkk..', '..kWppWpWppWcCk.', '..kWWWWWWWWWkkk.', '..kWpWpppWWWCck.', '..kWWWWWWWWWWck.', '..kCppWppWpWWck.', '..kWWWWWWWWWWck.',
+                   '..kWpppWWWBBWck.', '..kWWWWWWBBbWck.', '.kkWppWpWBbbWck.', '.kWWWWWWWWbWCck.', '.kCWTTWWWWWWCck.', '.kcCTTCCCCCCcck.', '..kkkkkkkkkkkk..', '................'),
 }
 
 
@@ -1650,7 +1721,8 @@ def build():
     S('bunting', 16, 1, wave=(5, [bunting(f) for f in range(4)]), still=bunting(None))
     sw = [0, .12, .2, .12, 0, -.12, -.2, -.12]
     S('harbour_bell', 24, 52, idle=harbour_bell(), swing=(10, [harbour_bell(v) for v in sw]), split=harbour_bell(split=True), empty=harbour_bell(empty=True))
-    S('town_gate', 24, 36, shut=town_gate('shut'), open=town_gate('open'), gone=town_gate('gone')); S('gate_bench', 16, 17, idle=gate_bench())
+    S('town_gate', 24, 36, shut=town_gate('shut'), open=town_gate('open'), gone=town_gate('gone')); [S('town_gate_side_' + e, 22, 36 if e == 'n' else 50, **{k: town_gate_side(k, e) for k in ('shut', 'open', 'gone')}) for e in 'ns']; S('cape_far', 28, 26, idle=cape_far()); S('cape_light', 28, 26, idle=(3, [cape_light(k) for k in range(8)]))
+    S('gate_bench', 16, 17, idle=gate_bench())
     S('well_lid', 14, 8, idle=well_lid()); S('stools_stacked', 8, 23, idle=stools_stacked()); S('boots', 8, 12, pair=boots('pair'), one=boots('one'))
     S('burnt_letter', 7, 9, idle=burnt_letter()); S('toy_boat', 9, 17, idle=toy_boat(), water=(3, [toy_boat(f) for f in range(4)]))
     S('hen', 9, 16, idle=hen('idle'), walk=(8, [hen('walk', f) for f in range(4)]), peck=(5, [hen('peck', 0), hen('peck', 1)]), sit=hen('sit'))

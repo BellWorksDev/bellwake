@@ -69,6 +69,32 @@ func play() -> void:
 	ok(sh.goods.size() == 4, "no list for sale before act 8")
 	await row(""); await press("a"); await wait(6); await out()
 	ok(m.hold == 0, "Leave leaves")
+	Game.put("tin"); Game.put("tin_2"); Game.s.brass = 100; Game.s.hp = Game.s.max
+	await enter()
+	await row("bun"); await press("a"); await wait(40)
+	ok(bx.opts == ["In the tin", "Not now"], "full, but there is room in the tin")
+	await press("a"); await wait(4)
+	ok(Game.s.tin == ["bun"] and int(Game.s.brass) == 94, "the bun is in the tin")
+	await list()
+	Game.s.hp = 3
+	await row("pie"); await press("a"); await wait(40)
+	ok(bx.opts.size() == 3, "hungry: eat it, keep it or leave it")
+	await pic("tin")
+	await press("down"); await wait(4); await press("a"); await wait(4)
+	ok(Game.s.tin == ["bun", "pie"] and int(Game.s.hp) == 3, "the pie is kept")
+	await list(); await press("a"); await wait(40)
+	ok(bx.opts == ["Buy it", "Not now"], "the tin is full: eaten here")
+	await press("b"); await wait(12); await press("b"); await wait(6); await out()
+	ok(Game.eat("pie") and int(Game.s.hp) == mini(19, Game.s.max) and Game.s.tin == ["bun"], "the pie out of the tin")
+	Game.s.hp = Game.s.max
+	ok(not Game.eat("bun") and Game.s.tin.size() == 1, "nothing eaten when full")
+	for k: String in ["osk_taken", "osk_awake", "cave_done", "clapper_lost", "bell_hung"]: Game.put(k)
+	Game.s.act = 20; Game.s.brass = 100
+	await enter()
+	ok(sh.on and sh.goods.size() >= 4, "after the ending the shop opens too")
+	await pic("act20")
+	await press("b"); await wait(6); await out()
+	Game.s.act = 1
 	m.talk.steps([["shop", "dorrit", 0.5]])
 	await wait(14)
 	ok(sh.price(sh.goods[0]) == 3 and sh.price(sh.goods[1]) == 8, "half price, rounded up")

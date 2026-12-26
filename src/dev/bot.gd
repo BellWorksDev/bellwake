@@ -19,6 +19,7 @@ func _ready() -> void:
 	m.speed = 10
 	await get_tree().process_frame
 	await play()
+	ok(Talk.unbuilt.is_empty(), "every step met is built %s" % [Talk.unbuilt])
 	print("%d checks, bad %d, %d ticks" % [n, bad, m.t])
 	get_tree().quit(1 if bad else 0)
 
