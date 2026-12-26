@@ -1,0 +1,312 @@
+// People who turn up again and again. All entries of one person stay here, the newest act on top.
+
+## talk tamsin name=Tamsin sheet=tamsin portrait=p_tamsin voice=text_b hushed="act>=16" here="act<=3 | tamsin_joined"
+? keep:pipe !given:pipe act>=16
+: Tamsin is grey, with one hand out. You put the pipe in it, the bitten end toward her.
+> call memory_pipe
+: The fingers close. She looks no less cross. But it's a different sort of cross.
+> return pipe
+> give brass 120
+? act>=16
+: Tamsin stands across the wood road, feet apart, arms folded. She has made him walk around her.
+again
+cob: She'd have heard him coming. She stayed anyway.
+? keep:pipe !given:pipe tamsin_joined
+self shut: Where did you get that?
+> wait 30
+self: Dad's. He bit the end when he was thinking. Look. There's his tooth.
+> call memory_pipe
+self sad: So that's where he was going. He told us it was *work*.
+> return pipe
+> give brass 120
+self: Thank you. Now turn round a minute. There's smoke in my eye.
+? act>=14 post>=3
+self happy: I took her the kettle back. She won't have it. We've had a row about it. It was *lovely*.
+again
+self: Dad's lot used to go up there for the kites. I might. To check the snares. On the *moor*.
+? act>=14
+self: One day awake, and Wren's up that ladder. I shouted at him. I'd missed that.
+? act>=10
+self: They're all grey in there. So I do the rounds. Wood in, snares up, doors shut. Say good night.
+self sad: Forty doors. I never knew all their names, before. I do now.
+again
+self: Go on. Somebody has to ring, and somebody has to shut the doors.
+? tamsin_joined post>=3 !tamsin_letter
+self shut: I heard you. At the box. You read it out.
+> wait 30
+self sad: I don't even *like* her tea. ... I'm keeping that kettle hot until she comes to complain.
+> set tamsin_letter
+? tamsin_joined
+self: I asked those two about the voices. There's a *form* for it. The last line says "Shelf".
+self angry: In a house, they said. A quiet one. They weren't allowed to know where.
+again
+self: I let them go. I kept their boots.
+? met_tamsin
+self: I said go home. Is that home? No. That's a tree.
+again
+self: If you see my brother, tell him supper's at six, and I know about the ladder.
+?
+> call tamsin_meet
+
+## scene memory_pipe
+> music "" 1
+> tint memory 60
+: A big man on a crowded deck, turning a cold pipe over in his hands. He has a parcel under his arm.
+: "Snares?" asks the boy beside him. "Fiddle," says the man. "My girl hums when she thinks I can't hear."
+: "I told them it was work," he says, and he laughs so hard that he has to sit down.
+> wait 60
+> tint none 60
+> music map
+
+## talk wren name=Wren sheet=wren portrait=p_wren voice=text_a hushed="act>=16 | wren_grey act<=13" here="wren_path | wren_grey"
+? act>=16
+: Wren is grey again. This time he was waving.
+again
+nell sad: Put your arm down, Wren. I know the way.
+? act>=14 !nest_open
+self: My arm hurts. Have I been pointing all *night*?
+nell: A bit longer. It worked, Wren. I got out.
+self happy: Best pointing anyone's ever done, then!
+self: You need a prize. Wait there. Don't look in my box.
+> give ribbon wren
+> set nest_open
+> set wren_list
+self: It was in THINGS THAT ARE MINE. I've crossed it out. So it's the law.
+? act>=14 !wren_list
+self: I pointed so hard my arm's gone to sleep. Did you get out?
+nell happy: I got out. And I've got something of yours. Only till you were back, I said.
+: You hold out the ribbon. Wren looks at it for some time. Then he puts his hands in his pockets.
+self: Can't. I've done a new list. THINGS THAT ARE NELL'S. It's only got one thing on it.
+self shut: If you give it back, it's just a bit of paper with a title.
+> set wren_list
+nell: ... That's the law, then.
+? act>=14
+self: I'm not pointing any more. I'm *resting* it. Tamsin says I can point again on Sunday.
+again
+self: Is the crab about? I've got a beetle who wants to meet him.
+? wren_grey
+: Wren points the way. His face is turned a little to one side, as if he were listening for you.
+again
+nell: I got out, Wren. You can put your arm down.
+: He doesn't put his arm down.
+? rootbell_open
+self happy: I'm pointing! See? This is me, pointing! *Go!*
+?
+self: Go on, crab! {r}, and in he goes! Left, then left, then the wooden thing!
+again
+self: He won't get stuck. I put a beetle in there once, and *it* was fine.
+
+// Hesper Quill: awake in act 4 and the start of 5, grey till the five bells ring (act 14), grey again from 16
+## talk hesper name=Hesper sheet=hesper portrait=p_hesper voice=text_b hushed="act>=16 | galewick_grey act<=13" here="galewick_seen"
+? keep:watch !given:watch act>=14 act<=15
+self: What's that you've got? It's ticking. It isn't? I could have sworn...
+> wait 30
+self shock: That's my handwriting. In the lid. I scratched that with a sail needle.
+> call memory_watch
+self sad: Ten past nine. He'd said he'd be home by nine. And he was never late, so I was *cross*.
+> return watch
+> give brass 50
+self: Twelve years I've been cross with him for ten minutes.
+? keep:watch !given:watch act>=16 | keep:watch !given:watch galewick_grey act<=13
+: Hesper's hand is half open. You lay the watch in it.
+> call memory_watch
+: Very slowly, the grey fingers close. Somewhere under them, something ticks. Once.
+> return watch
+> give brass 50
+? act>=16 | galewick_grey act<=13
+: Hesper stands between you and somebody who isn't there any more. Her arms are out.
+again
+nell: I'll finish it, Hesper. I'll come back and be rude to your door.
+? act>=14 post>=3
+self happy: The *fork*! Did I say it? Out loud? I thought I'd only got as far as the drawer!
+self: I could hear, you know. The whole time. Somebody took the post round for us.
+again
+self: Keep the kettle, I told that girl. She *shouted* at me. She's coming to supper.
+? act>=14
+self happy: Did I get it out? The drawer? The *fork*? I was so afraid that I'd only said it in my head!
+again
+self happy: Pick a kite. Pick two. I've weeks of wind to use up.
+? galeworks_done
+self: You *rang* her!
+? vergers_counted
+self: Up the rock, and mind the third step. The wind lanes shove you about. Shove back.
+self: Turn a vane, and you turn the wind. That's all milling is. The rest is flour.
+again
+self: Osk hung our clock bell. He'd a great iron fork in his bag. I touched it. He slapped my hand.
+self: "That's not for dinner," he said. "That's for the *sea*." I still wonder.
+? flown
+self: Now, that key. It was in my other apron.
+> call vergers_count
+? met_hesper
+self: Fly first, bells after. Your kite's on the grass, by the post.
+again
+self: You can't *lose* at kites. You can only stop.
+?
+> call hesper_meet
+
+## scene memory_watch
+> music "" 1
+> tint memory 60
+: The rail of a ferry, at dusk. A thin man is holding a watch to his ear, and smiling.
+: "It gains," he tells the boy next to him. "Ten minutes a day. I've never mended it."
+: "My wife thinks I'm the only man on Carrow who comes home early."
+> wait 60
+> tint none 60
+> music map
+
+## talk crake name="Sexton Crake" sheet=crake portrait=p_crake voice=text_c here=never
+?
+self: Good afternoon.
+
+## talk verger1 name=Verger sheet=verger portrait=p_verger voice=text_c here=never
+?
+self: Politely, miss. Do stand still.
+
+## talk verger2 name=Verger sheet=verger portrait=p_verger voice=text_c here=never
+?
+self: There is a form for running away, miss. You haven't filled it in.
+
+// ---------------- Gaffer Wick and his twelve lamps ----------------
+// One lamp for each passenger of the Ismere. He says one piece of his confession for every two lamps; from the fourth on only after the log (act 8).
+
+## talk wick name="Gaffer Wick" sheet=wick portrait=p_wick voice=text_c hushed="wick_hushed"
+? wick_hushed lamps>=12 !wick_6
+: Gaffer Wick is grey. There is a paper in his hand, held out, as if he'd been about to post it.
+: *To the girl with the clapper. All twelve? Then there's one left, and it's mine to say.*
+: *I told nobody. I let them think the sea did it. It was easier to be sorry than to be useful.*
+: *Tell them who lit the lamps. No. Tell them who didn't speak. Then tell them who lit the lamps.*
+> give shard wick
+> set wick_6
+? wick_hushed
+: Gaffer Wick is grey, one hand up to shield a match. The match is still alight. It isn't getting any shorter.
+again
+cob sad: He's stood by a light his whole life. He'd want that noted.
+? !met_wick
+self: Evening. It's always evening, for a lamplighter. You're the lass who *rings*.
+self: Twelve lamps of mine have gone dead, about the island. My matches won't take.
+self: But hit one with a good Toll, close by, and I think she'd wake. Would you? As you pass?
+> set met_wick
+again
+self: No hurry. They're only lamps.
+? lamps>=2 !wick_1
+self: Two lit. That's company. I had a proper light once, you know. The big one, on *Lantern Cape*.
+self: Thirty years, and never out one night. You could've set your clock by me. Hesper did.
+> set wick_1
+? lamps>=4 wick_1 !wick_2
+self: Folk ask if it was out, the night the *Ismere* went down. They ask it kindly. That's worse.
+self angry: It was *lit*. It was trimmed and lit, and I was stood right beside it.
+self: ...I saw her, girl. I saw her windows.
+> set wick_2
+? lamps>=6 wick_2 !wick_3
+self: Here's a thing about lamps. On a clear night, a lamp shows you the rock.
+self sad: In fog, it shows you the *fog*. That's when you want a bell.
+> set wick_3
+? lamps>=8 act>=8 wick_3 !wick_4
+nell: Wick. I've read her log. *No bell from Carrow.*
+self shock: ...
+self sad: No. There wasn't. I stood and listened. I thought, they'll ring her any minute.
+self sad: I thought that for an *hour*.
+> set wick_4
+? lamps>=10 act>=8 wick_4 !wick_5
+self: It's a quarter of an hour from my door to the bell-house. I was quick, then. Ten minutes.
+nell: Why didn't you go?
+self sad: Bells weren't my job. That's all. That's the whole of it. I looked after my good bright light.
+cob sad: ...Nobody's laughing, old man. Go on lighting.
+> set wick_5
+? lamps>=12 act>=8 wick_5 !wick_6
+self: All twelve. You'll have seen the names. I scratched them there the winter after.
+self sad: I never told a soul that no bell rang. I let them blame the sea. Twelve years, I let them.
+nell sad: I can't forgive you for them, Wick. It isn't mine to give.
+self: No. I'd have thought less of you.
+nell: But I'll tell them. All of it. And I'll tell them you lit the lamps.
+self: *You* lit them. I only knew where they were.
+> give shard wick
+> set wick_6
+? act>=16
+self: She's burning well, the big light. I don't let her out of my sight. I've learned that much.
+? act>=14
+self happy: Hear that? Five bells, and every window lit! I could *retire*!
+? act>=12
+self: Up in the snow, look for the cairns. And don't trust a reflection that's *late*.
+? act>=10
+self: Kiln Ridge has a gong for a gate. It won't mind your knocking. It's what it's *for*.
+? act>=8
+self: Deep water's no wall to you now. Try the coves. There's doors nobody's left to shut.
+? act>=6
+self: Tide's a door, on the Strand. You want something of Osk's to knock with.
+? act>=4
+self: There's a ravine on the moor road. Look for a post on the far side. There's always a post.
+?
+self: Wood's a maze, to them that look at the paths. Listen, and look at the *birds*.
+
+## talk lamp_1
+? lit_1
+: *Tobin, six.* It is a small lamp, set low. A six-year-old could see over it.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Tobin, six.*
+
+## talk lamp_2
+? lit_2
+: *Nat Reed.* The flame leans a little toward the wood, like a man listening.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Nat Reed.*
+
+## talk lamp_3
+? lit_3
+: *Ferdy Quill.* It burns a shade too fast. It would.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Ferdy Quill.*
+
+## talk lamp_4
+? lit_4
+: *Bettany Sedge.* Something about it smells of onions. That can't be right. It does, though.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Bettany Sedge.*
+
+## talk lamp_5
+? lit_5
+: *Ada Linnet.* A straight, clear, sensible flame. You stand up straighter.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Ada Linnet.*
+
+## talk lamp_6
+? lit_6
+: *Biscuit. Good dog.* A good lamp. Yes, it is. *Yes*, it is.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Biscuit. Good dog.*
+
+## talk lamp_7
+? lit_7
+: *Abel Rook.* It lights the road both ways, there and back.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Abel Rook.*
+
+## talk lamp_8
+? lit_8
+: *Jory, deckhand.* The flame bobs, as if there were a deck beneath it.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Jory, deckhand.*
+
+## talk lamp_9
+? lit_9
+: *Lise Dunnock.* A fine gold ring of light falls on the ground, just big enough for two.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Lise Dunnock.*
+
+## talk lamp_10
+? lit_10
+: *Milo.* It flickers, stops, and flickers again. It is playing hide and seek.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Milo.*
+
+## talk lamp_11
+? lit_11
+: *Ansa Frost.* A small blue flame. It looks cold, and it isn't.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Ansa Frost.*
+
+## talk lamp_12
+? lit_12
+: *Pernel.* It burns without a sound, in all that fog. Somebody has left a flower here. It is fresh.
+?
+: A dead iron lamp. Words are scratched on the base, by someone who took care: *Pernel.*

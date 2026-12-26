@@ -41,3 +41,31 @@ func frame_t(n: String, a: String, t: float) -> Rect2:
 func draw(ci: CanvasItem, n: String, a: String, i: int, p: Vector2, mod := Color.WHITE) -> void:
 	var r := frame(n, a, i)
 	ci.draw_texture_rect_region(tex(n), Rect2(p - Vector2(S[n].ox, S[n].oy), r.size), r, mod)
+
+# --- words: the pixel font, drawn from inside a node's _draw
+
+var _f := {}
+
+func font() -> Dictionary:
+	if _f.is_empty(): _f = JSON.parse_string(FileAccess.get_file_as_string("res://art/font.json"))
+	return _f
+
+func width(t: String) -> int:
+	var n := 0
+	for c in t: n += 4 if c == " " else int(font().g.get(c, font().g["?"])[1]) + 1
+	return maxi(n - 1, 0)
+
+func text(ci: CanvasItem, at: Vector2, t: String, c := Color.WHITE, sh := Color(0.09, 0.08, 0.17)) -> void:
+	## at = top left; sh = shadow (transparent for none)
+	var f := font()
+	if not _tex.has("_font"): _tex["_font"] = load("res://art/font.png")
+	for k in 2:
+		if k == 0 and sh.a == 0: continue
+		var x := at.x
+		for ch in t:
+			if ch == " ": x += 4; continue
+			var g: Array = f.g.get(ch, f.g["?"])
+			var src := Rect2(int(g[0]) % int(f.cols) * f.cw, int(g[0]) / int(f.cols) * f.ch, g[1], f.ch)
+			for o: Vector2 in ([Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)] if k == 0 else [Vector2.ZERO]):
+				ci.draw_texture_rect_region(_tex["_font"], Rect2(Vector2(x, at.y) + o, src.size), src, sh if k == 0 else c)
+			x += int(g[1]) + 1

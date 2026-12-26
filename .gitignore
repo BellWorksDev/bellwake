@@ -27,6 +27,7 @@ CLAUDE.md
 docs/
 tools/handoff.py
 tools/g.py
+tools/history.py
 
 # Leftovers
 __pycache__/

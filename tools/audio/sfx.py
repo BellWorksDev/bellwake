@@ -201,7 +201,11 @@ def toll_big():
 
 @fx(LOW)
 def hop():
-    return osc('sq25', (300, 720), .11) * env(.11, .002, .07) * .7 + nz(.11, (900, 2600), 1.2, seed='hop') * swell(.11, .3) * .4
+    # the quick ground dash: a scuff of the foot, then low air rushing past. No tone, or it reads as a jump; lower than
+    # the swings, or it reads as the clapper
+    air = nz(.16, [(0, 1150), (.045, 1250), (.16, 420)], 1.7, 'lp', seed='hop') * swell(.16, .3, 1.1)
+    scuff = nz(.04, (2700, 1200), .9, seed='scuff') * env(.04, .001, .014)
+    return mix(scuff * .8, thump(140, 80, .035, .01) * .25, air)
 
 
 @fx(LOW)

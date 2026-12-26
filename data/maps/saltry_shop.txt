@@ -1,0 +1,49 @@
+// Dorrit's shop. She stands behind the counter whenever she is not down at the harbour (the evening of the bell, the feast of act 14);
+// then a card lies on the counter. The counter is one pixel too deep to talk across, so a sign on it, without a picture, starts her talk.
+@map saltry_shop unit=20x12 theme=house music=saltry title="Dorrit's shop"
+@room shop at=0,0
+####################
+####################
+##................##
+##................##
+##................##
+##................##
+##................##
+##.......,,,,.....##
+##.......,,,,.....##
+##.......,,,,.....##
+##................##
+#########:##########
++ 9,11 door saltry/shop id=door dir=d
++ 9,9 start dir=u
+// behind the counter; the way round it is on the right
++ 3,2 prop shelf anim=jars
++ 6,2 prop shelf anim=books
++ 9,2 prop shelf anim=jars
++ 6,2 sign shop_shelf look=none
++ 2,5 prop counter
++ 3,5 prop counter
++ 4,5 prop counter
++ 5,5 prop counter
++ 6,5 prop counter
++ 7,5 prop counter
++ 8,5 prop counter
++ 9,5 prop counter
++ 6,4 npc dorrit id=dorrit dir=d if="!cave_done | osk_taken act<14"
++ 6,5 sign dorrit look=none if="!cave_done | osk_taken act<14"
++ 6,5 sign shop_card look=none if="cave_done !osk_taken | act>=14"
++ 3,5 sign shop_round look=none
+// the store: what came off the cart
++ 14,2 prop crate
++ 15,2 prop crate anim=iron
++ 16,2 prop barrel
++ 17,2 prop barrel
++ 17,3 prop crate
++ 15,2 sign shop_crate look=none
++ 15,7 prop table anim=idle
++ 15,7 prop flowers anim=red over=1 solid=0 if="!saltry_hushed"
++ 13,7 prop stool
++ 2,9 pot
++ 2,10 pot
++ 3,10 pot
++ 17,10 prop barrel

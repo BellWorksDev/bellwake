@@ -1,0 +1,70 @@
+// The Dry Oar, Tolly's inn. On the left the common room, through the gap in the wall the beds.
+// Tolly is indoors from the evening of the bell on (osk_taken) until the feast of act 14; before and after he stands outside in saltry.txt, and
+// a card lies on the counter. A sign without a picture on the counter starts his talk (see saltry_shop.txt).
+// Small stories: Mr. Dabb, who came for the sea bathing and sleeps until the sea is back (act 7); the mug; the pot whose lid is on the dry well.
+@map saltry_inn unit=20x12 theme=house music=saltry title="The Dry Oar"
+@room inn at=0,0 size=2x1
+########################################
+########################################
+##..................##................##
+##..................##................##
+##..................##................##
+##..................##................##
+##....................................##
+##.......,,,,.........................##
+##.......,,,,.......##................##
+##.......,,,,.......##................##
+##..................##................##
+#########:##############################
++ 9,11 door saltry/inn id=door dir=d
++ 9,9 start dir=u
+// counter in the corner; the way round it is on the right
++ 3,2 prop shelf anim=jars
++ 5,2 prop barrel
++ 6,2 prop barrel
++ 2,5 prop counter
++ 3,5 prop counter
++ 4,5 prop counter
++ 5,5 prop counter
++ 6,5 prop counter
++ 5,4 npc innkeep id=innkeep dir=d if="osk_taken act<14"
++ 5,5 sign innkeep look=none if="osk_taken act<14"
++ 5,5 sign inn_card look=none if="!osk_taken | act>=14"
++ 3,5 prop log_book anim=open over=1 solid=0 off=0,-6
++ 3,5 sign inn_book look=none
+// stove, and the best table with the whole room in view
++ 11,2 prop stove
++ 11,2 sign inn_fire look=none
++ 13,2 prop stool
++ 16,4 prop table anim=idle if="act<9 | saltry_hushed"
++ 16,4 prop table anim=book if="act>=9 act<14"
++ 16,4 prop table anim=food if="act>=14 !saltry_hushed"
++ 16,4 sign inn_table look=none
++ 14,4 prop stool
++ 18,4 prop stool
++ 4,8 prop table anim=food if="!saltry_hushed"
++ 4,8 prop table anim=idle if="saltry_hushed"
++ 6,8 prop stool
++ 2,8 prop stool
++ 18,9 prop lamp anim=lit if="!saltry_hushed"
++ 18,9 prop lamp anim=off if="saltry_hushed"
++ 2,10 pot
++ 3,10 pot
+// the beds: Mr. Dabb's is the first, the bath stands in the far corner
++ 24,3 prop bed anim=blue
++ 24,3 sign inn_bather look=none
++ 24,3 prop blanket over=1 solid=0 off=0,-6 if="act<7"
++ 28,3 prop bed anim=green
++ 28,3 sign inn_bed look=none
++ 32,3 prop bed anim=red
++ 32,3 sign inn_bed look=none
++ 26,3 prop stool
++ 30,3 prop stool
++ 29,8 prop rug anim=blue solid=0
++ 36,3 prop barrel
++ 36,3 sign inn_bath look=none
++ 36,3 prop blanket over=1 solid=0 off=0,-10 if="act>=14"
++ 36,9 prop lamp anim=lit if="!saltry_hushed"
++ 36,9 prop lamp anim=off if="saltry_hushed"
++ 22,10 pot
++ 23,10 pot

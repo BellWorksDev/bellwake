@@ -1,0 +1,570 @@
+// Acts 4 and 5: Moorfoot, Highmoor, Galewick, the Galeworks
+
+// ---------------- scenes: the way there ----------------
+
+## scene moor_ravine
+> cam ravine_post 60
+> wait 40
+: The bridge is gone. On the far side, one old post still stands, leaning out over nothing.
+> cam nell 40
+cob: No.
+nell: Tamsin said there's a post.
+cob: There's a post. There's also a *drop*. She was very brief about the drop.
+> set ravine_seen
+
+## scene galewick_arrive
+> cam galewick_field 90
+> wait 60
+: Kites. Forty, fifty of them, red and yellow and blue, all leaning on the same wind.
+> cam nell 40
+cob happy: Colours! Nell, somebody's kept the *colours*!
+nell happy: Listen.
+cob: To what?
+nell: Children.
+> set galewick_seen
+
+## scene hesper_meet
+> face hesper nell
+hesper happy: Don't let go of that string! ... There isn't one? Then what's holding you up?
+hesper: Hesper Quill. Miller, kite-maker and judge of this festival. Nobody stopped me.
+hesper: You're the one who woke Thornwick! The wind smelt of *leaves*. I cried in the soup.
+nell: I'm looking for the second bell.
+hesper: *Tall Agnes.* Top of the Galeworks, up on the rock. The wind used to ring her.
+hesper sad: Then the vanes jammed. Now it goes round in there like a dog that's lost its bed.
+hesper: I've the key. But it's festival day. Nobody goes up until they've flown.
+cob: She means a kite, Nell. I do hope that she means a kite.
+> set met_hesper
+
+## scene festival_fly
+> music festival
+> face nell u
+hesper: Every kite carries a name. Somebody you'd like the wind to look for. Who's yours?
+ask hesper: Who shall I write on it?
+- Osk.
+  hesper: Osk Harrow! He hung our clock bell. Told me it was flat. It was, too.
+- Wren.
+  hesper: Small name. That'll fly well. Small names go highest.
+- I don't know their name.
+  hesper sad: ... No. Some of us don't. Then we'll leave it blank, and the wind can fill it in.
+> sfx kite_flutter
+> anim nell ring
+> cam kite_sky 90
+> wait 90
+: It goes up as if it had been waiting for years.
+> cam nell 60
+> anim nell ""
+hesper happy: There! That's you flown. That makes you Galewick, for a day. Now, about that key...
+> set flown
+
+## scene vergers_count
+> music hush 0
+> sfx door_shut
+> cam galewick_gate 60
+> show crake galewick_gate
+> show verger1 gate_left
+> show verger2 gate_right
+> wait 60
+: Three grey coats at the gate. One of them is holding a very neat book.
+> go crake field_middle slow
+crake: Good afternoon. Please don't get up. I am Sexton Crake, of the Hollow Vergers.
+crake: We are here to count the voices. You need only speak, one at a time.
+> cam hesper 30
+hesper angry: It's a kite festival. We're all speaking at once. That's how you can tell.
+crake: So I hear. That is sixty-one. Sixty-two, with you. Thank you.
+> cam crake 30
+> wait 30
+: He writes it down. He blots it. He turns to a new page.
+crake: And you will be the girl with the clapper. I was told to look for a red coat.
+crake: I am not here to stop you, miss. He wishes to do that himself.
+nell: Where's Osk's voice?
+crake: On the second button. It is quite safe. He is most particular about his coat.
+> wait 30
+crake: The rule is this. One bell more, and the count is *collected*. Good afternoon.
+> go crake galewick_gate slow
+> hide crake
+> hide verger1
+> hide verger2
+> music festival
+> cam nell 40
+> wait 40
+hesper: Collected. Like *eggs*.
+ask hesper: He means us, if you ring her. All of us.
+- Then I won't ring her.
+  hesper: And we'll be grey by spring anyway, only slower. I've seen the *sheep*.
+- I'm sorry.
+  hesper: Don't you be sorry. You didn't bring a book to a kite festival.
+hesper: I asked them all last night. We had a show of hands. Granny Toller put up both.
+hesper happy: We want to hear her. Once, properly, all of us. Here. It sticks, so be rude to it.
+> give thing key_galeworks
+> set vergers_counted
+> set galeworks_open
+> act 5
+cob sad: Nell? They *voted*.
+
+// ---------------- scenes: the Galeworks ----------------
+
+## scene galeworks_enter
+> music dungeon2
+> card "The Galeworks" "Tall Agnes waits for wind"
+cob: It's *breathing*. Nell, the building is breathing.
+nell: It's only wind.
+cob: That's all breathing is.
+
+## scene galeworks_bellows
+cob: Handles. A nozzle. It looks like something that plays at weddings.
+: The *Bellows* blow a gust the way you're facing. It turns vanes, puts out embers and pushes what floats.
+: Use them at the very edge of a gap, and the kick throws you across. Two tiles, no more.
+cob shock: Throws *us*. She means it throws *us*.
+
+## scene boss_anvilhead_start
+> cam boss 40
+> sfx clang
+> wait 40
+cob: Somebody's left an anvil out.
+> shake 2 20
+cob shock: Somebody's left an anvil out, and it has *feet*!
+> cam nell 30
+
+## scene boss_anvilhead_end
+> wait 40
+: It sits down, quite gently. Out of it comes the smell of hot iron, and a man whistling two notes, over and over.
+cob: He never could remember the third. It'll have driven his wife mad.
+nell: She'd give anything for it now.
+
+## scene boss_gallowind_start
+> music "" 1
+> cam boss 60
+> sfx wind_gust
+> wait 60
+: Torn sails, snapped spars, a mile of string. Every kite that was ever lost up here has been sewn into one.
+: Each scrap has a name on it. *Nat. Bettany. Ferdy. Ferdy. Ferdy.*
+cob sad: They're all people somebody asked the wind to look for.
+nell: And it never found them.
+cob: No. So it kept the kites.
+> cam nell 40
+
+## scene boss_gallowind_end
+> wait 60
+: The string runs out of it, yard after yard. Four hundred small sails go out by the high window, one at a time.
+> sfx kite_flutter
+> cam agnes 60
+: Behind them hangs a tall thin bell. Round her lip: *Tall Agnes. For the ones who went a long way up.*
+> cam nell 40
+
+## scene galeworks_ring
+> music "" 1
+> go nell bell_spot slow
+> wait 30
+cob: You remember what the man in the grey coat said.
+nell: Yes.
+cob: And they put their hands up.
+nell: Yes.
+> wait 40
+cob: Then hit her so they'll *hear* it.
+> anim nell ring
+> flash 20
+> sfx toll_big
+> shake 3 60
+> wait 100
+: Six mills groan, and shudder, and turn. Flour comes down over Galewick like the first snow of the year.
+> fx mills_turn
+> sfx cheer
+> jingle j_bossclear
+> wait 120
+> give brass 100
+> add bells 1
+> set bell_galeworks
+> card "Tall Agnes" "The second Tidebell rings"
+cob happy: They're shouting! I can hear them from *here*! Somebody's banging a pan!
+> set galeworks_done
+
+// ---------------- scenes: Galewick is hushed ----------------
+
+## scene galewick_hushed
+> music festival
+> cam galewick_field 60
+> sfx cheer
+> wait 40
+: The whole town is out in the flour, dancing. Granny Toller has hold of a miller in each hand.
+> cam nell 30
+> show hesper hesper_dance
+> go hesper nell_front fast
+hesper happy: You *rang* her! Did you hear it? It went right through my teeth! Ferdy always said...
+> wait 20
+> music "" 0
+> sfx wind_gust
+> wait 60
+: The wind stops.
+> cam galewick_gate 60
+> show vane galewick_gate
+> show crake gate_left
+> wait 60
+crake: Sixty-two, sir. I counted twice.
+vane: Thank you, Sexton. You may close the book.
+> music vane
+> go vane field_middle slow
+vane: Good evening. I did ask. I had it written out, and hung where everyone could read it.
+hesper angry: We read it. We made a kite of it. It flew *beautifully*.
+> wait 40
+vane: Yes. I saw. That was my best paper.
+> cam nell 30
+nell angry: They didn't ring it! I did! Take *mine*!
+> face vane nell
+vane: Yours? ... No. Not yet. I should like you to understand first. I find that people so seldom do.
+vane: Look how happy they are. And tomorrow somebody will fall from a ladder.
+vane: I can keep them just as they are. This very evening. You might thank me.
+> anim vane cast_u
+> sfx vane_magic
+> wait 40
+> sfx toll_big
+> flash white
+> fx town_grey
+> shake 3 60
+> music "" 0
+> wait 120
+> cam galewick_field 90
+: Forty kites hang in the air. They don't fall. There is no wind, and they don't fall.
+: Granny Toller is still holding both the millers.
+> cam nell 40
+> wait 40
+: Hesper is standing in front of you. She stepped there when he raised his hand.
+> cam hesper 30
+hesper sad: Ne... Nell. L... listen.
+> wait 30
+hesper sad: Osk's drawer. The fork.
+> wait 40
+> hush hesper
+> sfx shutter
+> wait 90
+nell sad: Hesper?
+> music sorrow 1
+> wait 60
+vane: What did she say?
+> wait 40
+nell angry: She said you're off key.
+> wait 40
+vane: How like a miller. Sexton, see that the young lady's things are looked through. Politely.
+> hide vane fade
+> music chase
+crake: You heard him, gentlemen. Politely, and at a run.
+> show verger1 gate_left
+> show verger2 gate_right
+cob shock: Nell! *Nell!* Cry later! *Legs* now!
+> set galewick_grey
+> set galewick_chase
+
+## scene galewick_escaped
+> music "" 2
+> sfx rope_snap
+> wait 40
+> show tamsin tamsin_enter
+: Behind you a cord goes *twang*, and then another. Two grey coats are hanging from a very old pine.
+tamsin: Told you. You wouldn't hear me.
+> wait 30
+> face tamsin nell
+tamsin: ... Where's the noise? There were kites. I could hear them from the ravine.
+nell sad: All of them, Tamsin. The whole town. Because I rang it.
+> wait 60
+tamsin angry: No. Because *he* rang his. Get that the right way round, or he's won twice.
+ask tamsin: What did the kite woman say to you?
+- Osk's drawer. The fork.
+  tamsin: Then go home and open a drawer.
+- She stood in his way.
+  tamsin sad: Yes. There's a lot of that about. Best make it worth the walk.
+  nell: She said, Osk's drawer. The fork.
+tamsin: I'll see to these two. They can tell me what becomes of a voice in a glass.
+> go tamsin tamsin_enter
+> hide tamsin
+> music moor 1
+cob sad: She'd just learnt your name. She used it up on a *fork*.
+nell: Then it's a good fork.
+> act 6
+
+// ---------------- bosses ----------------
+
+## boss anvilhead
+name: Anvilhead
+title: He never could remember the third note
+cob: He's too heavy! Get the wind behind him!
+cob: He's over! Hit the soft bit! There's a soft bit!
+
+## boss gallowind
+name: Gallowind
+title: Every kite that never came down
+cob: It's all wind! Blow it back!
+cob: It's down! Mind the string!
+cob: One more gust! For Ferdy!
+
+// ---------------- Galewick ----------------
+// Grey from the end of act 5 until the five bells ring in act 14, and again from act 16.
+
+## talk toller name="Granny Toller" sheet=granny voice=text_a hushed="act>=16 | galewick_grey act<=13"
+? act>=16
+: Granny Toller has both hands up. She must have been voting again.
+? galewick_grey act<=13
+: Granny Toller has a miller in each hand. All three of them are in the middle of a hop.
+? act>=14 act<=15 post>=2
+self happy: Old Fenn walked up here for the kites. At *his* age! He stood on my foot. The *other* one.
+again
+self: He went home on Thursday. He's coming back on Friday. Don't you look at me like that.
+? act>=14
+self happy: All those weeks on one leg! At my age! Feel that knee. Go on, feel it. Like a *rock*.
+? vergers_counted
+self: Yes, I put both hands up. One for me, and one for my Arthur. He'd have wanted to hear her.
+?
+self: I've flown a kite here seventy years. I've lost sixty-eight. It's giving, dear, not losing.
+again
+self: You want a long tail. In a kite. In a man, it's a warning.
+
+## talk bodkin name=Bodkin sheet=miller voice=text_c hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Bodkin the miller, white with flour and grey underneath. He's laughing, or he was.
+? act>=14
+self happy: She's turning! All six are turning! I'm going to grind something. I'm going to grind *everything*!
+? vergers_counted
+self: Sixty-two voices, he said. He never counted the mills. That's a townsman for you.
+?
+self: Six mills, and not one that turns. I dust them. I say good morning. You've got to keep their spirits up.
+again
+self: Good morning, Number Four. ... She's shy.
+
+## talk nettie name=Nettie sheet=farmwife voice=text_a hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Nettie has a letter in her hand, in her sister's writing. She had got as far as "PS".
+? act>=14
+self happy: My sister wrote every day! I've *weeks* of it to read! Mostly geese!
+? vergers_counted
+self: When he pointed at me I said "Nettie", and he wrote down *one*. I'd like to have been a bit more than one.
+?
+self: My sister Miri's in Bellfield. She writes me two pages about the geese, and one line about herself.
+again
+self: The one line is always "I am well". That's how I know.
+
+## talk perrin name=Perrin sheet=kiteboy voice=text_a hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Perrin is leaning back against a string that isn't pulling any more. You don't dare to touch it.
+? act>=14 post>=1
+self happy: Rilla sent me the tree! It's in a *pot*. It's this big. She says it's the same one, only slow.
+again
+self: And my kite *stayed up*! All that time! That's *every* record!
+? act>=14
+self happy: It *stayed up*! All that time, and it never came down! That's a record! That's *every* record!
+? vergers_counted
+self: I flew mine right over the book man's head. He ducked. He didn't write *that* down.
+?
+self happy: See the red one? That's mine! That's the highest! My cousin Kit's got half my string!
+again
+self: If you let go, it's gone. If you hold too tight, it breaks. You've got to sort of *ask* it.
+
+## talk pella name=Pella sheet=girl voice=text_a hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Pella is sitting on the grass with a pot of paste. She has painted half a smile on a kite.
+? act>=14
+self happy: I finished the smile! It's a bit wobbly. I was a bit *wobbly*.
+? vergers_counted
+self: I asked him what happens at the end of the count. He said, "It ends." That isn't an answer.
+?
+self: This one's a fish. This one's a bird. This one was a bird, but Perrin sat on it. Now it's a fish.
+again
+self: I'm going to make one with *your* face. Hold still. No, your *cross* face.
+
+## talk stott name="Uncle Stott" sheet=gramps voice=text_c hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Uncle Stott has one finger wet and held up, to find the wind. He's still waiting for it.
+? act>=14
+self: North-west, light, backing south. There! I'd had that on my tongue the whole time.
+? vergers_counted
+self: Wind's dropped. Just by the gate, where he stood. I never knew a man have his own *calm*.
+?
+self: Up in the Galeworks the wind runs in lanes. Can't walk against it. But there's vanes to turn it.
+again
+self: And if you're blown back, be polite. It was here first.
+
+## talk fidd name=Corrie sheet=bard voice=text_b hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Corrie's bow is lying across the strings. You could count the notes it was about to play.
+? act>=14 given:watch
+self happy: Hesper has taken up the comb. She's *dreadful*. So that's three parts out of four.
+again
+self: We still leave the last gap in. It's got used to us.
+? act>=14
+self happy: And *two*, three, four! Sorry. I've been holding that rest for a very long time.
+? vergers_counted
+self: He asked if I was a voice or an instrument. I said it depends who's paying.
+?
+self: Festival tune's got four parts. We're down to two. We leave the gaps in, though. It'd be rude not to.
+again
+self: The third part was Ferdy's. He played the comb.
+
+## talk innwife name=Marjoram sheet=farmwife voice=text_a hushed="act>=16 | galewick_grey act<=13"
+? act>=16 | galewick_grey act<=13
+: Marjoram is holding out a cup of something. It has gone cold, but it was poured for whoever came next.
+> heal 0
+cob: She'd have wanted you to. Drink up.
+? act>=14
+self happy: In you come, and sit! I've a kettle that's been thinking about boiling since the spring!
+> heal 0
+?
+self: You look blown about. Sit by the stove. It's only soup, but it's *thick*. We've had no end of flour.
+> heal 0
+> fade out 20 black
+> wait 40
+> fade in 20 black
+self: There. That'll keep your feet on the ground.
+again
+self: Another bowl? You're no trouble. The troublesome ones say *please*.
+> heal 0
+
+## talk bell_galewick
+? mended_galewick
+: The clock-house bell, mended. Every clock in the room has begun, politely, to agree with it.
+? pin_galewick
+: You fit the pin, and shim the crack with a brass clock-tooth. Osk would say it was showing off.
+> sfx clang
+> wait 20
+> jingle j_bell
+> set mended_galewick
+> add mended 1
+> give brass 20
+?
+: A small bell with Osk's hammer mark. A gale has cracked it. The hanging pin is gone.
+again
+: Something is rattling round and round, up in the works of the big clock. Something pin-sized.
+
+## talk lark name=Lark sheet=kitegirl voice=text_a here="galewick_grey"
+? post>=3 act>=18
+self: I've written one to him, you know. Vane. It only says, "Why?" You can be my post, this once.
+? post>=3 act>=16
+self sad: They've gone grey again. So I'm sorting. When they wake there'll be *such* a pile.
+? post>=3 act>=14
+self happy: Everybody's awake, and they're all cross that I've read their letters! It's *wonderful*!
+? post>=3
+self: Bag's empty. First time ever. I'll fly round the moor and see if there's more. There's always more.
+again
+self: You're the second fastest post in Galewick. I'm not going to tell you who's first.
+? post_out>=1
+self happy: Don't talk to me! Talk to the *box*! At the lodge, in Thornwick! Go, go, go!
+? met_lark post>=2
+self: Last one. It's heavy, for one sheet. And the wind's turning, so you'll have to be *really* quick.
+ask self n: Ready?
+- Ready
+  self happy: Then *fly*!
+  > add post_out 1
+  > sfx wind_gust
+- Not yet
+  self: I'll hold the wind for you. I can't, really. It's just what we say.
+? met_lark post>=1
+self happy: Did it arrive? Did you say it out loud? Then it's *really* arrived. Here's the next!
+ask self n: Off you go?
+- Off I go
+  > add post_out 1
+  > sfx wind_gust
+  self happy: Use the Bellows on the gaps! The road's for people with *time*!
+- Not yet
+  self: All right. But letters go stale, you know. Like buns.
+? met_lark
+ask self n: Three letters. All for Thornwick. Will you be the post?
+- I'll be the post
+  > add post_out 1
+  > sfx wind_gust
+  self happy: Then *run*! It has to get there while the wind's still in it!
+- Not yet
+  self: That's all right. They've waited this long.
+? act>=14 act<=15
+self: You're the one with the Bellows! I've three letters here for Thornwick. They're *old*. They're from before.
+self sad: I kept them dry, the whole time. My kite's broken, and nobody was awake to be asked.
+nell: Give them here. I'll go.
+self happy: They go in the box at the lodge. But you have to read them *out*, or they've only half arrived.
+> set met_lark
+again
+self: Say when, and I'll give you the first. They've waited so long that they're nearly *polite*.
+?
+self: Post! Post for Galewick! I've been up on the moor, and nobody's coming to their *doors*.
+nell sad: Lark. They can't. They've been hushed.
+self shock: All of them?
+self sad: But I've got a letter here for Bodkin. He's been waiting on it for *weeks*.
+nell: Leave it by his hand. He'll find it when he wakes.
+self: ...And these are the ones *they* wrote. Before. Three, for Thornwick. My kite's broken, or I'd go.
+nell: Give them here. I've got a Bellows.
+self happy: There's a box at the lodge. Put the letter in, and read it *out*. That's the custom.
+self: A letter's only half arrived until somebody's said it.
+> set met_lark
+again
+self: Talk to me when you want the first one.
+
+## talk post_thornwick
+? post_out>=1 post>=2
+: The last letter. It is for *Tamsin Reed, care of anybody.*
+nell: "Tam. They vote tonight. If it's yes, I shan't be one of those who run."
+nell: "So listen. Twelve years I've waited for one man, and wound clocks to pass the time."
+nell: "Don't you wait. Go and *get* people. You were always the one with the boots on."
+nell sad: "The kettle is yours. *H. Quill.*"
+cob: ...
+cob: She wrote that *before*. She knew, and she put the kettle in it.
+> add post_out -1
+> add post 1
+> wait 30
+: Under the box is a small parcel: "For the post. We always tip." 
+> give shard post
+? post_out>=1 post>=1
+: A letter in tall, stiff writing. *To Fenn. If he is still alive, the old fool.*
+nell: "Fenn. It's fifty years since the dance. You stood on my foot. I have decided to forgive you."
+nell: "Come up for the kites. I can't dance on this leg, but nor could *you*, on two. *Toller.*"
+cob happy: Fifty years! That's not a grudge, that's a *love letter*!
+> add post_out -1
+> add post 1
+> give brass 40
+? post_out>=1
+: A letter folded into the shape of a bird. *To Rilla, up the big tree.*
+nell: "Dear Rilla. I have the best kite in Galewick. You have the best tree. You can see the problem."
+nell: "Please send the tree. Your friend, *Perrin.*"
+cob: He's thought about that. You can tell.
+> add post_out -1
+> add post 1
+> give brass 20
+? post>=3
+: The post box. Three letters lie inside, all said out loud, all properly arrived.
+?
+: A post box with a tin kite on top. *Galewick to Thornwick, wind permitting.*
+
+## talk sign_highmoor
+?
+: *HIGHMOOR.* West, Thornwick. East, Galewick. Up, only if you let go of your hat.
+
+## talk sign_galewick
+?
+: *GALEWICK. Sixty-two people, six mills.* Beneath, in chalk: "and whoever you are."
+
+## talk sign_galeworks
+? galeworks_done
+: *THE GALEWORKS.* The arrow on the sign has come loose, and is spinning for joy.
+?
+: *THE GALEWORKS. Mind the wind. The wind does not mind you.*
+
+## talk poster_galewick
+? act>=14 act<=15
+: Vane's poster is flying again, with four bows now. Everybody gets a turn at the string.
+? galewick_grey
+: The kite made of Vane's poster is still up there. Nobody is holding the string. It caught on the mill.
+cob: *Please keep quiet*, it says. And it's the only thing in town still flapping.
+?
+: One of Vane's posters. Somebody has given it a tail, two bows and a string. It is a very good kite.
+
+## talk moor_stones
+? act>=14 stood_tenth
+: Nine stones and one hollow, with your boot marks in it. It isn't a gap any more. It's a place.
+? act>=14
+: You climb up to the hollow, where the tenth stone isn't, and stand quite still.
+> music "" 2
+> wait 60
+: One from the wood. One from the mills. One up through deep water, and one through fire.
+: And one more, very thin, that has come all the way through the snow.
+cob: ...
+cob happy: That's all of them. That's all five, girl. Don't say anything.
+> wait 90
+> set stood_tenth
+> music map 2
+?
+: Nine stones in a ring, leaning in like people with a secret. The tenth place is a hollow, high up.
+again
+: Words are cut in the tallest: *We stood here to hear all five. Stand here again.*

@@ -1,0 +1,185 @@
+// Journal. `goal` = the main story, OLDEST FIRST: the last true entry is what to do now, the earlier true ones are "the story so far".
+// So every condition must stay true once it has come true (act>=N or a flag, never act=N or act<=N).
+// Quest stages: the last true one shows, so the general one comes first. `goal:` = a mark on the map; leave it out if there are many places.
+
+## goal
+if:
+title: A stick and an errand
+text: Osk needs a clapper for the harbour bell. There is one in the Sea Cave, if nobody minded the tide.
+goal: goal_sea_cave
+
+if: act>=1
+title: The harbour bell
+text: Osk's bell has been mended. It ought to have a clapper. It ought to have a harbour that wants to hear it.
+goal: goal_harbour
+
+if: act>=2
+title: Five bells
+text: Five Tidebells rang the Wake every year. Ring all five, and the hush must lift. Go west, by Bellfield, to Thornwick.
+goal: goal_thornwick
+
+if: thornwick_seen
+title: Someone knows the way
+text: The first Tidebell hangs in the wood round Thornwick. Tamsin, the trapper there, knows every path in it.
+goal: goal_tamsin
+
+if: met_wren
+title: The brother's word
+text: Tamsin says there is no way in to the Rootbell. Her brother Wren says there is, behind the old lodge.
+goal: goal_old_lodge
+
+if: wren_path
+title: A very small hole
+text: Wren's way in has a latch that no hand can reach. But Cob isn't a hand.
+goal: goal_old_lodge
+
+if: rootbell_open
+title: The tree that holds on
+text: Wren's gap is open. Little Sorrel hangs in the heart of the great tree, and something has tied her there.
+goal: goal_rootbell
+
+if: act>=4
+title: Still pointing
+text: Little Sorrel rang, and Wren stands grey. North, over the ravine, are Highmoor, Galewick and the second bell.
+goal: goal_galewick
+
+if: act>=4 ravine_seen
+title: Over the ravine
+text: No bridge, but there's a post on the far side, and a Moorline in your hand. Galewick lies beyond the moor.
+goal: goal_galewick
+
+if: galewick_seen
+title: The town with no wind
+text: Six mills, all still. Find Hesper Quill, Tamsin's friend, who keeps the clock house in Galewick.
+goal: goal_hesper
+
+if: met_hesper
+title: The kite festival
+text: Hesper says: fly first, bells after. There's a kite waiting for you on the field at Galewick.
+goal: goal_kites
+
+if: act>=5
+title: Tall Agnes
+text: Galewick voted. They want to hear her, whatever it costs. Take Hesper's key up to the Galeworks.
+goal: goal_galeworks
+
+if: bell_galeworks
+title: Flour like snow
+text: Tall Agnes rang and the mills are turning. Go down to Galewick, and see their faces.
+goal: goal_hesper
+
+if: act>=6
+title: Osk's drawer
+text: Galewick is grey, all but one. "Osk's drawer," Hesper said. "The fork." Go home to Saltry.
+goal: goal_drawer
+
+if: act>=6 tidefork_found
+title: A fork for the sea
+text: The Tidefork was in the drawer, wrapped in the coat you were found in. Try it at the stone on Saltry pier.
+goal: goal_tide_stone
+
+if: act>=7
+title: The road of sand
+text: The sea has stepped back, and the wreck of the Ismere stands dry on the Strand. Maud wants the ship's log.
+goal: goal_hull
+
+if: act>=7 hull_seen
+title: The Ismere
+text: Somebody still keeps watch on the bridge. Turn the wheel, and the ship leans the other way.
+goal: goal_hull
+
+if: act>=7 log_read
+title: No bell
+text: No bell rang from Carrow that night. You have the log. Get back out into the light.
+goal: goal_hull
+
+if: act>=8
+title: The man who counted
+text: Brother Aldous counted them aboard at Reedmouth. Go west along the South Shore, and ask him about that night.
+goal: goal_reedmouth
+
+// ---------------- quests ----------------
+
+## quest pim_map
+title: Pim's map
+open: pim_map
+done: shard_pim
+stage:
+text: Pim is drawing the whole island, and has never been past the gate. See five great sights for the map.
+stage: sights>=5
+text: You've seen all five. Pim's pencil will be worn to a stub. Pim is in Saltry.
+goal: goal_pim
+stage: pim_moved
+text: Pim is up in the lighthouse on Lantern Cape, and his map still has gaps. See five great sights for it.
+stage: pim_moved sights>=5
+text: You've seen all five. Pim is up in the lighthouse on Lantern Cape, with a very short pencil.
+goal: goal_pim_light
+end: The map is done. The sea monsters are Pim's own addition.
+
+## quest coat
+title: Wool and thistle
+open: wool_quest
+done: gear:coat
+stage:
+text: Burrs are stuck to five of Wenna's sheep in Harrowdown. Ring near a sheep, and they jump off.
+goal: goal_wenna
+stage: burrs>=5
+text: Five sheep, bald and grateful. Wenna promised you wool.
+goal: goal_wenna
+stage: wool
+text: Wenna's wool wants something light to go with it. Thornwick's thistles are as tall as you are.
+goal: goal_thistle
+stage: wool down_got
+text: Wool and down, one sack of each. All they want now is a tailor in Kilnmarket who isn't afraid of noise.
+goal: goal_tailor
+end: Padded, stitched and paid for. The wind can do as it likes.
+
+## quest stones
+title: The humming stones
+open: stones_heard
+done: tunes>=4
+stage:
+text: The stones of Bellfield hum, then wait. Ring them in the order they sang.
+goal: goal_stones
+stage: tunes>=1
+text: You played a tune back, and the hill opened. There are four tunes in the stones of Bellfield.
+goal: goal_stones
+end: Four tunes, four doors. The stones sound less lonely.
+
+## quest repairs
+title: Osk's repairs
+open: mended>=1
+done: mended>=5
+stage:
+text: Osk's little bells hang cracked in Bellfield, Thornwick, Galewick, Reedmouth and Kilnmarket. Each lost its pin close by.
+end: All five mended. He'll say you used too much pitch.
+
+## quest post
+title: The kite post
+open: met_lark
+done: post>=3
+stage:
+text: Lark has three letters for Thornwick, written before Galewick went grey. Carry them to the lodge box, and be quick.
+end: Three letters, all said out loud. So they've really arrived.
+
+## quest crab
+title: The crab races
+open: met_madge
+done: crab_paid
+stage:
+text: Madge Winkle races crabs at low water. Cob says he is not a racing crab. He says he will win.
+stage: races>=1
+text: Lord Nip is beaten. Thunder is next. He is not fast, but there is no way round him.
+stage: races>=2
+text: Only the Widow is left. Nobody has beaten her in eleven years.
+end: Cob is Champion of the Strand. He brings it up at every meal.
+
+## quest lamps
+title: Twelve lamps
+open: met_wick
+done: wick_6
+stage:
+text: Gaffer Wick's lamps have gone dead, all over the island. A good Toll close by wakes one. Each has a name on it.
+stage: lamps>=12
+text: All twelve lamps are lit. Go and find Gaffer Wick. He has something left to say.
+end: Twelve lit, and the truth with them. He kept the light, and he kept quiet.

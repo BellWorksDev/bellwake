@@ -2,6 +2,7 @@ class_name World
 extends Node2D
 ## One loaded map with everything alive in it. tick() is the only thing that moves the game on, so a script can play it.
 
+var tune := ""                 # a track the story asks for here; "" = the place's own
 signal room_changed(r: Maps.Room)
 signal rang(bell: Actor)
 signal died
@@ -9,6 +10,7 @@ signal died
 const T := 16
 const EDGE := 48.0                    # rooms this close to the view are awake (open maps)
 const SLIDE := 32
+const DIRS := {"u": Vector2i.UP, "d": Vector2i.DOWN, "l": Vector2i.LEFT, "r": Vector2i.RIGHT}
 
 var map: Maps.Map
 var grid: Grid
@@ -20,20 +22,25 @@ var fx := Node2D.new()                # above them
 var mask := Node2D.new()              # black around the room
 var files := {}                       # bucket -> solid actors
 var room: Maps.Room
-var awake := {}                       # room name -> its actors
+var awake := {}                       # room name -> {number of the entity: its actor}
+var sigs := {}                        # room name -> {"@name": {actor id: true}}, forgotten when the room goes to sleep
+var stale := false                    # a flag or signal changed: check if= and open= again
 var vs := Vector2(320, 180)
 var cam := Vector2.ZERO
 var bounds := Rect2()
 var t := 0
 var stop := 0                         # ticks of hit-stop left
+var quake_k := 2
+var inside := {}               # zones she stands in
 var quake := 0
 var sl := 0                           # ticks of room slide left
 var sl_from := Rect2()
 var sl_cam := Vector2.ZERO
 var sl_dir := Vector2.ZERO
 
-func open(id: String, view: Vector2, at := Vector2(-1, -1)) -> void:
+func open(id: String, view: Vector2, mark := "start") -> void:
 	vs = view
+	Game.changed.connect(_stale)
 	map = Maps.load_map(id)
 	grid = map.grid
 	scroll = map.o.has("scroll")
@@ -48,20 +55,40 @@ func open(id: String, view: Vector2, at := Vector2(-1, -1)) -> void:
 	mask.z_index = 20
 	mask.draw.connect(_mask)
 	add_child(mask)
-	if at.x < 0: at = place("start")
+	var at := place(mark)
 	pl = Player.new()
 	add(pl, at)
 	pl.safe = at
 	enter(map.room_at(at), false)
 	show_now()
 
-func place(k: String) -> Vector2:
-	## where the map has `+ x,y start NAME` (or plain start): the middle of that cell
+func find(k: String) -> Dictionary:
+	## the entity with this name: `start`, `start NAME`, `mark NAME`, or anything with id=NAME
 	for r in map.rooms:
 		for en in r.ents:
-			if en.k == k or (en.k == "start" and en.a == k): return Vector2(en.x * T + 8, en.y * T + 13)
-	push_error("no place %s in %s" % [k, map.id])
-	return Vector2(24, 24)
+			if en.get("id", "") == k or (en.k == "start" and k == "start") or (en.k in ["start", "mark"] and en.a == k): return en
+	return {}
+
+func place(k: String) -> Vector2:
+	## where she stands on arriving there: the middle of the cell; at a door one cell in front of it
+	var en := find(k)
+	if en.is_empty():
+		push_error("no place %s in %s" % [k, map.id])
+		return Vector2(24, 24)
+	var c := Vector2(en.x, en.y)
+	if en.k == "door": c -= Vector2(DIRS[en.get("dir", "u")])
+	return Vector2(c.x * T + 8, c.y * T + 13)
+
+func way(k: String) -> Vector2:
+	## the step out of the door of this name; zero = no door
+	var en := find(k)
+	return -Vector2(DIRS[en.get("dir", "u")]) if en.get("k", "") == "door" else Vector2.ZERO
+
+func place_dir(k: String) -> String:
+	## which way she looks there: "" = as she came; out of a door: away from it
+	var en := find(k)
+	var d: String = en.get("dir", "u" if en.get("k", "") == "door" else "")
+	return {"u": "d", "d": "u", "l": "r", "r": "l"}[d] if d and en.k == "door" else d
 
 # --- actors
 
@@ -87,27 +114,86 @@ func file(a: Actor) -> void:
 			files[k].append(a)
 			a.keys.append(k)
 
+func key(en: Dictionary) -> String:
+	return "%s/%s" % [map.id, en.id] if en.has("id") else "%s/%s@%d,%d" % [map.id, en.k, en.x, en.y]
+
 func spawn(en: Dictionary, r: Maps.Room, n: int) -> void:
-	if en.k in ["start", "name"]: return
-	var a := Props.make(en.k)
+	if Maps.point(en.k): return
+	var a := Props.make(en.k, en)
 	if not a:
 		push_error("unknown thing '%s' in %s/%s" % [en.k, map.id, r.name])
 		return
 	a.e = en
 	a.room = r
-	a.id = "%s/%s/%d" % [map.id, r.name, n]
-	add(a, Vector2(en.x * T + 8, en.y * T + 13))
-	awake[r.name].append(a)
+	a.id = key(en)
+	awake[r.name][n] = a
+	var o: Array = Maps.kind(en.k).get("off", [8, 13])
+	if en.has("open"): a.opened = is_open(a)
+	add(a, Vector2(en.x * T + o[0], en.y * T + o[1]))
+	if a.opened: a.on_open(true, true)
 
 func wake(r: Maps.Room) -> void:
 	if awake.has(r.name): return
-	awake[r.name] = []
-	for n in r.ents.size(): spawn(r.ents[n], r, n)
+	awake[r.name] = {}
+	for n in r.ents.size():
+		if not r.ents[n].has("if"): spawn(r.ents[n], r, n)
+	check(r)                              # those with if= come second: `clear` needs the foes to be there
 
 func sleep(n: String) -> void:
-	for a: Actor in awake[n]:
+	for a: Variant in awake[n].values():
 		if is_instance_valid(a): a.gone = true
 	awake.erase(n)
+	sigs.erase(n)
+
+# --- conditions and signals
+
+func _stale() -> void: stale = true
+
+func signal_to(a: Actor, k: String, v: bool) -> void:
+	stale = true
+	if not k.begins_with("@"):
+		if v: Game.put(k)
+		else: Game.drop(k)
+		return
+	var rn := a.room.name if a.room else room.name
+	if not sigs.has(rn): sigs[rn] = {}
+	if not sigs[rn].has(k): sigs[rn][k] = {}
+	if v: sigs[rn][k][a.id] = true
+	else: sigs[rn][k].erase(a.id)
+
+func signals(r: Maps.Room) -> Dictionary:
+	## what Cond wants: how many senders are on, and whether the foes of the room are beaten
+	var out := {"clear": 1}
+	for k: String in sigs.get(r.name, {}): out[k] = sigs[r.name][k].size()
+	for a in acts:
+		if a.team == 2 and a.room == r and not a.gone: out.clear = 0
+	return out
+
+func holds(c: String, a_key: String, en: Dictionary, r: Maps.Room) -> bool:
+	## is the condition true? With keep=1 it stays true for good once it was
+	if en.has("keep") and Game.s.mem.has(a_key): return true
+	var v := Game.when(c, signals(r))
+	if v and en.has("keep"): Game.s.mem[a_key] = 1
+	return v
+
+func is_open(a: Actor) -> bool: return holds(a.e.open, a.id + "/open", a.e, a.room)
+
+func check(r: Maps.Room) -> void:
+	var here: Dictionary = awake[r.name]
+	for n in r.ents.size():
+		var en := r.ents[n]
+		if en.has("if") and not Maps.point(en.k):
+			var v := holds(en["if"], key(en) + "/if", en, r)
+			if v and not here.has(n): spawn(en, r, n)
+			elif not v and here.has(n):
+				if is_instance_valid(here[n]): here[n].gone = true
+				here.erase(n)
+		var a: Variant = here.get(n)
+		if en.has("open") and is_instance_valid(a) and not a.gone:
+			var o := is_open(a)
+			if o != a.opened:
+				a.opened = o
+				a.on_open(o, false)
 
 func enter(r: Maps.Room, slide: bool) -> void:
 	if not r or r == room: return
@@ -123,6 +209,7 @@ func enter(r: Maps.Room, slide: bool) -> void:
 	cam = aim()
 	if scroll: _near()
 	Game.s.seen[map.id + "/" + r.name] = 1
+	song()
 	room_changed.emit(r)
 
 func _near() -> void:
@@ -135,6 +222,7 @@ func sweep() -> void:
 	for i in range(acts.size() - 1, -1, -1):
 		var a := acts[i]
 		if a.gone:
+			if a.team == 2: stale = true
 			if a.solid: file(a)
 			acts.remove_at(i)
 			a.queue_free()
@@ -172,6 +260,26 @@ func near(q: Vector2, who: Actor) -> Actor:       # the usable thing in front of
 			if d < bd: bd = d; best = a
 	return best if bd < 9.0 else null
 
+const STEPS := {"grass": "grass", "forest": "grass", "moor": "grass", "marsh": "grass", "field": "grass", "snow": "snow", "sand": "sand", "ash": "sand",
+	"cobble": "stone", "ice": "stone", "planks": "boards", "planksv": "boards", "housea": "boards", "houseb": "boards", "hulla": "boards", "hullb": "boards",
+	"wet": "wade", "shallow": "wade"}
+
+func step_sound(q: Vector2) -> String:
+	## what a foot sounds like there: a thing under it (`step=` on the map, like a rug), else the ground
+	for a in acts:
+		if a.e.has("step") and a.box().grow(3).has_point(q): return "step_" + str(a.e.step)
+	var g := ground(q)
+	if deco(q) == "puddle": return "step_wade"
+	if STEPS.has(g): return "step_" + STEPS[g]
+	return "step_stone" if g.begins_with("d") and g != "dirt" or g.begins_with("v") or g.begins_with("cave") else "step_soft"
+
+func song() -> void:
+	## the track of this place: what the story asks for, else the room's `music`, else the map's; `none` = silence
+	if Main.me.talk and Main.me.talk.scene: return              # a scene says itself what is heard
+	var n := str(room.o.get("music", map.o.get("music", ""))) if room else ""
+	if tune != "": n = tune
+	Snd.music("" if n == "none" else n)
+
 func strike(area: Rect2, h: Actor.Hit, seen := {}) -> int:
 	## hits everything in the area once (`seen` remembers across the frames of one swing); returns how many answered
 	var n := 0
@@ -193,11 +301,13 @@ func puff(sh: String, a: String, at: Vector2) -> void:
 	f.a = a
 	add(f, at)
 
-func shake(n: int) -> void: if Game.opt.shake: quake = maxi(quake, n)
+func shake(n: int, k := 2) -> void:
+	if Game.opt.shake: quake = maxi(quake, n); quake_k = k
 
 func tide(high: bool) -> void:
 	Game.s.tide = high
 	grid.set_tide(high)
+	stale = true
 	Snd.sfx("tide_high" if high else "tide_low")
 
 # --- time
@@ -216,11 +326,34 @@ func tick() -> void:
 			if not a.gone and not a.still:
 				a.tick()
 				a.at += 1
+				if a.left > 0:
+					a.left -= 1
+					if a.left == 0: a.send(false)
 			i += 1
 		sweep()
-		_edge()
+		if stale:
+			stale = false
+			for n: String in awake.keys(): check(map.by[n])
+		if pl.st != "door": _edge()
 		if sl == 0: cam = aim()
+		_zones()
 		if scroll and t % 8 == 0: _near()
+
+func _zones() -> void:
+	## `zone SCENE`: plays it when she steps in; once per save, or each time with every=1
+	if pl.st != "walk" or sl > 0 or not room or Main.me.talk.busy or Main.me.changing: return
+	for en in room.ents:
+		if en.k != "zone": continue
+		var s: Array = en.get("size", "1x1").split("x")
+		var k := key(en)
+		var here := Rect2(en.x * T, en.y * T, int(s[0]) * T, int(s[1]) * T).has_point(pl.p)
+		if not here:
+			inside.erase(k)
+			continue
+		if inside.has(k) or (en.get("every", "0") != "1" and Game.s.mem.has(k)) or not Game.when(en.get("if", "")): continue
+		inside[k] = true
+		Main.me.talk.play_scene(en.a, k)
+		return
 
 func _edge() -> void:
 	if scroll:
@@ -249,8 +382,15 @@ func _slide() -> void:
 		sweep()
 		pl.safe = pl.p
 
-func aim() -> Vector2:
-	var c := pl.p.round() - Vector2(0, 8) - (vs / 2).floor()
+func aim() -> Vector2: return look(pl.p)
+
+func look(q: Vector2) -> Vector2:
+	## where the camera stands to show q; a place in another room is shown within that room
+	var bounds := bounds
+	if not scroll and not bounds.has_point(q) and map.room_at(q):
+		bounds = Rect2(map.room_at(q).px())
+		wake(map.room_at(q))
+	var c := q.round() - Vector2(0, 8) - (vs / 2).floor()
 	for ax in 2:
 		if bounds.size[ax] <= vs[ax]: c[ax] = floorf(bounds.position[ax] + (bounds.size[ax] - vs[ax]) / 2)
 		else: c[ax] = clampf(c[ax], bounds.position[ax], bounds.end[ax] - vs[ax])
@@ -259,7 +399,7 @@ func aim() -> Vector2:
 func show_now() -> void:
 	## puts the state on the screen; called once per picture, however many ticks ran
 	var c := cam.floor()
-	if quake > 0: c += Vector2([0, 1, 0, -1][t % 4], [1, -1, -1, 1][(t / 2) % 4]) * (2 if quake > 10 else 1)
+	if quake > 0: c += Vector2([0, 1, 0, -1][t % 4], [1, -1, -1, 1][(t / 2) % 4]) * (quake_k if quake > 10 else 1)
 	position = -c
 	for a in acts:
 		if not a.still or a.at == 0: a.show_now()

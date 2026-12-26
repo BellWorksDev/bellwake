@@ -13,10 +13,11 @@ class Hit:
 
 var w: World
 var e := {}                   # its line in the map file
-var id := ""                  # map/room/number: the name under which it is remembered
+var id := ""                  # map/kind@x,y or map/id: the name under which it is remembered
 var room: Maps.Room
 var p := Vector2.ZERO
 var z := 0.0
+var pic := Vector2.ZERO       # the picture alone stands this far from the feet (off=)
 var hw := 5.0                 # collision box: 2*hw wide, bh high, bottom at the feet
 var bh := 7.0
 var tall := 16.0              # what weapons can hit: this high above the feet
@@ -34,6 +35,9 @@ var at := 0                   # ticks into the animation
 var fi := -1                  # >= 0: this frame, whatever the time
 var spr: Sprite2D
 var keys: Array[int] = []     # buckets it is filed under (World)
+var on := false               # a sender (set=NAME): is it sending?
+var left := 0                 # ticks until it stops by itself (time=)
+var opened := false           # a receiver (open="cond")
 
 func setup() -> void: pass
 func tick() -> void: pass
@@ -42,6 +46,19 @@ func on_toll(_from: Vector2) -> void: pass
 func on_push(_d: Vector2) -> void: pass
 func can_use() -> bool: return false
 func use() -> void: pass
+func on_send(_v: bool) -> void: pass                    # its own switch went over: change the picture
+func on_open(_v: bool, _quiet: bool) -> void: pass      # its condition changed; quiet = it was so when the room woke
+
+func send(v: bool) -> void:
+	## switches the signal or flag of set=; time= makes it fall back by itself
+	left = int(e.get("time", 0)) if v else 0
+	if v == on: return
+	on = v
+	if e.has("set"): w.signal_to(self, e.set, v)
+	on_send(v)
+
+func recall() -> int: return int(Game.s.mem.get(id, 0)) if id else 0
+func remember(v := 1) -> void: if id: Game.s.mem[id] = v
 
 func skin(sh: String, a := "idle") -> void:
 	sheet = sh
@@ -70,7 +87,7 @@ func show_now() -> void:
 	position = p.round()
 	if spr:
 		spr.region_rect = Art.frame(sheet, an, fi) if fi >= 0 else Art.frame_t(sheet, an, at / 60.0)
-		spr.position.y = -roundf(z)
+		spr.position = pic - Vector2(0, roundf(z))
 
 func _draw() -> void:
 	if shade > 0:

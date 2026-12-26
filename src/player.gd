@@ -3,12 +3,13 @@ extends Actor
 ## Nell.
 
 const WALK := 1.4
-const HOP_T := 15
-const HOP_V := 2.3
+const HOP_T := 12                      # the dash: ticks, first and last speed (together 34.5 px, a good two tiles)
+const HOP_V := 4.2
+const HOP_END := 1.55
 const SWING_T := 13
 const CHARGE_T := 40
 
-var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held
+var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land
 var sn := 0                           # ticks in this state
 var face := Vector2.DOWN
 var inv := 0                          # ticks nothing can hurt her
@@ -18,8 +19,10 @@ var link := 0                         # ticks left to go on with the combo
 var pushing := 0
 var cool := 0
 var kv := Vector2.ZERO
+var goal := Vector2.INF               # where she stops after coming out of a door
 var seen := {}
 var moved := false
+var foot := 0                         # the walking frame that was heard last
 var arm := Node2D.new()
 
 func setup() -> void:
@@ -33,7 +36,7 @@ func setup() -> void:
 func suf() -> String: return "d" if face == Vector2.DOWN else ("u" if face == Vector2.UP else "r")
 func pose(a: String, i := -1) -> void: play(a + "_" + suf(), face == Vector2.LEFT, i)
 func to(s: String) -> void: st = s; sn = 0
-func busy() -> bool: return st in ["fall", "sink", "dead"]
+func busy() -> bool: return st in ["fall", "sink", "dead", "door", "land"]
 
 func hold(on := true) -> void:        # story scenes take her over
 	if on: to("held"); pose("idle")
@@ -59,7 +62,9 @@ func tick() -> void:
 			kv *= 0.86
 			if sn > 12: to("walk")
 		"fall", "sink":
-			if sn > 32: _back()
+			if sn > 32 and not Main.me.changing: _back()
+		"door": _door()
+		"land": _landing()
 	if st in ["walk", "swing", "charge", "ring", "hurt", "swim"]: _floor()
 	visible = inv == 0 or st == "hop" or (inv / 3) % 2 == 0
 	arm.z_index = 0 if face == Vector2.UP else 1
@@ -84,6 +89,7 @@ func step(d: Vector2, v: float) -> void:
 				pushing = 0
 				return
 	pushing += 1
+	if pushing == 8: Snd.vary("bump")
 	if pushing % 18 == 0:
 		var b := box(p + d * 3)
 		for a in w.acts:
@@ -93,34 +99,104 @@ func _walk() -> void:
 	var d := Ctl.dir()
 	turn(d)
 	step(d, WALK * (0.75 if st == "swim" else 1.0))
-	if st == "swim": pose("swim"); return
+	if st == "swim":
+		pose("swim")
+		if moved and sn % 30 == 1: Snd.vary("swim", -4.0)
+		return
 	if Ctl.just.r and cool == 0: hop(d if d != Vector2.ZERO else face); return
 	if Ctl.just.a:
 		var o := w.near(p + face * 8 - Vector2(0, 3), self)
 		Ctl.eat("a")
 		if o: pose("idle"); o.use()
-		else: swing()
+		elif Game.gear("clapper"): swing()
+		else: pose("idle")
 		return
 	if pushing > 8: pose("push")
-	elif moved: pose("walk")
+	elif moved:
+		pose("walk")
+		_feet()
 	else: pose("idle")
 
+func leave(how: String, d: Vector2) -> void:
+	## out through a door: she goes on by herself while the picture turns black
+	if how == "hole":
+		if st != "fall":
+			to("fall")
+			play("fall")
+			Snd.sfx("fall")
+		return
+	if how == "walk": Snd.sfx("door_open")
+	face = d
+	kv = d * (0.8 if how == "stairs" else 1.2)
+	goal = Vector2.INF
+	inv = 0
+	to("door")
+
+func arrive(how: String, d: Vector2) -> void:
+	## in at the other side: out of the door in direction d to where she already stands, or down from above
+	safe = p
+	if how == "hole":
+		z = 120.0
+		kv = Vector2(0, 1)
+		to("land")
+	elif d != Vector2.ZERO:
+		goal = p
+		face = d
+		kv = d * (0.8 if how == "stairs" else 1.2)
+		p -= d * 16
+		if how == "walk": Snd.sfx("door_shut")
+		to("door")
+
+func _door() -> void:
+	pose("walk")
+	_feet()
+	p += kv
+	if goal != Vector2.INF and (goal - p).dot(kv) <= 0:
+		p = goal
+		goal = Vector2.INF
+		to("walk")
+		pose("idle")
+
+func _landing() -> void:
+	pose("hop", 1)
+	kv.y += 0.35
+	z = maxf(z - kv.y, 0.0)
+	if z > 0: return
+	kv = Vector2.ZERO
+	Snd.sfx("land")
+	w.shake(6)
+	w.puff("fx", "puff", p)
+	to("walk")
+	pose("idle")
+
+func _feet() -> void:
+	## a step is heard when a foot comes down: every second frame of the walk
+	var i := int(at * float(Art.S[sheet].a[an].fps) / 60.0) % 4
+	if i != foot and i % 2 == 1: Snd.vary(w.step_sound(p), -8.0)
+	foot = i
+
 func hop(d: Vector2) -> void:
+	## the dash: low along the ground, fast at once and easing out into her walk
 	to("hop")
 	turn(d)
-	kv = d.normalized() * HOP_V
+	kv = d.normalized()
 	inv = maxi(inv, HOP_T - 2)
 	Snd.sfx("hop")
+	if w.over(p - Vector2(0, 3)) == 0:
+		var f := Fx.Dust.new()
+		f.dir = -kv
+		w.add(f, p)
 
 func _hop() -> void:
-	move(kv)
-	z = sin(PI * sn / HOP_T) * 9.0
-	pose("hop", mini(sn * 3 / HOP_T, 2))
+	if sn in [2, 4, 6]:
+		var g := Fx.Ghost.new()
+		g.of = self
+		w.add(g, p)
+	move(kv * lerpf(HOP_V, HOP_END, (sn - 1.0) / (HOP_T - 1)))
+	pose("hop", 0 if sn <= 2 else (1 if sn <= 9 else 2))
 	if sn >= HOP_T:
-		z = 0
 		cool = 6
 		to("walk")
-		if w.over(p - Vector2(0, 3)) == 0: w.puff("fx", "puff", p)
 
 func swing() -> void:
 	to("swing")
@@ -218,13 +294,13 @@ func lose(n: int) -> void:
 		w.died.emit()
 
 func on_hit(h: Hit) -> bool:
-	if inv > 0 or st in ["held", "dead", "fall", "sink"]: return false
+	if inv > 0 or st in ["held", "dead", "fall", "sink", "door", "land"]: return false
 	Snd.sfx("hurt")
 	w.stop = 4
 	w.shake(8)
 	kv = h.dir.normalized() * h.push
 	z = 0
-	inv = 50
+	inv = 60
 	to("hurt")
 	pose("hurt")
 	lose(maxi(1, h.dmg / 2) if Game.gear("coat") else h.dmg)

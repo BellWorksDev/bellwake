@@ -1,0 +1,336 @@
+// Act 2 and after: Bellfield, Millbrook, Harrowdown
+
+// ---------------- scenes ----------------
+
+## scene bellfield_arrive
+> cam bellfield_square 60
+> wait 40
+: Bellfield, at noon. Forty people in the square, and not one of them is making a sound.
+> cam nell 40
+cob: Is it a funeral?
+nell: It's market day.
+cob: Then why is that man selling onions in *mime*?
+> set bellfield_seen
+
+## scene bellfield_verger
+> face verger_b nell
+verger_b: Good morning. Would you hold this corner, please? The wind is being unhelpful.
+ask verger_b n: It is only a poster.
+- Hold the corner
+  verger_b: Thank you. A straight poster is a kindness. Most people never notice.
+  cob angry: You *helped* him!
+  nell: I wanted to read it.
+- Let go of it
+  > sfx flap
+  verger_b angry: Ah. I see. Your name, please? No? I shall put "rust-red coat, bell on a stick".
+: *Please keep quiet. People are resting.* At the bottom, very small: *A. V.*
+> go verger_b bellfield_east n
+> hide verger_b fade
+cob: People are resting. Where, though? Did you notice he never said where?
+> set verger_gone
+
+## scene stones_hum
+> cam stones 60
+> sfx bell_small
+> wait 60
+: The standing stones are humming. It is so low that you feel it in your knees.
+nell: I know this.
+cob: You do not. Nobody has played that since before you could walk.
+nell: I know how it ends, too.
+> emote cob ...
+> cam nell 40
+> set stones_heard
+
+// ---------------- Bellfield ----------------
+
+## talk verger_b name=Verger sheet=verger portrait=p_verger voice=text_c here="act<=2 !verger_gone"
+?
+> call bellfield_verger
+
+## talk hobb name="Reeve Hobb" sheet=merchant voice=text_c hushed="act>=16"
+? act>=16
+: The Reeve stands with one finger raised. He had a point to make. It will have to wait.
+? act>=14
+self happy: By order of the Reeve: noise! As much as you like! I've had it stamped!
+? act>=11
+self angry: He burnt a foundry down. A *foundry*. There is no form for that. I looked.
+? act>=9
+self: Reedmouth hasn't answered my last three letters. Reedmouth *always* answers. They love a complaint.
+? act>=5
+self sad: I told everyone: be quiet, and he'll leave us be. Galewick was quiet too, at the end.
+self: So I've taken the posters down. All but one. I'm not brave, girl. I'm just cross.
+? act>=3
+self: The wood's gone green. I can see it from the steps. I'm required to disapprove of it.
+again
+self: It's very green, though. Isn't it?
+?
+self: Sssh! Notice of the fourth: no shouting, no hammering, no geese.
+self: I don't like it either. But he asked so *politely*.
+again
+self: The geese have not agreed to it.
+
+## talk miri name=Miri sheet=farmwife voice=text_a hushed="act>=16"
+? act>=16
+: Miri is halfway through waving at somebody. You wave back.
+? act>=14
+self happy: I sang in the bakery this morning. The loaves came up twice the size. I'm sure it's the same thing.
+again
+self: My sister's answered. All those letters, and she's sent back one line. *I heard every word.*
+? act>=5
+self: My sister lives in Galewick. I write to her every day. I read it out, too, in case that helps.
+? act>=3
+self happy: I heard it! From the wood! I dropped a whole tray of buns, and I didn't even mind!
+?
+self: *(whispering)* Bread's two brass. The big one's three.
+self: *(whispering)* I used to shout that across the square. I had a rhyme for it and everything.
+again
+self: *(whispering)* "Hot and brown, best in town." It needs volume, really.
+
+## talk odo name=Odo sheet=farmer voice=text_c hushed="act>=16"
+? act>=16
+: Odo leans on the tallest stone. The stone is humming. Odo is not.
+? tunes>=4
+self happy: All four! My gran said that when the fourth one opens, you should say thank you. So. Thank you.
+? tunes>=1
+self: One of 'em answered you! They never answered me. I've only ever got the one note.
+? stones_heard
+self: They hum a tune, and wait. As if it's your turn. Hit them back in the same order, that's what I'd do.
+self: I tried. I've no ear. I got rained on.
+?
+self: I plough round the stones. My dad did, and his. You don't ask a stone to budge.
+again
+self: Go and stand by them. Go on. Take your hat off. Well, your scarf.
+
+## talk kit name=Kit sheet=boy voice=text_a hushed="act>=16"
+? act>=16
+: Kit is grey to the tips of his ears. There is a frog in his hand. The frog is fine.
+? act>=14
+self happy: AAAAAAAAAAH! That's the ones from the barrel. I'd been saving them up.
+again
+self happy: My cousin's awake! He wants his string back. He *shouted* at me. It was brilliant.
+? act>=5
+self: My cousin's in Galewick. He's the best at kites. When you go and fix it, tell him I've got his string.
+?
+self: If you put your head in the rain barrel, you can shout and nobody hears. I've been doing it all week.
+again
+self: Today I shouted "bum".
+
+## talk tibb name="Mother Tibb" sheet=granny voice=text_b hushed="act>=16"
+? act>=16
+: Her needles have stopped in the middle of a row. She would hate that.
+? act>=14
+self happy: Finished it! Eleven years, one scarf. I only ever knitted when I was worried, you see.
+? act>=9
+self: The scarf's got to the gate now. I don't sleep much.
+? act>=3
+self: You rang that? A little thing like you? Come here, you've a button hanging off.
+?
+self: I heard a bell from Saltry way. Just the one. I thought, well. That's somebody who's had enough.
+again
+self: I've had enough too, dear, but I've got my knitting.
+
+## talk fair_stall
+? fair>=3 !fair_paid
+: The box is full. On top lies a note: "To whoever keeps paying when nobody's looking. This was my best one."
+> give brass 60
+> set fair_paid
+? fair_paid
+: The stall is empty but for a new sign: "Gone fishing. Trust you completely."
+?
+: A stall with turnips, a box, and no owner. "Pay what's fair. I'm not looking."
+ask nell n: What's fair?
+- Pay 5 brass
+  if brass>=5
+    > add brass -5
+    > add fair 1
+    > heal 4
+    : You put five brass in the box and eat a turnip. It is an honest turnip.
+  else
+    : You turn out your pocket. Lint, and Cob. Neither is currency.
+- Take one for nothing
+  > heal 4
+  > set fair_stolen
+  : You eat a turnip. It tastes of turnip, and slightly of being watched.
+- Leave it
+  cob: Very wise. They're turnips.
+
+## talk bell_bellfield
+? mended_bellfield
+: Bellfield's little bell, mended. Osk's mark is on the old crack: a tiny hammer.
+? pin_bellfield
+: You set the pin, tap it home, and wipe the crack with your sleeve, the way Osk does.
+> sfx clang
+> wait 20
+> jingle j_bell
+> set mended_bellfield
+> add mended 1
+> give brass 20
+nell: That one's done, Osk.
+?
+: A market bell, cracked, on a crooked post. Osk made it. The hanging pin is missing.
+again
+: The pin is gone. There are magpie feathers on the post.
+
+## talk poster_bellfield
+? act>=14
+: The poster has been folded into a very good hat, and is on the goose.
+? act>=5
+: Every poster is torn down but this one. Under it, in shaky capitals: "NO. SIGNED, HOBB, REEVE."
+?
+: *Please keep quiet. People are resting. A. V.* The handwriting is the loveliest you have ever seen.
+
+## talk sign_bellfield
+?
+: *Bellfield.* West: Thornwick. North: the Old Road. East: Harrowdown. South: Millbrook, Saltry. No geese after dark.
+
+## talk stone_verse
+?
+: Cut into the smallest stone: "Four of us listen. Say back what we say. We were lonely before you were clever."
+
+// ---------------- Millbrook ----------------
+
+## talk berta name=Berta sheet=miller voice=text_b hushed="act>=16"
+? act>=16
+: The wheel turns. The stones grind. Berta does not. There is flour on her eyelashes.
+? act>=14
+self happy: Listen to that wheel! She squeaks in *tune* today!
+? galewick_grey
+self sad: Galewick's mills are turning and there's nobody to stop for lunch. So the lamp's lit again.
+? galeworks_done
+self happy: All six of them, turning! I felt it through the floor. I've put the lamp out. Oil's not free.
+again
+self: *Clonk*, says mine. That's her saying hello to the others.
+? act>=5
+self: Six mills over in Galewick, and all of them stopped. I've left a lamp in my window. For the flour of it.
+? act>=3
+self: Water's running quicker since that bell. My wheel's got ideas.
+self: There's something shiny on one of the paddles. I'm not going up. I've met that wheel.
+?
+self: Can't hush a mill, whatever the poster says. I asked the wheel. It said *clonk*.
+again
+self: *Clonk*, it said.
+
+## talk sign_millbrook
+?
+: *Millbrook.* Do not ride the wheel. Do not let your brother ride the wheel. Do not say he dared you.
+
+// ---------------- Harrowdown ----------------
+
+## talk ham name="Farmer Ham" sheet=farmer voice=text_c hushed="act>=16"
+? keep:collar !given:collar act>=16
+: You put the little collar into the grey hand. Slowly, one finger at a time, it closes.
+> call memory_collar
+> return collar
+> give brass 80
+? keep:collar !given:collar
+nell: I found this. It says *Biscuit*.
+self shock: That's... he slipped it. He always slipped it. He went after the ferry, see. Miss Linnet was on it.
+self: She always had a crust for him. He'd have followed that woman into the *sea*.
+> call memory_collar
+self sad: He could swim like anything. I kept thinking, he's a dog. He'll just come home.
+self: He'll have stayed by her, then. He never lost anything in his life but this.
+> return collar
+> give brass 80
+? act>=16
+: Farmer Ham is grey, with one hand low at his side, at the height of a dog's head.
+? act>=14
+self happy: Found my one over! Small, brown, thinks he's a sheep. He's been at that bowl for *weeks*.
+self: I put a rope on him. He slipped it. I had to go and stand behind the barn for a bit.
+again
+self happy: I'm calling him Crust.
+? act>=9
+self: I count the sheep, and I come out one over. Every night. I think something's standing with them.
+? given:collar
+self: Hung it by the door, on the low nail. That's his nail.
+? act>=3
+self: Green, over the wood! The sheep won't look at it. They don't trust news.
+?
+self: That bowl's for the dog. No, there's no dog. Twelve years, there's been no dog. I just fill it.
+again
+self: Something eats it. I don't look into it.
+
+## scene memory_collar
+> music "" 1
+> tint memory 60
+: A pier, crowded. A young teacher laughs and holds up a rope with nothing on the end. "Mr Ham! He's done it *again*!"
+: A brown dog goes past everybody's knees, takes the gangplank in two jumps, and sits down on her feet.
+: "Then he goes on the list," says the captain. "Full fare." And he pays it himself.
+> wait 60
+> tint none 60
+> music map
+
+## talk posy name=Posy sheet=girl voice=text_a hushed="act>=16"
+? keep:specs !given:specs act>=16
+: You fold the grey fingers round the spectacles. They tighten. She always was careful with other people's things.
+> call memory_specs
+> return specs
+> give brass 100
+? keep:specs !given:specs
+self shock: Those are Miss Linnet's! She can't see a *thing* without those!
+> call memory_specs
+self sad: She said, finish the page, and I'll mark it on Monday. I finished the page.
+self: I'm seventeen now, Nell. I'm small, but I'm seventeen. I teach the little ones. Nobody told me to stop.
+self happy: I'm going to mark it myself. I think I'll give me a good one.
+> return specs
+> give brass 100
+? act>=16
+: Posy is at the blackboard. The sentence stops at "and then the sea".
+? given:specs
+self happy: Nine out of ten. I spelled "separate" wrong. She'd never have let that go.
+? act>=14
+self happy: Lesson one today: shouting. Lesson two: louder.
+? act>=9
+self: Two children didn't come today. Their mother says they've gone quiet. She said it very quietly.
+? act>=5
+self: I've taken Galewick off the spelling list. The little ones kept crying at the G.
+?
+self: This is the school. I teach the lower years. All six of them. Miss Linnet's away.
+again
+self: She's been away twelve years. I keep her chair free.
+
+## scene memory_specs
+> music "" 1
+> tint memory 60
+: Chalk dust in the sun. A small girl with a big book. "Miss, will you bring me back a bell?"
+: "They don't sell them, Posy." "Then a *sound* of one."
+: The teacher takes off her glasses, and thinks about it properly.
+: "Finish the page," she says. "I'll see what I can carry."
+> wait 60
+> tint none 60
+> music map
+
+## talk wenna name=Wenna sheet=fisher2 voice=text_b hushed="act>=16"
+? act>=16
+: Wenna is counting sheep. She has been asleep on her feet, or something like it, since "nine".
+? wool
+self: Wool from me, thistledown from Thornwick, and a *proper* tailor.
+self: Kilnmarket's got one. He's loud, but he's proper.
+? wool_quest burrs>=5
+self happy: Look at them! Bald as eggs, and so polite! A deal's a deal. Here's your *wool*.
+> give thing wool
+? wool_quest
+self: Burrbacks have been rolling in with my flock. Five sheep, stuck all over. Ring near them and the burrs jump off.
+? act>=2
+self: You're out in *that*? In this wind? With things about? You want padding, girl.
+ask self n: Get the burrs out of my flock, and I'll give you wool for a coat. Well?
+- I'll do it.
+  self happy: Five sheep. They look like hedges. You can't miss them.
+  > set wool_quest
+- Not now.
+  self: Suit yourself. Mind your elbows.
+?
+self: Mind the sheep.
+
+## talk scarecrow
+? scarecrow_done
+: The scarecrow has your hat on. You don't own a hat. It suits him, though.
+? act>=16
+: The only one in Harrowdown who looks the same as ever.
+?
+: Four scarecrows, four fields. This one has a slate round its neck: "We all look at what we are afraid of."
+again
+: The last line on the slate is smudged: "...and the crow sits where nobody looks."
+
+## talk sign_harrowdown
+?
+: *Harrowdown.* Three farms, one school, no nonsense. South: Bellfield.

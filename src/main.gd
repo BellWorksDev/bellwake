@@ -10,6 +10,8 @@ static var me: Main
 var sv := SubViewport.new()
 var out := TextureRect.new()
 var ui := CanvasLayer.new()
+var hud: Hud
+var talk: Talk
 var post: ShaderMaterial
 var world: World
 var scale := 4
@@ -38,6 +40,10 @@ func _ready() -> void:
 	cl.add_child(cr)
 	ui.layer = 2
 	sv.add_child(ui)
+	hud = Hud.new(self)
+	ui.add_child(hud)
+	talk = Talk.new(self)
+	ui.add_child(talk)
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -57,7 +63,15 @@ func _ready() -> void:
 		bot.name = "Bot"
 		add_child(bot)
 		return
-	start_map("test")
+	new_game()
+
+func new_game(slot := 0) -> void:
+	## black at once, the bedroom underneath (a scene needs a map), then the story; `start` begins by itself from its zone at the bed
+	Game.fresh(slot)
+	post.set_shader_parameter("fade_col", Color.BLACK)
+	post.set_shader_parameter("fade", 1.0)
+	start_map("saltry_workshop", "bed")
+	talk.play_scene("prologue")
 
 static func fit_view(win: Vector2i, zoom := 0) -> Array:
 	## window size -> [scale, view size]
@@ -66,6 +80,7 @@ static func fit_view(win: Vector2i, zoom := 0) -> Array:
 
 func fit() -> void:
 	var win := get_window().size
+	if DisplayServer.get_name() == "headless": win = Vector2i(1280, 720)   # a hidden run has a 64 x 64 window: nothing would be on screen
 	if win.x < 2 or win.y < 2: return
 	var f := fit_view(win, int(Game.opt.zoom))
 	scale = f[0]
@@ -86,29 +101,36 @@ func start_map(id: String, at := "") -> void:
 	world = World.new()
 	sv.add_child(world)
 	sv.move_child(world, 0)
-	world.open(id, Vector2(view))
-	if at != "":
-		world.pl.p = world.place(at)
-		world.pl.safe = world.pl.p
-		world.enter(world.map.room_at(world.pl.p), false)
+	world.open(id, Vector2(view), at if at else "start")
+	hud.reset()
+	var d := world.place_dir(at if at else "start")
+	if d: world.pl.face = Vector2(World.DIRS[d])
 
-func go(id: String, at := "") -> void:
-	## leave for another place, through black
+func go(id: String, at := "", how := "", dir := Vector2.ZERO) -> void:
+	## leave for another place, through black. With `how` (walk stairs edge hole) she is seen leaving in direction `dir` and
+	## coming out on the other side; without it everything stands still
 	if changing: return
 	changing = true
-	hold += 1
-	await fade(1.0)
+	if how: world.pl.leave(how, dir)
+	else: hold += 1
+	await fade(1.0, 24 if how == "stairs" else 16)
+	if how: hold += 1
 	start_map(id, at)
-	await fade(0.0)
-	hold -= 1
+	if how:
+		world.pl.arrive(how, world.way(at))
+		hold -= 1
+	await fade(0.0, 16)
+	if not how: hold -= 1
 	changing = false
 
 func fade(k: float, n := 20, c := Color.BLACK) -> void:
 	var from: float = post.get_shader_parameter("fade") if post.get_shader_parameter("fade") != null else 0.0
 	post.set_shader_parameter("fade_col", c)
 	for i in n:
+		if talk.skip: break
 		post.set_shader_parameter("fade", lerpf(from, k, float(i + 1) / n))
 		await ticked
+	post.set_shader_parameter("fade", k)
 
 func _physics_process(_d: float) -> void:
 	for i in speed:

@@ -1,0 +1,41 @@
+// Hanna's and Pim's house. While the shutters are closed (osk_taken, before act 7) Hanna stays in; otherwise she stands outside in saltry.txt.
+// Pim is never in here: he is on watch in the lane. What he leaves lying about tells the rest: the map, the chair that lost a leg to his sword, his bed.
+@map saltry_hanna unit=20x12 theme=house music=saltry title="Hanna's house"
+@room home at=0,0
+####################
+####################
+##................##
+##................##
+##................##
+##................##
+##................##
+##......,,,,......##
+##......,,,,......##
+##......,,,,......##
+##................##
+#########:##########
++ 9,11 door saltry/hanna id=door dir=d
++ 9,9 start dir=u
+// kitchen
++ 3,2 prop stove
++ 3,2 sign hanna_stove look=none
++ 5,2 prop shelf anim=jars
++ 7,2 prop barrel
++ 5,6 prop table anim=food if="act<14"
++ 5,6 prop table anim=idle if="act>=14"
++ 3,6 prop stool
++ 7,6 npc hanna id=hanna dir=d if="osk_taken act<7"
++ 3,9 prop chair anim=side
++ 3,9 sign hanna_chair look=none
+// Pim's corner
++ 16,3 prop bed anim=green
++ 16,3 sign hanna_bed look=none
++ 14,3 prop stool
++ 12,3 prop table anim=book
++ 12,3 sign hanna_map look=none
++ 14,8 prop rug anim=green solid=0
++ 17,7 prop crate
++ 17,9 prop lamp anim=lit if="!saltry_hushed"
++ 17,9 prop lamp anim=off if="saltry_hushed"
++ 2,10 pot
++ 5,10 pot

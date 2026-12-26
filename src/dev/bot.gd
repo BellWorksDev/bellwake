@@ -14,6 +14,7 @@ func _ready() -> void:
 	m = get_parent()
 	Ctl.script_on = true
 	Game.slot = 9
+	Game.s.gear.append("clapper")
 	Game.rng.seed = 7
 	m.speed = 10
 	await get_tree().process_frame
@@ -22,6 +23,11 @@ func _ready() -> void:
 	get_tree().quit(1 if bad else 0)
 
 func play() -> void: pass
+
+func fresh() -> void:
+	## a new game, but with the clapper: most tests need it
+	Game.fresh(9)
+	Game.s.gear.append("clapper")
 
 func ok(c: bool, what: String) -> void:
 	n += 1

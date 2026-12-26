@@ -1,0 +1,321 @@
+// Acts 2 and 3: Thornwick, Rootbell Hollow
+
+// ---------------- scenes ----------------
+
+## scene thornwick_arrive
+> cam thornwick_gate 60
+> wait 30
+: Thornwick. The trees have no colour at all, as if whoever was painting them had been called away.
+> cam nell 40
+cob: I don't care for it. There's no birds. A wood with no birds is only furniture.
+> set thornwick_seen
+
+## scene tamsin_meet
+> face tamsin nell
+> emote tamsin !
+tamsin angry: Stop there. Not one more step. Look down.
+> cam snare_spot 40
+> wait 40
+: There is a loop of cord in the leaves, a hand's width from your boot.
+> cam nell 40
+tamsin: That'd have had you up that oak by the ankle. You walk like a dropped crate.
+nell: I'm looking for the way in. To Rootbell.
+tamsin shut: There isn't one. It closed up, twelve years back. Roots thick as cows.
+tamsin: And if there was, I'd have set a snare in front of it. Go home.
+> go tamsin tamsin_post n
+> wait 30
+> show wren wren_hide
+> emote wren !
+wren happy: *Psst.* She's lying. Well, she isn't. But she's *wrong*, which is better.
+wren: I'm Wren. That's my sister. She's not cross, that's just her face.
+wren: Is that a crab? Is he *yours*? Does he go in small holes?
+cob shock: I beg your pardon?
+wren happy: Because I know a small hole! Behind the old lodge! Don't tell Tam!
+> go wren wren_lodge fast
+> hide wren
+> set met_tamsin
+> set met_wren
+
+## scene wren_path
+> face wren nell
+wren happy: You came! Nobody ever comes! Look: the roots are shut, but there's a gap at the bottom.
+wren: There's a kind of latch inside, all wood. I can touch it with a stick. I can't *turn* it.
+cob: And you would like me to go into the dark hole, under the angry tree.
+wren: Yes please.
+> emote cob ...
+cob: He said please, Nell. Nobody told me he'd say *please*.
+: Set Cob down with {r}, and send him in. Stand still while he's gone.
+> set wren_path
+
+## scene rootbell_open
+> sfx chain
+> shake 2 40
+> cam rootbell_door 40
+> wait 60
+: The roots let go of one another, slowly, like fingers.
+> cam nell 40
+wren shock: It *worked*! Three years I've been poking that!
+wren: I'll stay here and point, so you can't get lost coming out. I'm good at pointing.
+nell: Go home, Wren. It'll be dark.
+wren happy: It's a wood. It's always dark. Go *on*!
+wren: Oh! And if I'm not back for supper, you can have what's in my nest box. That's the law.
+> set rootbell_open
+
+## scene rootbell_enter
+> music dungeon1
+> card "Rootbell Hollow" "Little Sorrel sleeps here"
+cob: Hear that? No? That's what I mean. A whole tree, holding its breath.
+
+## scene rootbell_moorline
+cob: It's a rope with opinions. Two hooks.
+: Fire one hook at a thing. Then fire the other at another. The *Moorline* hauls them together.
+: If there's no second thing, the second thing is you.
+cob: I'd like it noted that I'm not to be the second thing.
+
+## scene boss_snaremother_start
+> cam boss 40
+> sfx growl
+> wait 40
+cob shock: It's a flower! It's a *mouth*! It's a flower that's *mostly* mouth!
+> cam nell 30
+
+## scene boss_snaremother_end
+> wait 40
+: Something small comes loose from the leaves: a child's laugh, a wet afternoon, a game of hide and seek.
+cob: Nobody ever found him, that one. He won. He was so pleased.
+
+## scene boss_burdock_start
+> cam boss 60
+> sfx crack
+> shake 2 30
+> wait 60
+: The tree has grown round its own bell, knot over knot.
+: It's how you'd close your hand on something you couldn't bear to lose.
+cob: It isn't guarding her. It's *hugging* her.
+nell: She can't ring like that.
+cob sad: No. That's rather the trouble with hugging.
+> cam nell 40
+
+## scene boss_burdock_end
+> wait 60
+: Old Burdock's knots fall open, one by one. He doesn't seem to mind.
+> cam sorrel 60
+> wait 30
+: She is a small bell for so big a tree. Round her lip, in moss: *Little Sorrel. For the ones who were nearly home.*
+> cam nell 40
+
+## scene rootbell_ring
+> music "" 1
+> go nell bell_spot slow
+> wait 40
+nell: Your turn.
+> anim nell ring
+> flash 20
+> sfx toll_big
+> shake 3 60
+> wait 100
+: The note goes down into the roots, and out along every one of them, and up.
+> fx wood_green
+> jingle j_bossclear
+> wait 120
+> give brass 100
+> add bells 1
+> set bell_rootbell
+> card "Little Sorrel" "The first Tidebell rings"
+cob happy: Did you hear? Did you *hear* them all go up? Hundreds! Like starlings!
+> set rootbell_done
+
+## scene wren_grey
+> music "" 1
+> cam wren 60
+> wait 60
+: The wood is green to the top of the hill. Every leaf is moving.
+: Wren stands where you left him. He is pointing the way out. He is quite grey.
+> cam nell 40
+nell: Wren?
+> wait 60
+nell sad: Wren, we did it. Look.
+> sfx wind_gust
+> music vane
+> fx vane_voice
+vane: He was very helpful, your friend. He told me all about you. He was so *proud*.
+vane: I asked him to be quiet. He said, "Not till she's out."
+> wait 40
+vane: You must see that I cannot have that. Not from children. It is how such things begin.
+nell angry: He's *nine*!
+vane: Yes. And now he will never be sorry for anything.
+> sfx wind_gust
+> music sorrow 1
+> wait 60
+cob sad: He never even shouted for us. He kept his arm up.
+> show tamsin tamsin_enter
+> go tamsin wren_side fast
+> wait 40
+tamsin: ...
+tamsin shock: His hands are cold. I told him to take his gloves.
+> wait 60
+tamsin angry: Say something. Was it *you* brought him here?
+ask tamsin sad: Was it?
+- Yes.
+  nell sad: He showed me the way in. I should have made him go home.
+  tamsin: Nobody ever made Wren go home. I've been trying since he could walk.
+- He wanted to help.
+  tamsin: He always does. He helped a fox out of my snare once. It bit him. He said sorry to it.
+> wait 40
+tamsin: That man. The one in the wind. Has he got a throat?
+cob: As far as we know.
+tamsin: Good.
+> face tamsin nell
+tamsin: The road north's over the ravine. There's no bridge now. But you've a line.
+tamsin: Zip to the post on the far side. Then Highmoor, and Galewick. The next bell's in the mills.
+tamsin: I'll bring him home first. Then I'll be behind you. You won't hear me.
+> set tamsin_joined
+> set wren_grey
+> act 4
+> music map
+
+// ---------------- bosses ----------------
+
+## boss snaremother
+name: Snaremother
+title: She only wants to hold you
+cob: The tongue! Hook its tongue, and *pull*!
+cob: It's dizzy! Hit it while it's rude!
+
+## boss burdock
+name: Old Burdock
+title: The tree that would not let go
+cob: The knots! Hook a knot, hook a post!
+cob: There, in the middle! His heart's open!
+cob: One more knot! Mind the roots!
+
+// ---------------- Thornwick ----------------
+
+## talk bram_axe name=Holt sheet=woodsman voice=text_c hushed="act>=16 | act>=10 act<=13"
+? act>=16 | act>=10 act<=13
+: Holt's axe is stuck halfway through a log. The log has begun to sprout.
+? act>=14
+self happy: I sang while I chopped. Cut my own bench in half. Worth it.
+? act>=7
+self: Another tree went grey last night, out at the edge. Just the one. I'm not telling the others.
+? act>=5
+self: Tamsin's off after you again. She left me the boy to mind. I read him the almanac.
+? act>=3
+self: Green! I'd forgotten which one green *was*. I've cut nothing all day. I couldn't pick on anybody.
+?
+self: Grey wood burns grey. Gives no heat. We sit round it out of manners.
+again
+self: Big tree, middle of the wood. That's the Rootbell. I wouldn't.
+
+## talk elsi name=Elsi sheet=farmwife voice=text_a hushed="act>=16 | act>=10 act<=13"
+? act>=16 | act>=10 act<=13
+: Elsi stands with her basket, as grey as a mushroom, and rather less talkative.
+? act>=3
+self happy: The mushrooms have learnt a second verse! I didn't teach them! I don't know *who* did!
+? down_got
+self: Use that down kindly. It's flown further than you have.
+?
+self: The mushrooms sing, dear. Get lost out there, and you follow the *high* ones. Low ones lead to bog.
+again
+self: High is home, low is wet. My mother walked into the bog humming.
+
+## talk fenn name="Old Fenn" sheet=gramps voice=text_c hushed="act>=16 | act>=10 act<=13"
+? act>=16 | act>=10 act<=13
+: Old Fenn is grey, and smiling a little. He must have been in the good part of a story.
+? act>=14 post>=2
+self happy: I've been up the moor, about a dance. Don't ask. Or ask my *knees*. They'll tell you.
+again
+self: Fifty years. We could have been doing that the whole time, the pair of us.
+? act>=14
+self: They'll tell this one when I'm gone. I've told them to make me taller.
+? post>=2 !fenn_letter
+self shock: From *Toller*? She's forgiven me? What for? She stood on *mine*!
+> wait 30
+self: ... Kites, is it? Hm. How steep is that road, would you say?
+> set fenn_letter
+? act>=7
+self: I knew a boy called Aldric. He'd come and listen to the Rootbell for hours. He'd *thank* her, after.
+self: That's the bit I can't get to fit.
+? act>=3
+self happy: Little Sorrel! That's her! She used to ring for lost folk, and by heaven they'd come out of the trees.
+?
+self: There's a bell in the big tree. They hung her on a sapling, and the sapling got attached.
+again
+self: That's a joke. It's also what happened.
+
+## talk rilla name=Rilla sheet=girl voice=text_a hushed="act>=16 | act>=10 act<=13"
+? act>=16 | act>=10 act<=13
+: Rilla has her eyes covered. She is still counting. Nobody is hiding.
+? act>=14
+self happy: Wren owes me forty-one turns at hide and seek! He says it doesn't count if you're a statue!
+? post>=1 !rilla_letter
+self happy: I got a letter like a *bird*! He wants my tree. So I'm sending him an acorn.
+self: It's the same tree. It's just slow.
+> set rilla_letter
+? act>=4
+self: I tell Wren what we did every day. Today I told him I had an egg.
+self: Do you think he minds if it's boring?
+?
+self: Wren's the best hider in the whole wood. I've been looking since breakfast.
+again
+self: Don't tell me! ... Is he up something?
+
+## talk corm name=Corm sheet=woodsman voice=text_b hushed="act>=16 | act>=10 act<=13"
+? act>=16 | act>=10 act<=13
+: Corm is looking straight up. Whatever he saw coming, he didn't duck.
+? act>=5
+self: Verger came by, to count us. I gave him a wrong number. Then I gave him directions. *Low* mushrooms.
+?
+self: See a loop in the leaves, whack it. Or walk round. Or do what I did, and hang there till Tuesday.
+again
+self: You get a lovely view, mind.
+
+## talk nestbox
+? nest_open
+: The nest box is empty, apart from a feather. You put the feather back.
+? act>=14 act<=15
+: Wren's nest box. The chalk on the door has been gone over again, harder.
+nell: He's back. So it's private.
+? wren_grey
+: Wren's nest box. Inside there is a list, headed THINGS THAT ARE MINE. It has one thing on it.
+> give ribbon wren
+> set nest_open
+nell sad: Only till you're back. Then it's yours again. That's the law.
+?
+: A nest box with a door, and on the door in chalk: "WREN'S. NOT A BIRD. PRIVATE."
+
+## talk bell_thornwick
+? mended_thornwick
+: The lodge bell, mended. A real wren has moved in on top of it.
+? pin_thornwick
+: You fit the pin, and pack the crack with pitch. It's what Osk would do. He'd grumble more.
+> sfx clang
+> wait 20
+> jingle j_bell
+> set mended_thornwick
+> add mended 1
+> give brass 20
+?
+: The lodge bell, cracked by frost. Osk's hammer mark is on it. The hanging pin is gone.
+again
+: There's a drag mark in the pine needles. Something took the pin down a burrow.
+
+## talk down_bush
+? down_got
+: The thistle is quite bald. It looks relieved.
+? wool_quest
+: A thistle as tall as you are, with a head of down like a cloud. You fill a pocket.
+> give thing down
+> set down_got
+?
+: A thistle as tall as you are. It is holding on to its fluff.
+
+## talk sign_thornwick
+?
+: *Thornwick.* Keep to the path. If the path moves, that was not the path.
+
+## talk poster_thornwick
+? act>=3
+: *Please keep quiet.* Ivy has grown right across it in a single day. Only the word *Please* is left.
+?
+: *Please keep quiet. People are resting.* Someone has added, in charcoal: "WHERE". It's the same thing Cob asked.

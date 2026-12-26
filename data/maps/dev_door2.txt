@@ -1,0 +1,19 @@
+@map dev_door2 unit=20x12 theme=house music=none title="Behind the test doors"
+@room hall at=0,0
+####################
+####################
+##................##
+##................##
+##................##
+..................##
+##................##
+##................##
+##................##
+##................##
+##................##
+#####:#####:########
++ 9,6 start dir=u
++ 5,11 door dev_door/house id=in dir=d
++ 11,11 door dev_door/steps id=steps dir=d how=stairs
++ 0,5 door dev_door/east id=west dir=l how=edge
++ 14,5 mark landing dir=r

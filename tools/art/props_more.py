@@ -1,0 +1,540 @@
+"""Props of the story: Osk's house, Saltry, the Sea Cave, the roads. Run: python tools/art/props_more.py
+Same style and measures as props.py (flat furniture, light from the upper left). Names and use: docs/ART.md."""
+from pix import *
+import props, props_nature
+from draw import Pic
+from props import bell, BR, GD, WD, ST, IR, GY
+
+PAPER, LINE = '#f8f0d8', '#8880a0'
+RED = ramp('#c04848', 5)          # the child's coat: faded red, the only warm red in the drawer
+SALT = '#f0f0f8'
+TF = ramp('#80c8f0', 5, dark=.4, light=1.6)   # the Tidefork: the pale blue of its icon, gold knob
+
+
+def one(n, im, ox=None, oy=None, **kw):
+    sheet(n, {'idle': (0, [im])}, ox=im.w // 2 if ox is None else ox, oy=im.h - 1 if oy is None else oy, **kw)
+
+
+def S(n, ox, oy, **anims):
+    sheet(n, {k: (v if isinstance(v, tuple) else (0, [v])) for k, v in anims.items()}, ox=ox, oy=oy)
+
+
+# ---------------------------------------------------------------- Osk's house
+def folded_coat(im, x, y, label=True):
+    """a small coat, folded square: two sleeves laid across, cuffs white with salt, a pinned label (15x9)"""
+    im.rect(x, y, 15, 9, INK); im.rect(x + 1, y + 1, 13, 7, RED[2]); im.rect(x + 1, y + 1, 13, 1, RED[4]); im.rect(x + 1, y + 7, 13, 1, RED[1])
+    im.line(x + 4, y + 1, x + 7, y + 4, RED[1]); im.line(x + 10, y + 1, x + 7, y + 4, RED[1])
+    im.rect(x + 1, y + 5, 2, 2, SALT); im.rect(x + 12, y + 5, 2, 2, SALT)
+    if label: im.rect(x + 5, y + 4, 5, 3, PAPER); im.rect(x + 6, y + 5, 3, 1, LINE)
+
+
+def fork(im, x, y):
+    """the Tidefork lying flat, prongs to the right (22x7)"""
+    im.rect(x, y + 1, 12, 5, INK); im.rect(x + 10, y, 12, 3, INK); im.rect(x + 10, y + 4, 12, 3, INK); im.rect(x + 10, y, 3, 7, INK)
+    im.rect(x + 3, y + 3, 8, 1, TF[3]); im.rect(x + 1, y + 2, 2, 3, GD[4]); im.rect(x + 11, y + 1, 1, 5, TF[3]); im.rect(x + 11, y + 1, 10, 1, TF[4]); im.rect(x + 11, y + 5, 10, 1, TF[2])
+
+
+def osk_drawer(out=0, inside=None):
+    """out: how far the drawer is pulled, 0 to 8 px"""
+    im = Canvas(32, 32)
+    im.rect(0, 0, 32, 24, INK); im.rect(1, 1, 30, 9, WD[4]); im.rect(1, 1, 30, 1, WD[5]); im.rect(3, 4, 18, 1, WD[3]); im.rect(12, 7, 16, 1, WD[3])
+    im.rect(1, 10, 30, 1, WD[1]); im.rect(1, 11, 30, 11, WD[2]); im.rect(4, 22, 24, 2, INK)
+    if out:
+        im.rect(2, 11, 28, 11 + out - 1, INK); im.rect(3, 12, 26, 9 + out, WD[0]); im.rect(3, 12, 1, 9 + out, WD[3]); im.rect(28, 12, 1, 9 + out, WD[1])
+        if inside == 'spoon': im.ellipse(8, 17.5, 3.6, 2.8, INK); im.rect(10, 16, 15, 3, INK); im.ellipse(8, 17.4, 2.6, 1.8, WD[5]); im.rect(10, 17, 14, 1, WD[5]); im.put(7, 17, WD[3]); im.put(8, 17, WD[3])
+        if inside == 'coat': folded_coat(im, 8, 13)
+        if inside == 'fork': im.rect(5, 13, 22, 9, RED[2]); im.rect(5, 13, 22, 1, RED[3]); im.rect(5, 21, 22, 1, RED[1]); im.rect(5, 18, 2, 3, SALT); im.rect(25, 18, 2, 3, SALT); fork(im, 5, 14)
+    y, h = (14 + out, 10) if out else (12, 9)
+    im.rect(2, y - 1, 28, h + 1, INK) if out else im.frame(2, 11, 28, 11, WD[0])
+    im.rect(3, y, 26, h - 1, WD[3]); im.rect(3, y, 26, 1, WD[5]); im.rect(3, y + h - 2, 26, 1, WD[1])
+    for x in (6, 22): im.rect(x, y + 3, 4, 2, INK); im.rect(x, y + 3, 4, 1, BR[4])
+    im.rect(14, y + 1, 5, 6, INK); im.rect(15, y + 2, 3, 4, BR[4]); im.rect(15, y + 2, 3, 1, BR[5]); im.rect(16, y + 3, 1, 2, INK)
+    return im
+
+
+def tiny_coat(k):
+    """the coat Nell was found in. folded: on a table or the floor; held: spread out, as somebody holds it up"""
+    if k == 'folded':
+        im = Canvas(16, 18); folded_coat(im, 0, 8); return im
+    im = Canvas(16, 18)
+    im.poly([(4, 1), (11, 1), (15, 9), (12, 11), (13, 17), (2, 17), (3, 11), (0, 9)], INK)
+    im.poly([(5, 2), (10, 2), (11, 6), (12, 16), (3, 16), (4, 6)], RED[2]); im.line(4, 3, 2, 8, RED[2], 2); im.line(11, 3, 13, 8, RED[1], 2)
+    im.rect(1, 8, 3, 2, SALT); im.rect(12, 8, 3, 2, SALT); im.rect(5, 2, 6, 2, PAPER); im.line(8, 4, 8, 16, RED[0]); im.rect(5, 5, 1, 11, RED[3])
+    for y in (7, 10, 13): im.put(9, y, GD[4])
+    im.rect(4, 12, 3, 1, RED[1]); im.rect(3, 16, 10, 1, RED[1])
+    return im
+
+
+def stove_out():
+    """props.stove with the fire out: dark grate, ash, the pot still on it"""
+    im = props.stove(0); r = ramp('#585468', 6)
+    im.rect(6, 22, 12, 7, WD[0]); im.rect(7, 27, 10, 2, r[3]); im.rect(9, 26, 5, 1, r[4]); im.rect(8, 28, 8, 1, r[2])
+    return im
+
+
+def wall_hook(k):
+    """hangs on a wall: a short board with one hook; Osk's flat cap; Nell's tools (hammer and file)"""
+    im = Canvas(16, 20); im.rect(2, 1, 12, 5, INK); im.rect(3, 2, 10, 3, WD[3]); im.rect(3, 2, 10, 1, WD[5]); im.rect(7, 4, 2, 5, INK); im.rect(7, 4, 1, 4, IR[4])
+    if k == 'cap':          # a flat cap hung by its back edge, peak down
+        c = ramp('#506080', 5)
+        im.poly([(5, 6), (10, 6), (14, 11), (14, 15), (1, 15), (1, 11)], INK); im.poly([(6, 7), (9, 7), (13, 11), (13, 13), (2, 13), (2, 11)], c[2])
+        im.line(6, 7, 3, 11, c[4]); im.line(8, 7, 8, 12, c[1]); im.line(9, 7, 12, 12, c[1]); im.rect(2, 13, 12, 1, c[0])
+        im.rect(3, 14, 10, 4, INK); im.rect(4, 15, 8, 2, c[3]); im.rect(4, 16, 8, 1, c[1])
+    if k == 'tools':
+        im.rect(3, 6, 10, 2, INK); im.rect(4, 6, 8, 1, WD[2])
+        im.rect(3, 7, 4, 12, INK); im.rect(4, 11, 2, 7, WD[4]); im.rect(1, 8, 8, 5, INK); im.rect(2, 9, 6, 3, IR[3]); im.rect(2, 9, 6, 1, IR[5])
+        im.rect(10, 7, 4, 12, INK); im.rect(11, 8, 2, 7, IR[4]); im.rect(12, 8, 1, 7, IR[2]); im.rect(11, 15, 2, 3, RED[2])
+    return im
+
+
+def door_marks(new):
+    """twelve pencil marks up the post beside a door (32 high like `door`), one per spring; new: a thirteenth at the top"""
+    im = Canvas(8, 32); im.rect(0, 0, 8, 32, INK); im.rect(1, 1, 6, 30, WD[4]); im.rect(1, 1, 1, 30, WD[5]); im.rect(6, 1, 1, 30, WD[2])
+    for i in range(12): im.rect(2, 29 - i * 2, 3 if i % 3 else 4, 1, WD[1])
+    if new: im.rect(2, 3, 4, 1, INK); im.put(5, 2, INK)
+    return im
+
+
+def blanket():
+    im = Canvas(16, 12); b = ramp('#5878a8', 5); im.rect(0, 1, 16, 11, INK); im.rect(1, 2, 14, 4, b[3]); im.rect(1, 2, 14, 1, b[4]); im.rect(1, 6, 14, 5, b[2])
+    for y in (7, 9): im.rect(2, y, 13, 1, b[1])
+    for x in (4, 11): im.rect(x, 2, 2, 9, PAPER); im.rect(x, 7, 2, 1, LINE); im.rect(x, 9, 2, 1, LINE)
+    im.put(1, 6, INK); return im
+
+
+def flower_jar():
+    im = Canvas(12, 20); g = ramp('#58a050', 4)
+    for x0, x1, y in ((6, 3, 5), (6, 6, 3), (6, 9, 6)): im.line(x0, 12, x1, y, g[1])
+    im.rect(2, 10, 8, 10, INK); im.rect(3, 11, 6, 8, '#a8d8e8'); im.rect(3, 14, 6, 5, '#68a8c8'); im.rect(3, 11, 1, 7, SALT); im.rect(5, 11, 1, 6, g[2]); im.rect(7, 11, 1, 5, g[1])
+    for x, y, c in ((3, 5, '#f8d058'), (6, 2, '#f8f0f8'), (9, 6, '#e87888')):
+        im.rect(x - 2, y - 1, 5, 3, INK); im.rect(x - 1, y - 2, 3, 5, INK); im.rect(x - 1, y - 1, 3, 3, c); im.put(x, y, '#c87828')
+    return im
+
+
+def anvil_bell(done):
+    """the small bell from the first scene, lying on `anvil`: half made (dull, rough, no clapper) or finished (bright)"""
+    im = Canvas(24, 20); b = bell(12, 12, BR if done else ramp('#786858', 6), clap=done); im.blit(b, 7, 0)
+    if done: im.put(10, 3, SALT); im.put(9, 4, SALT)
+    return im
+
+
+def chair(k):
+    """Osk's chair: down (front), side (pulled up to the bed; flipped for the other side)"""
+    im = Canvas(16, 24)
+    if k == 'down':
+        im.rect(1, 0, 14, 14, INK); im.rect(2, 1, 12, 11, WD[3]); im.rect(2, 1, 12, 2, WD[5])
+        for x in (5, 9): im.rect(x, 4, 2, 7, WD[1])
+        im.rect(1, 12, 14, 7, INK); im.rect(2, 13, 12, 3, '#6880b0'); im.rect(2, 13, 12, 1, '#88a8d0'); im.rect(2, 16, 12, 2, WD[2])
+        for x in (1, 12): im.rect(x, 18, 3, 6, INK); im.rect(x + 1, 18, 1, 5, WD[3])
+    else:
+        im.rect(1, 0, 4, 24, INK); im.rect(2, 1, 2, 22, WD[3]); im.rect(2, 1, 1, 22, WD[5]); im.rect(3, 11, 12, 7, INK); im.rect(4, 12, 10, 3, '#6880b0'); im.rect(4, 12, 10, 1, '#88a8d0'); im.rect(4, 15, 10, 2, WD[2])
+        im.rect(11, 17, 4, 7, INK); im.rect(12, 17, 2, 6, WD[3])
+    return im
+
+
+def log_book(k):
+    """the log of a wrecked ship: shut (on the floor or a table), open"""
+    c = ramp('#486898', 5)
+    if k == 'shut':
+        im = Canvas(20, 14); im.rect(3, 1, 14, 13, INK); im.rect(4, 2, 12, 9, c[2]); im.rect(4, 2, 12, 1, c[4]); im.rect(4, 2, 2, 9, c[1]); im.rect(4, 11, 12, 2, PAPER); im.rect(4, 12, 12, 1, LINE); im.rect(8, 5, 6, 3, GD[4]); im.rect(9, 6, 4, 1, c[1]); return im
+    im = Canvas(20, 14); im.rect(0, 2, 20, 12, INK); im.rect(1, 3, 18, 10, c[2]); im.rect(2, 2, 16, 10, INK); im.rect(2, 3, 8, 8, PAPER); im.rect(10, 3, 8, 8, PAPER); im.rect(9, 3, 2, 8, '#d0c0a8')
+    for y in (4, 6, 8): im.rect(3, y, 5, 1, LINE); im.rect(12, y, 5 if y < 8 else 2, 1, LINE)
+    return im
+
+
+# ---------------------------------------------------------------- Saltry and other towns
+def shutters(k):
+    """over a 9x9 window of the houses in props_nature.py; the window's centre is at 11,6"""
+    im = Canvas(23, 14); c = ramp('#488070', 5)
+    def leaf(x, w):
+        im.rect(x, 0, w, 13, INK); im.rect(x + 1, 1, w - 2, 11, c[3]); im.rect(x + 1, 1, w - 2, 1, c[4])
+        for y in (3, 5, 7, 9): im.rect(x + 1, y, w - 2, 1, c[1])
+    if k in ('dark', 'open', 'ajar'):
+        im.rect(6, 1, 11, 11, '#583828'); im.rect(7, 2, 9, 9, '#f8d878' if k != 'dark' else '#304868'); im.rect(7, 2, 9, 2, '#f8f0c0' if k != 'dark' else '#486888'); im.rect(11, 2, 1, 9, '#583828'); im.rect(7, 6, 9, 1, '#583828')
+    if k == 'dark': return im
+    if k == 'open': leaf(0, 6); leaf(17, 6)
+    if k == 'closed': leaf(5, 7); leaf(11, 7); im.rect(9, 6, 5, 2, INK); im.rect(10, 6, 3, 1, IR[4])
+    if k == 'ajar': leaf(5, 7); leaf(15, 5)
+    return im
+
+
+def poster(k):
+    """on a wall, 16x20. bell: Bell-hanging tonight; vane; moustache; over: Vane's over the bell one; torn; thanks"""
+    im = Canvas(16, 20); w = PAPER
+    def script(y0, n):
+        for i in range(n): im.rect(4 + i % 2, y0 + i * 2, 8 - 3 * (i % 2), 1, LINE)
+    if k == 'torn':
+        im.poly([(1, 1), (14, 1), (14, 6), (11, 5), (9, 8), (6, 6), (4, 9), (1, 7)], INK); im.poly([(2, 2), (13, 2), (13, 4), (11, 4), (9, 6), (6, 5), (4, 7), (2, 6)], w); im.rect(4, 3, 6, 1, LINE); im.rect(12, 14, 3, 4, INK); im.rect(12, 15, 2, 2, w)
+        return im
+    if k == 'over': im.rect(0, 2, 13, 18, INK); im.rect(1, 3, 11, 16, '#f0c060'); im.rect(1, 17, 5, 1, RED[2])
+    im.rect(1, 0, 14, 18, INK); im.rect(2, 1, 12, 16, '#f0c060' if k == 'bell' else w); im.rect(2, 16, 12, 1, '#b87830' if k == 'bell' else '#d0c0a8')
+    if k == 'bell':
+        im.rect(3, 2, 10, 2, RED[2]); im.poly([(7, 5), (8, 5), (10, 10), (11, 12), (4, 12), (5, 10)], RED[2]); im.rect(7, 12, 2, 2, RED[1]); im.rect(6, 7, 1, 3, RED[4])
+    else:
+        c = ramp('#506080', 5); im.frame(3, 2, 10, 14, '#d0c0a8')
+        if k == 'thanks': im.line(5, 6, 7, 4, c[2]); im.line(7, 4, 10, 6, c[2]); script(8, 3)
+        else:           # a sleeping moon face
+            im.ellipse(8, 7, 4.6, 4.6, c[1]); im.ellipse(8, 7, 3.7, 3.7, '#f0d890'); im.rect(5, 6, 2, 1, INK); im.rect(9, 6, 2, 1, INK); im.rect(7, 9, 2, 1, RED[1]); script(13, 1)
+        if k == 'moustache': im.rect(4, 8, 8, 1, INK); im.rect(3, 7, 2, 1, INK); im.rect(11, 7, 2, 1, INK); im.put(7, 7, INK); im.put(8, 7, INK)
+        im.rect(10, 14, 2, 1, RED[2])
+    im.put(8, 1, IR[2]); return im
+
+
+def bunting(f):
+    """32 wide, repeats side by side: a string of flags between two points"""
+    im = Canvas(32, 16); C = [ramp(c, 4) for c in ('#d85848', '#f0c048', '#4890c0', '#58a868')]
+    for x in range(32): im.put(x, 1 + round(3 * math.sin(math.pi * (x + .5) / 32)), INK)
+    for i in range(4):
+        x = i * 8 + 1; y = 2 + round(3 * math.sin(math.pi * (x + 3) / 32)); s = (0, 1, 0, -1)[(f + i) % 4] if f is not None else 0
+        im.poly([(x - 1, y), (x + 6, y), (x + 3 + s, y + 10)], INK); im.poly([(x, y), (x + 5, y), (x + 3 + s, y + 7)], C[i][2]); im.rect(x, y, 6, 1, C[i][3])
+    return im
+
+
+def harbour_bell(sw=0., split=False, empty=False):
+    """the big bell of Saltry pier in its frame, 48x56; foot of the posts at y 52"""
+    im = Canvas(48, 56)
+    for x in (2, 40):
+        im.rect(x, 8, 6, 45, INK); im.rect(x + 1, 9, 4, 43, WD[3]); im.rect(x + 1, 9, 1, 43, WD[5]); im.rect(x + 4, 9, 1, 43, WD[1]); im.rect(x - 1, 49, 8, 5, INK); im.rect(x, 50, 6, 3, GY[3]); im.rect(x, 50, 6, 1, GY[5])
+    im.line(8, 18, 14, 11, INK, 3); im.line(39, 18, 33, 11, INK, 3); im.line(8, 17, 14, 11, WD[3]); im.line(39, 17, 33, 11, WD[2])
+    im.rect(0, 4, 48, 7, INK); im.rect(1, 5, 46, 5, WD[4]); im.rect(1, 5, 46, 1, WD[5]); im.rect(1, 9, 46, 1, WD[2])
+    if empty: im.rect(22, 10, 4, 4, INK); im.rect(23, 10, 2, 3, IR[3]); return im
+    b = bell(30, 32, ramp('#c08030', 6), sw)
+    if split:                 # from crown to rim, with a gap one can see through
+        pts = [(15, 3), (13, 8), (16, 13), (13, 18), (16, 23), (14, 29)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]): b.line(x0, y0, x1, y1, INK, 2)
+        for y in range(20, 30):
+            for x in (14, 15): b.a[y, x] = rgb(INK) + (255,) if y < 26 else (0, 0, 0, 0)
+    im.blit(b, 9, 10); im.rect(21, 9, 6, 4, INK); im.rect(22, 9, 4, 3, IR[3]); return im
+
+
+def town_gate(k):
+    """two leaves between two posts, 48x40: shut, open, gone (posts only)"""
+    im = Canvas(48, 40)
+    if k == 'shut':
+        for x in (7, 24):
+            im.rect(x, 10, 17, 25, INK)
+            for i in range(3): im.rect(x + 1 + i * 5, 11, 5, 23, WD[3]); im.rect(x + 1 + i * 5, 11, 1, 23, WD[4]); im.rect(x + 5 + i * 5, 11, 1, 23, WD[1])
+            for y in (14, 28): im.rect(x + 1, y, 15, 3, IR[2]); im.rect(x + 1, y, 15, 1, IR[4])
+        im.rect(19, 20, 10, 4, INK); im.rect(20, 21, 8, 2, WD[5])
+    if k == 'open':
+        for x in (7, 36):
+            im.rect(x, 10, 5, 29, INK); im.rect(x + 1, 11, 3, 27, WD[3]); im.rect(x + 1, 11, 1, 27, WD[4])
+            for y in (14, 30): im.rect(x + 1, y, 3, 3, IR[2])
+    for x in (0, 40):
+        im.rect(x, 2, 8, 35, INK); im.rect(x + 1, 3, 6, 33, GY[3]); im.rect(x + 1, 3, 6, 2, GY[5]); im.rect(x + 6, 5, 1, 31, GY[1])
+        for y in (11, 19, 27): im.rect(x + 1, y, 6, 1, GY[1])
+    return im
+
+
+def gate_bench():
+    """one leaf of the gate laid over two stones: Garrick's bench"""
+    im = Canvas(32, 20)
+    for x in (3, 22): im.rect(x, 11, 7, 8, INK); im.rect(x + 1, 12, 5, 6, GY[3]); im.rect(x + 1, 12, 5, 1, GY[5])
+    im.rect(0, 1, 32, 13, INK); im.rect(1, 2, 30, 8, WD[4]); im.rect(1, 2, 30, 1, WD[5]); im.rect(1, 10, 30, 3, WD[2])
+    for y in (4, 7): im.rect(1, y, 30, 1, WD[2])
+    for x in (5, 24): im.rect(x, 2, 3, 11, IR[2]); im.rect(x, 2, 1, 11, IR[4])
+    return im
+
+
+def well_lid():
+    """a round plank lid with a stone on it, over `well`"""
+    im = Canvas(28, 14); im.ellipse(14, 8, 13.6, 5.8, INK); im.ellipse(14, 7.2, 12.4, 4.6, WD[4])
+    for x in (7, 13, 19): im.line(x, 4, x, 10, WD[2])
+    im.ellipse(15, 5, 5, 4, INK); im.ellipse(15, 4.6, 4, 3, GY[3]); im.ellipse(14, 3.6, 2, 1.2, GY[5]); return im
+
+
+def stools_stacked():
+    im = Canvas(16, 26); st = props.stool(); im.blit(st.flipv(), 1, 1); im.blit(st, 1, 12)
+    return im
+
+
+def boots(k):
+    """pair: Pim's sea boots by his door; one: Joss's lost boot, half in the mud"""
+    im = Canvas(16, 14); c = ramp('#c89838' if k == 'pair' else '#588048', 5)
+    for x in ((1, 8) if k == 'pair' else (4,)):
+        im.rect(x, 0, 6, 10, INK); im.rect(x, 8, 8, 6, INK); im.rect(x + 1, 1, 4, 11, c[2]); im.rect(x + 1, 1, 4, 1, c[0]); im.rect(x + 1, 2, 1, 9, c[4]); im.rect(x + 1, 9, 6, 3, c[2]); im.rect(x + 5, 9, 2, 1, c[4]); im.rect(x + 1, 12, 6, 1, c[0])
+    if k == 'one': m = ramp('#887060', 4); im.ellipse(8, 12, 7.4, 2.4, m[1]); im.ellipse(8, 12, 5, 1.4, m[2])
+    return im
+
+
+def burnt_letter():
+    im = Canvas(14, 12); im.poly([(1, 2), (12, 1), (13, 6), (10, 7), (9, 10), (6, 8), (3, 10), (1, 8)], INK); im.poly([(2, 3), (11, 2), (11, 5), (8, 6), (7, 8), (5, 7), (3, 8)], PAPER)
+    im.rect(3, 4, 7, 1, LINE); im.rect(3, 6, 3, 1, LINE)
+    for x, y in ((11, 5), (8, 7), (5, 8), (9, 6)): im.put(x, y, '#a86030')
+    return im
+
+
+def toy_boat(f=None):
+    """Tobin's boat; f 0 to 3: on the water, rocking"""
+    im = Canvas(18, 20); y = (0, 1, 1, 0)[f] if f is not None else 0
+    im.rect(8, 1 + y, 2, 13, INK); im.poly([(9, 1 + y), (16, 11 + y), (9, 11 + y)], INK); im.poly([(10, 4 + y), (14, 10 + y), (10, 10 + y)], SALT); im.poly([(8, 3 + y), (2, 11 + y), (8, 11 + y)], INK); im.poly([(7, 6 + y), (4, 10 + y), (7, 10 + y)], RED[3])
+    im.poly([(1, 12 + y), (17, 12 + y), (14, 18 + y), (4, 18 + y)], INK); im.poly([(3, 13 + y), (15, 13 + y), (13, 16 + y), (5, 16 + y)], WD[3]); im.rect(3, 13 + y, 13, 1, WD[5])
+    if f is not None: im.rect(0, 17, 18, 3, (0, 0, 0), 0); im.a[17:20] = 0; o = f % 2; im.rect(2 - o, 17, 5, 1, '#a8d8e8'); im.rect(11 + o, 17, 5, 1, '#a8d8e8'); im.rect(6, 18, 6, 1, '#68a8c8')
+    return im
+
+
+def hen(k, f=0):
+    """Anwen's chickens; seen from the side, facing right; mirror for left"""
+    im = Canvas(18, 18); w = ramp('#e8d8c0', 5); y = 1 if (k == 'walk' and f % 2) or k == 'sit' else 0; hx, hy = {'peck': (14, 11 + f)}.get(k, (12, 5 + y))
+    if k != 'sit':
+        for i, x in enumerate((7, 10)): dx = (0, 1, 0, -1)[f] * (1 if i else -1) if k == 'walk' else 0; im.rect(x + dx, 13, 1, 4, '#e09030'); im.put(x + dx + 1, 16, '#e09030')
+    b = 2 if k == 'sit' else 0
+    im.ellipse(8, 10 + b, 6, 4.6, INK); im.poly([(1, 4 + b), (5, 6 + b), (5, 11 + b), (2, 10 + b)], INK); im.ellipse(hx, hy + b, 3.2, 3.2, INK); im.line(10, 9 + b, hx - 1, hy + b, INK, 4)
+    im.ellipse(8, 9.8 + b, 4.9, 3.5, w[3]); im.poly([(2, 6 + b), (5, 7 + b), (4, 10 + b)], w[2]); im.line(10, 9 + b, hx - 1, hy + b, w[3], 2); im.ellipse(hx, hy + b, 2, 2, w[4]); im.ellipse(7, 10.4 + b, 3, 1.6, w[2]); im.rect(5, 12 + b, 6, 1, w[1])
+    im.put(hx + 1, hy + b, INK); im.rect(hx + 3, hy + b, 2, 1, '#e09030'); im.rect(hx - 1, hy - 4 + b, 3, 2, RED[2]); im.put(hx + 2, hy + 2 + b, RED[2])
+    return im
+
+
+def hen_crate(f):
+    """two chickens in a slatted crate"""
+    im = Canvas(24, 24); im.rect(1, 6, 22, 17, INK); im.rect(2, 7, 20, 15, WD[0]); h = hen('sit').crop(6, 2, 12, 14)
+    im.blit(h, 9, 6 + f); im.blit(h.flip(), 2, 9 - f)
+    for y in (7, 13, 19): im.rect(1, y - 1, 22, 4, INK) if y != 13 else None; im.rect(2, y, 20, 2, WD[4] if y != 13 else WD[3]); im.rect(2, y, 20, 1, WD[5])
+    for x in (1, 20): im.rect(x, 6, 3, 17, INK); im.rect(x + 1, 7, 1, 15, WD[4])
+    return im
+
+
+def feast_table(k):
+    """32x26, repeats side by side: a white cloth; pie: fish pie with a tail out of the crust and mugs; left: half eaten; bare"""
+    im = Canvas(32, 28); im.rect(0, 4, 32, 21, INK); im.rect(0, 5, 32, 11, SALT); im.rect(0, 16, 32, 7, '#c0c8e0'); im.rect(0, 16, 32, 1, '#9098b8')
+    for x in range(0, 32, 4): im.rect(x, 21, 2, 2, RED[2]); im.rect(x, 5, 2, 1, RED[2])
+    for x in (2, 26): im.rect(x, 24, 4, 4, INK); im.rect(x + 1, 24, 2, 3, WD[3])
+    if k != 'bare':
+        im.ellipse(15, 9.5, 9.4, 5, INK); im.ellipse(15, 9.2, 8.2, 3.8, '#b87830'); im.ellipse(15, 8.6, 6.8, 2.9, '#f0c060')
+        if k == 'pie': im.poly([(13, 9), (11, 1), (15, 4), (19, 1), (17, 9)], INK); im.poly([(14, 8), (13, 4), (15, 6), (17, 4), (16, 8)], '#68a8c8')
+        else: im.poly([(15, 8), (24, 5), (24, 13), (17, 12)], INK); im.poly([(16, 9), (22, 7), (22, 11), (18, 11)], SALT); im.rect(11, 8, 3, 1, '#b87830')
+        for x in (1, 26): im.rect(x, 3, 5, 6, INK); im.rect(x + 1, 4, 3, 4, WD[3]); im.rect(x + 1, 4, 3, 1, PAPER)
+    return im
+
+
+def seaweed():
+    im = Canvas(16, 14); g = ramp('#488858', 5)
+    for x0, x1, h in ((3, 1, 8), (6, 7, 12), (9, 8, 9), (12, 14, 11)): im.line(x0, 13, x1, 13 - h, INK, 4)
+    for x0, x1, h in ((3, 1, 7), (6, 7, 11), (9, 8, 8), (12, 14, 10)): im.line(x0, 12, x1, 13 - h, g[2], 2); im.line(x0, 11, x1, 13 - h, g[4])
+    return im
+
+
+# ---------------------------------------------------------------- asked for by the story: Nell in bed, the inn
+def nell_bed(f):
+    """Nell asleep in the blue bed of props.bed, seen from above. f 1 = breathing in."""
+    im = props.bed('#4870b0'); r = ramp('#4870b0', 5); H = ramp('#403878', 5)
+    im.stamp(['....kkkkkk....',
+              '..kkaaaabbkk..',
+              '.kaaaaabbbbck.',
+              'kaaaaabbbbbbck',
+              'kaabbbbbbbbbck',
+              'kabbcsscbsccck',
+              'kabsssssssscck',
+              'kbcseesseescck',
+              'kbcpssssspccck',
+              '.kcssssssssck.'], dict(k=H[0], a=H[4], b=H[3], c=H[1], s='#f8c098', p='#e89080', e='#683848'), 3, 5)
+    y = 15 - f
+    im.rect(2, y, 16, 28 - y, r[2]); im.rect(2, y, 16, 3, r[4]); im.rect(2, y + 3, 16, 1, r[1])
+    im.rect(5 - f, y + 4, 10 + 2 * f, 22 - y, r[3]); im.rect(6, y + 4, 5 + f, 7, r[4]); im.rect(9, 21, 1, 4, r[2])
+    im.rect(2, 26, 16, 2, r[1]); im.rect(3, y + 5, 1, 8, r[1]); im.rect(16, y + 5, 1, 8, r[1])
+    return im
+
+def inn():
+    """the inn at Saltry: as wide and high as h_salt2, the door in the same place"""
+    im = props_nature.house(64, '#4a8878', '#f0dcb0', 'plaster', 20, H=26, sign='bed', wins=False)
+    props_nature.window(im, 53, 50); G = ramp('#5a9048', 5)
+    im.rect(50, 60, 15, 5, INK); im.rect(51, 62, 13, 2, WD[3])                  # flower box
+    for i, x in enumerate(range(51, 64, 2)): im.rect(x, 60, 2, 2, G[2 + i % 2]); im.put(x, 59 + i % 2, '#e86858' if i % 2 else '#f8e080')
+    return im
+
+
+def pup(v='r', step=None, dy=0, wag=0, head=0, lie=False, blink=False):
+    """Crust, a small brown stray. v d/u/r; step 0..3 = running; wag -1..1; head 0 up .. 1 in the bowl; lie = curled up asleep"""
+    c = Clay(26, 22); B = ramp('#965a34', 5, light=1.35); D = ramp('#5c3424', 4); W = ramp('#ecd8b0', 4, dark=.6, light=1.06)
+    cx, gy = 13, 20.2; side = v == 'r'
+    if lie:
+        c.group().ball(cx - 1, gy - 3.6 + dy, 0, 7.4, 4.2 - dy * .4, 4, B)
+        c.group().limb((cx - 7, gy - 2.4, 6), (cx - 1, gy - .8, 7), 1.5, 1.1, D)          # tail round the paws
+        c.group().ball(cx + 4.4, gy - 3.2, 8, 3.6, 2.9, 3, B); c.ball(cx + 7, gy - 1.9, 9, 2.0, 1.5, 2, W)
+        c.group().limb((cx + 3, gy - 5, 11), (cx + 1.6, gy - 2.2, 11), 1.4, 1.1, D)
+        im = c.render(); im.rect(int(cx + 5), int(gy - 3), 2, 1, INK); im.put(int(cx + 8), int(gy - 3), INK); return im
+    top = gy - 7 + dy
+    if side:
+        SW = [(-2.6, 2.6), (-.6, .8), (2.4, -2.4), (.4, -.6)]
+        a, b = SW[step] if step is not None else (0, 0)
+        for lx, k, z in ((-4, a, 3), (4, b, 3), (-3, b * .8, -6), (5, a * .8, -6)):
+            up = 1.2 if step is not None and k > 1 else 0
+            c.group().limb((cx + lx - 1, top + 2, z), (cx + lx - 1 + k, gy - 1 - up, z), 1.3, 1.1, B if z > 0 else D)
+        c.group().limb((cx - 6, top - 1, 0), (cx - 9 + abs(wag), top - 5 - wag, 0), 1.3, .9, B)
+        c.group().ball(cx - 1, top, 0, 6, 3.4, 4, B); c.ball(cx + 3, top + .4, 1, 3.4, 3.6, 4, B); c.ball(cx + 4.4, top + 2, 3, 1.8, 1.8, 2, W)
+        hx, hy = cx + 6 + head * .6, top - 4 + head * 7
+        c.group().ball(hx, hy, 8, 3.4, 3.2, 3, B); c.ball(hx + 3, hy + 1.3, 9, 2.2, 1.6, 2, W)
+        fl = 1.4 if step in (1, 3) else 0
+        c.group().limb((hx - 1.6, hy - 2, 12), (hx - 2.8 - fl, hy + 1.6 - fl * 1.4, 12), 1.5, 1.2, D)
+    else:
+        k = 0 if step is None else (1.6, 0, -1.6, 0)[step]
+        for i in (-1, 1): c.group().limb((cx + i * 2.6, top + 2, 4), (cx + i * 2.8, gy - 1 - max(0, i * k), 4), 1.4, 1.2, B)
+        c.group().ball(cx, top, 0, 4, 4, 4, B)
+        if v == 'd':
+            c.ball(cx, top + 1.6, 4, 2, 2, 2, W); c.group().limb((cx + 2, top + 1, -8), (cx + 6 + wag * 1.2, top - 2.4 - wag, -8), 1.2, .9, B)
+            hx, hy = cx, top - 4 + head * 5; c.group().ball(hx, hy, 9, 3.9, 3.4, 3, B); c.ball(hx, hy + 1.7, 12, 1.9, 1.5, 2, W)
+        else:
+            hx, hy = cx, top - 5; c.group().ball(hx, hy, -8, 3.8, 3.4, 3, B)
+            c.group().limb((cx, top + 1, 8), (cx + wag * 2.6, top - 3.4, 9), 1.3, .9, D)
+        for i in (-1, 1): c.group().limb((hx + i * 3, hy - 2, 14 if v == 'd' else -4), (hx + i * 4.6, hy + 1.4, 14 if v == 'd' else -4), 1.4, 1.1, D)
+    im = c.render(); x, y = int(round(hx)), int(round(hy))
+    if side:
+        im.rect(x + 1, y - (0 if blink else 1), 1 + blink, 1 if blink else 2, INK); im.rect(x + 4, y, 2, 1, INK)
+    elif v == 'd':
+        for ex in (x - 2, x + 1): im.rect(ex, y - (0 if blink else 1), 1, 1 if blink else 2, INK)
+        im.rect(x - 1, y + 1, 2, 1, INK)
+    return im
+
+
+def osk_scarf(v, dy=0):
+    """a knitted scarf over Osk's own picture (24x32, origin 12,32); it keeps its colour while he is grey"""
+    im = Canvas(24, 32); R = ramp('#c84840', 5); k = dict(k=R[0], d=R[1], m=R[2], l=R[4], w='#f8ecd0', s='#c8b090')
+    if v == 'd': im.stamp(['.kwwllwwllmk.', 'kwwllwwllmmdk', '.kddsmmdsddk.', '..kkmmmkkkk..', '...kwwsk.....', '...kllmk.....', '...kwwsk.....', '...kllmk.....', '...kwsws.....'], k, 5, 17 + dy)
+    elif v == 'u': im.stamp(['.kwwllwwllmk.', 'kwllwwllwmmdk', '.kddssddsddk.', '..kkkkkkkkk..'], k, 5, 17 + dy)
+    else: im.stamp(['.kwwllwwlmk.', 'kwllwwllmmdk', '.kddssddsdk.', '..kkmmdkkk..', '...kwwsk....', '...kllmk....', '...kwwsk....', '...kwsws....'], k, 6, 17 + dy)
+    return im
+
+
+# ---------------------------------------------------------------- the Old Road
+def milestone(k):
+    """18x25, a squat road stone, leaning a little. bell: a bell and the miles; vane: the same stone, a crescent moon cut over the bell; mossy; broken: the top lies beside it"""
+    p = Pic(18, 25, dict(a='#d8d8d0', b='#a8a8b0', c='#787890', d='#505068', k='#181028', m='#88b050', n='#507840', w='#f0f0e8'), {'m': 'n'})
+    lean = 0 if k == 'broken' else .7
+    if k == 'broken':
+        st = p.fill('b', '3,24! 2.6,14 5,12.5! 7,14.5! 9,12! 11,14! 14,11.5! 14.6,24!'); p.fill('c', '12,11! 16,11! 16,25! 11.5,25! 12.4,18', st); p.fill('a', '2,12! 5,12.5! 4.6,17 5,23! 3,23!', st)
+        p.stroke('a', '5,13.5 7,15.4 9,13 11,15', .8, .8, st)
+        p.rows(6, 17, ['d.dd', 'dddd', '.d.d'])
+    else:
+        st = p.fill('b', '3,24! 2.6,%g 4,5 8,2.6 12.4,4.4 14.4,9 14.8,24!' % (12 + lean)); p.fill('c', '11,3 16,4 16,25! 11.4,25! 12.6,16 12.4,8', st); p.fill('a', '2,12 3.6,5 8,2 10,3.4 6.4,5.6 5,10 5,17 4.4,20 2,20', st); p.rows(5, 4, ['.ww', 'w..'])
+        if k == 'vane': p.rows(5, 6, ['..ddd..', '.dad...', 'dad....', 'dad....', 'daad..d', '.daaad.', '..ddd..'])
+        else: p.rows(6, 6, ['..d..', '.dcd.', '.dcd.', 'dcccd', 'ddddd', '..d..'])
+        p.rows(5, 15, ['d.d.d.d', 'd.d.d.d', 'a.a.a.a']); p.rows(12, 9, ['d', '.d', 'd', '.d'])
+    if k in ('mossy', 'broken'):
+        if k == 'mossy': p.rows(3, 3, ['....mmmm', '..mmmmnm', '.mmnmmn.', 'mmn.mn..', 'mn..n...', 'n.......'])
+        p.rows(3, 19, ['m.......mm.', 'mm.....mmnn', 'mnmm..mmnnm', 'nnmnmmnnmnn'])
+    p.rows(2, 21, ['n..........nn.', 'mn.n.....nnmn.', 'nmnmn.n.nmnnmn']) if k != 'broken' else None
+    p.tidy().edge('k'); return p.out()
+
+
+def fallen_top():
+    """16x10, the top of the broken milestone in the grass, half the bell on it"""
+    p = Pic(16, 10, dict(a='#d8d8d0', b='#a8a8b0', c='#787890', d='#505068', k='#181028', m='#88b050', n='#507840'), {'m': 'n'})
+    st = p.fill('b', '2,8! 1.6,5 4,2.4 9,2 13,3.6! 11.6,5.6! 14,7! 13,9!'); p.fill('a', '1,5 4,2 9,1.6 10,3 5,4 3,7', st); p.fill('c', '3,9! 14,6.6! 14,10! 3,10!', st); p.rows(6, 4, ['.dd', 'dcc', 'dcc', '.dd'])
+    p.rows(2, 7, ['n....m..n', 'mn.nmn.nmn']); p.tidy().edge('k'); return p.out()
+
+
+def dead_lamp(k, f=0):
+    """20x42, one of Wick's twelve lamps: an old hooked road lamp, crooked, with a round lantern. dead: cracked glass, ivy, a web; catch: the first spark; lit"""
+    p = Pic(20, 42, dict(a='#a8b0c0', b='#687088', c='#485068', d='#303450', k='#181028', g='#506878', h='#80a0a8', y='#f8d868', w='#fff8d0', o='#e88838', m='#88b050', n='#507840', r='#a86040'), {'m': 'n'})
+    on = k == 'lit'
+    # foot, crooked pole, crook with a curl
+    p.fill('c', '2,41! 2,38.6! 4,37! 9,37! 11,38.6! 11,41!'); p.fill('b', '3,38! 5,37! 8,37! 8,38.6! 3,39!')
+    p.stroke('c', '6.6,37 6,28 6.8,19 5.6,11 6.4,6 9.6,3.6 13,4.6 14,8', 3, 2, mid=2.6); p.stroke('a' if on else 'b', '5.8,37 5.2,28 6,19 4.8,11 5.8,6 9,3.2', .9, .8, mid=1.1)
+    p.stroke('c', '6.4,12 9,11 10,8.6 8.6,7.4', 1.2, .8); p.rows(4, 24, ['bbbbb', 'ddddd']); p.rows(6, 31, ['r', 'r', '.r'])
+    # lantern: cap, glass between two ribs, bottom ring
+    p.rows(10, 9, ['...cc...', '..bccd..', '.bbcccd.', 'bbbccccd', 'dddddddd'])
+    gl = {'dead': ['.ghggggd', '.hggkggd', '.hgkgggd', '.gggkggd', '.gggggkd', '.ggggggd', '..ggggd.'],
+          'catch': ['.gggggg.', '.ghgggg.', '.ggooggd', '.goyyogd', '.goywogd', '.ggooggd', '..gggg..'],
+          'lit': [['.oyyyyo.', '.yywwyyo', '.ywwwwyo', '.ywwwwyo', '.yywwyyo', '.oyyyyoo', '..oooo..'], ['.oyyyyo.', '.yyyyyyo', '.yywwyyo', '.ywwwwyo', '.ywwwwyo', '.oywwyoo', '..oooo..']][f]}[k]
+    p.rows(10, 14, gl); p.rows(10, 21, ['.bccccd.', '..dccd..'])
+    # ivy on the pole, a web in the crook
+    p.rows(3, 26, ['....mm', '...mnm', '.mm.n.', 'mnmn..', '.n.mm.', '..mmnm', '.mnm.n', '.nm...', 'mmn...', 'mnmm..', '.nmnm.'])
+    if k == 'dead': p.rows(8, 6, ['h.h.h', '.h.h.', 'h.h..'])
+    p.tidy().edge('k'); return p.out()
+
+
+def poster_post(k):
+    """20x32, a poster nailed to a board on a post by the road; k as in poster()"""
+    p = Pic(20, 32, dict(a='#d8a468', b='#b07840', c='#805030', d='#583428', k='#181028', m='#88b050', n='#507840'), {'m': 'n'})
+    p.fill('b', '8,31! 8,2! 10,.8! 12,2! 12,31!'); p.fill('c', '10.6,1! 12,2! 12,31! 10.6,31!'); p.stroke('a', '8.6,2 8.6,30', .7, .7)
+    p.fill('b', '1,3! 19,2.4! 19,21.6! 1,22.4!'); p.fill('c', '17,2! 19,2! 19,22! 1,23! 1,20.6! 17,20!'); p.stroke('a', '1.5,3.8 18,3.2', .9, .9); p.rows(2, 8, ['c', '.', '.', '.', 'c'])
+    p.rows(9, 24, ['.d', 'd', '.d']); p.rows(5, 28, ['..m...n..', '.mn...mn.', 'nmnm.nmnm']); p.tidy().edge('k'); im = p.out(); im.blit(poster(k), 2, 3); return im
+
+
+def pale_crab(k='idle', f=0, legs=0, flip=False):
+    """20x14, a very small pale crab, no bigger than Nell's boot. k: idle (f = claws and eyes a little higher), wave (f = claw 0..1), sit (legs folded),
+    up (sits, seen from behind), side (sits, looks right; flip = left). legs 0..2 = steps of the walk"""
+    p = Pic(20, 14, dict(a='#fff4e0', b='#ecd0b8', c='#c09a94', d='#80647c', e='#e8a090', w='#ffffff', k='#181028'), {'a': 'd', 'b': 'd', 'c': 'd', 'w': 'd', 'e': 'd'})
+    R = lambda x, y, r: p.rows(19 - x - max(map(len, r)) + 1, y, [s.ljust(max(map(len, r)), '.')[::-1] for s in r]) if flip else p.rows(x, y, r)
+    y = 1 if k in ('sit', 'up', 'side') else 0
+    if k == 'side':
+        R(5, 6, ['..aaaaa..', '.aaaaaabb', 'aaababbbb', 'bbbbbbbbc', '.cbbbbcc.']); R(10, 3, ['wk.wk', 'kk.kk', '.c..c']); R(13, 9, ['.ae', 'abb', '.bc']); R(5, 11, ['cc.cc.c']); return p.edge('k').out()
+    if k == 'up':
+        R(6, 5, ['.aaaaaa.', 'aaaaaabb', 'aabaabbb', 'abbbbbbc', 'bcbbbcbc', '.cccccc.']); R(7, 3, ['a....b', 'c....c'])
+        R(3, 8, ['.ab', 'abb', 'bc.']); R(14, 8, ['bb.', 'bbc', '.cc']); R(5, 11, ['c.c....c.c']); return p.edge('k').out()
+    R(6, 5 + y, ['.aaaaaa.', 'aaaaaabb', 'aababbbb', 'abbbbbbc', '.bccccc.']); u = f if k == 'idle' else 0
+    R(6, 2 + y - u, ['wk....wk', 'kk....kk', '.c....c.'] + ['.c....c.'] * u)
+    if k == 'sit': R(3, 9, ['.ab', 'ebb', '.ec']); R(14, 9, ['ab.', 'bbe', 'ce.'])
+    else:
+        R(2, 3 - u, ['e.a.', 'ab.a', 'abbb', '.bb.', '..bc'] + ['..bc'] * u)
+        if k == 'wave': R(14, 1 if f else 2, ['.e.a', '.ab.', '.abb', '.bb.', '.b..', 'cb..'] if f else ['..ea', '.ab.', '.bbb', '.bb.', 'cb..'])
+        else: R(14, 3 - u, ['.a.e', 'a.bb', 'bbbc', '.bc.', 'cb..'] + ['cb..'] * u)
+    if k == 'sit': R(5, 11, ['cc......cc'])
+    else: R(3, 9, [['.cc', 'c.c', 'c.c'], ['.cc', '.cc', 'c..'], ['ccc', 'c.c', '..c']][legs]); R(14, 9, [['cc.', 'c.c', 'c.c'], ['ccc', 'c.c', 'c..'], ['cc.', 'cc.', '..c']][legs])
+    return p.edge('k').out()
+
+
+def flat_rock():
+    """40x22, a low rock with a flat top: room for the clapper on the left and the handbell on the right"""
+    p = Pic(40, 22, dict(a='#a8b8c0', b='#8494a8', c='#5c6888', d='#3c4468', e='#282c4c', k='#181028', m='#70a090', n='#487878', w='#e0dcd0'), {'m': 'n', 'w': 'd'})
+    st = p.fill('c', '2,19! 1.5,11 3,7! 8,3! 17,2! 31,2.4! 36.6,5.4! 38.6,11 38,19! 30,21 10,21')
+    p.fill('d', '25,13! 31,12! 38.6,8! 40,22! 28,22! 26,18!', st); p.fill('d', '9,14! 14,14.4! 15,18! 12,21! 9,21! 10,17!', st); p.fill('e', '2,19! 14,20.4 26,20.2 38,18! 38,22! 2,22!', st)
+    top = p.fill('b', '2,8.6! 4,6! 8.6,3! 17,2! 31,2.4! 36.6,5.4! 38,8! 32,11.6! 24,12.6! 13,12.8! 6,11.4!', st)
+    p.stroke('a', '3,9 6.4,11 13,12.2 24,12 31.6,11 37,8.2', .8, .6, st, mid=1); p.fill('a', '7,6! 11,4! 20,3.4! 25,4! 17,5.6! 10,7.4!', st)
+    p.stroke('c', '29,3 27.4,5.4 29,7.6 27.6,11', .6, .8, st, mid=1); p.stroke('c', '12,9.4 15,10 17,9.4', .5, .5, st, mid=.9); p.stroke('d', '27.6,12 29,15 27.6,18', .8, .5, st, mid=1)
+    p.stroke('b', '17,15 18,18', .8, .5, st); p.stroke('c', '33,14 35,17', .8, .5, st, mid=1.4); p.stroke('b', '4.4,12.6 5,16', .8, .5, st)
+    p.rows(3, 16, ['.m..', 'mnm.', 'nnmn', '.nn.']); p.rows(34, 15, ['..m', '.mn', 'mnn']); p.rows(20, 16, ['.w.', 'wcw']); p.rows(23, 18, ['ww'])
+    p.tidy().edge('k'); return p.out()
+
+
+def cob_bell(k='stand'):
+    """20x18, Cob's cracked brass handbell without Cob: stand (the shape of `cob` hide, the crack larger), lie (on its side, mouth to the left)"""
+    p = Pic(20, 18, dict(a='#f8f090', b='#f0c058', c='#b07820', d='#783810', e='#481000', k='#281018'), {q: 'k' for q in 'abcde'})
+    if k == 'stand':
+        p.rows(4, 5, ['.....cc.....', '...aaabcd...', '...aaakcd...', '...aabkcd...', '...aaabkd...', '..aaaabkcd..', '..aaaakbcd..', '..aaaabkcd..', '.caaaabbkcd.', 'aaaaaabbkccd', 'aaaaaabbcccd'])
+    else:
+        p.rows(2, 4, ['..aa............', '.aeea...........', '.aeeeaa.........', 'aeeeebaaaaaa....', 'aeeeebaaakaaa...', 'beeeebaaakkaabb.', 'beeeebbbbbkbbbac', 'beeecbbbbkkbbbbc', 'beecebcccckccbc.',
+                      'ceeebccccccccc..', '.ceebcc.........', '.cccc...........', '..cc............'])
+    return p.edge('k').out()
+
+
+def build():
+    d = osk_drawer
+    S('osk_drawer', 16, 20, locked=d(), opening=(8, [d(), d(3), d(6), d(8, 'spoon')]), spoon=d(8, 'spoon'), coat=d(8, 'coat'), fork=d(8, 'fork'), empty=d(8))
+    S('tiny_coat', 8, 15, folded=tiny_coat('folded'), held=tiny_coat('held'))
+    S('stove_out', 12, 33, idle=stove_out())
+    S('wall_hook', 8, 19, empty=wall_hook(0), cap=wall_hook('cap'), tools=wall_hook('tools'))
+    S('door_marks', 4, 31, twelve=door_marks(0), new=door_marks(1))
+    S('blanket', 8, 10, idle=blanket()); S('flower_jar', 6, 18, idle=flower_jar())
+    S('anvil_bell', 12, 17, half=anvil_bell(0), done=anvil_bell(1))
+    S('chair', 8, 21, down=chair('down'), side=chair('side'))
+    S('log_book', 10, 12, shut=log_book('shut'), open=log_book('open'))
+    # Saltry
+    S('shutters', 11, 6, **{k: shutters(k) for k in ('closed', 'open', 'ajar', 'dark')})
+    S('poster', 8, 19, **{k: poster(k) for k in ('bell', 'vane', 'moustache', 'over', 'torn', 'thanks')})
+    S('bunting', 16, 1, wave=(5, [bunting(f) for f in range(4)]), still=bunting(None))
+    sw = [0, .12, .2, .12, 0, -.12, -.2, -.12]
+    S('harbour_bell', 24, 52, idle=harbour_bell(), swing=(10, [harbour_bell(v) for v in sw]), split=harbour_bell(split=True), empty=harbour_bell(empty=True))
+    S('town_gate', 24, 36, shut=town_gate('shut'), open=town_gate('open'), gone=town_gate('gone')); S('gate_bench', 16, 17, idle=gate_bench())
+    S('well_lid', 14, 8, idle=well_lid()); S('stools_stacked', 8, 23, idle=stools_stacked()); S('boots', 8, 12, pair=boots('pair'), one=boots('one'))
+    S('burnt_letter', 7, 9, idle=burnt_letter()); S('toy_boat', 9, 17, idle=toy_boat(), water=(3, [toy_boat(f) for f in range(4)]))
+    S('hen', 9, 16, idle=hen('idle'), walk=(8, [hen('walk', f) for f in range(4)]), peck=(5, [hen('peck', 0), hen('peck', 1)]), sit=hen('sit'))
+    S('hen_crate', 12, 21, idle=(2, [hen_crate(0), hen_crate(1)])); S('feast_table', 16, 24, pie=feast_table('pie'), left=feast_table('left'), bare=feast_table('bare')); S('seaweed', 8, 12, idle=seaweed())
+    # asked for by the story
+    S('nell_bed', 10, 30, sleep=(1, [nell_bed(0), nell_bed(1)])); S('h_inn', 36, 69, idle=inn())
+    run = lambda v: (11, [pup(v, f, dy=(-1.4, 0, -1.4, 0)[f], wag=(0, 1, 0, -1)[f]) for f in range(4)])
+    wag = lambda v: (6, [pup(v, wag=w) for w in (0, 1, 0, -1)])
+    S('pup', 13, 21, idle=wag('r'), run=run('r'), sleep=(1.4, [pup(lie=True), pup(lie=True, dy=-.7)]), eat=(5, [pup(head=1), pup(head=.8)]),
+      idle_d=wag('d'), run_d=run('d'), idle_u=wag('u'), run_u=run('u'), blink=(1, [pup('d', blink=True)]))
+    S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
+    S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))
+    S('poster_post', 10, 30, **{k: poster_post(k) for k in ('bell', 'moustache', 'over', 'thanks', 'torn', 'vane')})
+    # the Sea Cave
+    pc = pale_crab; walk = lambda: (9, [pc(legs=1), pc(), pc(legs=2), pc()])
+    S('pale_crab', 10, 13, idle=(2, [pc(), pc(f=1)]), walk=walk(), wave=(4, [pc('wave'), pc('wave', 1)]), sit=pc('sit'), sit_u=pc('up'), sit_r=pc('side'), sit_l=pc('side', flip=True))
+    S('flat_rock', 20, 21, idle=flat_rock()); S('cob_bell', 10, 17, stand=cob_bell(), lie=cob_bell('lie'))
+    S('osk_scarf', 12, 32, **{'idle_' + v: (1.4, [osk_scarf(v), osk_scarf(v, 1)]) for v in 'dur'})
+
+
+if __name__ == '__main__':
+    build(); save_meta(); print('props_more ok')

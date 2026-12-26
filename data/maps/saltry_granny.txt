@@ -1,0 +1,44 @@
+// Granny Ebb's house. She is in from the evening of the bell (osk_taken) until the feast of act 14; before and after she stands outside in saltry.txt.
+// Tobin's boat (keepsake `boat`) stands on the windowsill from the moment it is given back, and the tea and the small bed change with it.
+@map saltry_granny unit=20x12 theme=house music=saltry title="Granny Ebb's house"
+@room home at=0,0
+####################
+####################
+##................##
+##................##
+##................##
+##................##
+##................##
+##......,,,,......##
+##......,,,,......##
+##......,,,,......##
+##................##
+#########:##########
++ 9,11 door saltry/granny id=door dir=d
++ 9,9 start dir=u
++ 3,2 prop stove
++ 5,2 prop shelf anim=jars
++ 7,2 prop flower_jar
+// the windowsill
++ 10,3 prop table anim=idle
++ 10,3 prop toy_boat anim=idle over=1 solid=0 off=0,-8 if="given:boat"
++ 10,3 sign granny_boat look=none
+// tea for two
++ 5,6 prop table anim=food if="act<14 | saltry_hushed"
++ 5,6 prop table anim=idle if="act>=14 !saltry_hushed"
++ 5,6 sign granny_tea look=none
++ 3,6 prop stool
++ 7,6 prop stool
++ 8,5 npc granny id=granny dir=d if="osk_taken act<14"
+// Tobin's bed, and hers
++ 16,3 prop bed anim=blue
++ 16,3 sign granny_bed look=none
++ 13,3 prop bed anim=red
++ 14,8 prop rug anim=red solid=0
++ 17,7 prop crate
++ 17,8 prop crate
++ 17,7 sign granny_hats look=none
++ 2,9 prop lamp anim=lit if="!saltry_hushed"
++ 2,9 prop lamp anim=off if="saltry_hushed"
++ 2,10 pot
++ 17,10 pot

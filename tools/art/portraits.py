@@ -16,7 +16,9 @@ def face(name, L, mood='n', talk=False):
     kid = L['size'] < .95 or name in ('nell', 'yesternell', 'pernel')
     hy = 25 if kid else 22; rx = (12.2 if kid else 11.2) * (1.06 if wide > 1.05 else 1); ry = 12 if kid else 13.2
     if name == 'vane': rx, ry = 10.2, 14
+    if name == 'crake': hy, rx, ry = 23.5, 9.6, 14.6
     cx = 24; hs, hat = L['hs'], L['hat']
+    if name == 'crake': hs = 'bald'
     chin = hy + ry
     # hair behind
     c.group()
@@ -79,11 +81,22 @@ def face(name, L, mood='n', talk=False):
     elif hs == 'bald' and name in ('osk', 'aldous'):
         for s in (-1, 1):
             c.ball(cx + s * (rx + .2), hy - 1, 2, 2.6, 4.6, r=ramp(L['beard'] or L['hair'], 4))
+    elif name == 'crake':                 # thin combed hair at the sides, a long nose
+        for s in (-1, 1): c.limb((cx + s * (rx + .2), hy - 7, 5), (cx + s * (rx + .9), hy + 4, 4), 2.4, 1.5, hair)
+        c.group(); c.limb((cx, hy, 11), (cx + .4, hy + 6, 14), 1.1, 1.9, skin)
     # hats
     if hat:
         h = ramp(L['hatc'], 5, dark=.4, light=1.35); c.group()
         if hat == 'hood':
             c.ball(cx, hy - 1, 2, rx + 5, ry + 4.4, 14, h, clip=lambda X, Y: ((X - cx) / (rx - .5)) ** 2 + ((Y - hy - 2) / (ry - 1.2)) ** 2 > 1)
+        elif hat == 'towel':
+            c.ball(cx, hy - 6, 2, rx + 3.4, ry - 3, 14, h, clip=lambda X, Y: Y < hy - 4.5)
+            c.group(); c.ball(cx + 2, hy - 17, 4, 8, 5.4, 7, h)
+            c.group(); c.limb((cx - rx - 1, hy - 5.4, 14), (cx + rx - 2, hy - 13, 15), 2, 3, h)
+        elif hat == 'square':
+            c.slab([(cx - 11, hy - 8), (cx - 14, hy - 19), (cx + 14, hy - 19), (cx + 11, hy - 8)], 13, h, (-.35, -.25, .85))
+            c.group(); c.slab([(cx - 14, hy - 19), (cx, hy - 22), (cx + 14, hy - 19), (cx, hy - 16)], 15, h, (-.5, -.7, .5))
+            c.group(); c.limb((cx - 11, hy - 8.4, 17), (cx + 11, hy - 8.4, 17), 1.7, 1.7, trim)
         elif hat == 'knit':
             c.ball(cx, hy - 5, 2, rx + 2.6, ry - .5, 14, h, clip=lambda X, Y: Y < hy - 6); c.group(); c.limb((cx - rx - .5, hy - 6, 13), (cx + rx + .5, hy - 6, 13), 2.6, 2.6, ramp('#e8e0e8', 4)); c.group(); c.ball(cx, hy - ry - 5, 8, 3.8, r=ramp('#f0f0f8', 4))
         elif hat == 'cap':
@@ -97,7 +110,7 @@ def face(name, L, mood='n', talk=False):
     o = c.render()
     # features
     ink = INK; ex = 5 if not kid else 5.4; ey = int(hy + (2 if kid else 1)); shade = skin[1]
-    iris = snap({'nell': '#3858a0', 'yesternell': '#70c0f0', 'pernel': '#5870b0', 'vane': '#904058', 'tamsin': '#407840', 'wren': '#407840', 'hesper': '#3888a0', 'ione': '#5868a8', 'pim': '#386890'}.get(name, '#503828'))
+    iris = snap({'nell': '#3858a0', 'yesternell': '#70c0f0', 'pernel': '#5870b0', 'vane': '#904058', 'tamsin': '#407840', 'wren': '#407840', 'hesper': '#3888a0', 'ione': '#5868a8', 'pim': '#386890', 'pim_older': '#386890'}.get(name, '#503828'))
     white = snap('#f8f8f8')
     lid = mix(skin[0], '#301020', .45); lid = snap(lid)
     brow = hair[1] if hs != 'bald' and hat != 'hood' else (ramp(L['beard'], 4)[1] if L['beard'] else hair[1])
@@ -153,7 +166,12 @@ def face(name, L, mood='n', talk=False):
     if L['glasses']:
         for s in (-1, 1):
             x0 = cx + s * 5 - (4 if s < 0 else 3)
-            o.frame(x0, ey - 3, 8, 8, snap('#e8c040')); 
+            o.frame(x0, ey - 3, 8, 8, snap('#e8c040'))
+            if name == 'crake':            # round ones
+                for a in (0, 7):
+                    for b in (0, 7): o.put(x0 + a, ey - 3 + b, skin[2])
+                for a in (1, 6):
+                    for b in (1, 6): o.put(x0 + a, ey - 3 + b, snap('#e8c040'))
         o.rect(cx, ey, 1, 1, snap('#e8c040'))
     if name == 'vane':
         o.rect(cx - 6, ey + 4, 1, 4, skin[1]); o.rect(cx + 6, ey + 4, 1, 4, skin[0])
@@ -200,9 +218,11 @@ def cob(mood='n', talk=False):
     else: o.rect(22, 42, 6, 1, INK); o.put(21, 41, INK); o.put(28, 41, INK)
     return o
 
-CAST = ['nell', 'yesternell', 'pernel', 'osk', 'maud', 'vane', 'tamsin', 'wren', 'aldous', 'hesper', 'marl', 'ione', 'pim', 'dorrit', 'wick']
+CAST = ['nell', 'yesternell', 'pernel', 'osk', 'maud', 'vane', 'tamsin', 'wren', 'aldous', 'hesper', 'marl', 'ione', 'pim', 'dorrit', 'wick', 'crake', 'tailor', 'arena_master', 'bath_keeper', 'pim_older']
 def build():
+    from busts import DONE
     for n in CAST:
+        if n in DONE: continue  # redrawn by hand at 64x64
         L = NELL if n == 'nell' else YESTER if n == 'yesternell' else look(**PEOPLE[n])
         an = {}
         for m in MOODS: an[m] = (1, [face(n, L, m)]); an[m + '_t'] = (1, [face(n, L, m, True)])
@@ -215,3 +235,4 @@ def build():
     save_meta()
 if __name__ == '__main__':
     build()
+    import busts; busts.build()

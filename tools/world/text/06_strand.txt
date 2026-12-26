@@ -1,0 +1,504 @@
+// Acts 6 and 7: Osk's drawer, the first tide, the Strand, Shell Coves, the wreck of the Ismere
+
+// ---------------- scenes: home, and the first tide ----------------
+
+## scene osk_drawer
+nell: Cob. Can you do a lock?
+cob: Can I do a lock. I *live* in a lock. More or less. Hold me up to it.
+> sfx cob_pinch
+> wait 40
+> sfx unlock
+> anim drawer opening
+> wait 40
+> anim drawer spoon
+: On top lies one wooden spoon.
+cob: ...He never lied to you, then. You have to give him that.
+> music hush 1
+> wait 30
+> anim drawer coat
+: Under the spoon is something small, folded very neatly. A child's coat. The cuffs are stiff with old salt.
+: A label is pinned to it, in Osk's square hand. *Not lost. Found.*
+> wait 60
+nell: It's mine. It's what I had on.
+cob sad: It's very small.
+nell: I was very small.
+> wait 60
+> anim drawer fork
+: Something heavy is wrapped up in the coat. It hums before you touch it.
+> anim drawer empty
+> give gear tidefork
+> set tidefork_found
+cob: The *fork*. Not for soup.
+nell: Osk said, "That's for the *sea*."
+cob: Then let's go and see if the sea remembers.
+> music map
+
+## scene tide_first
+> go nell tide_stone_pier slow
+> wait 20
+: A grey stone with a ring worn into the top. Twelve years of gulls have been sitting on it.
+> anim nell ring
+> sfx bell_mid
+> wait 60
+: The note goes down through the stone, and down through the pier, and out.
+> wait 60
+cob: Well, that's a pity. I really thought--
+> sfx tide_low
+> shake 1 120
+> tide low
+> cam strand_view 120
+> wait 60
+: The sea takes one long step back.
+: Sand comes up, ribbed and shining. A road of it, going east. Nobody has set foot on it for twelve years.
+> cam nell 60
+> music saltry 1
+> show maud maud_enter
+> go maud maud_pier fast
+maud shock: Who did that? Who's had the plug out of my *harbour*?
+> wait 30
+maud: ...That's Osk's fork.
+maud: That's the water moved. Only the water, mind. The Wake went out on the *bells*.
+nell: Can you see something out there? Past the point?
+> cam strand_wreck 90
+> sfx ship_creak
+> wait 90
+> cam nell 60
+maud sad: Yes. That's her. That's the *Ismere*.
+maud: She went down in deep water. I never thought to see her with her feet dry.
+maud: A ship keeps a log, Nell. I'd like to read it. I ought to have asked for it long ago.
+nell: I'll get it.
+> hide maud fade
+> act 7
+
+// ---------------- scenes: the Strand and the wreck ----------------
+
+## scene strand_arrive
+> card "The Strand" "Where the sea puts things down"
+: Ribs of old boats stand in the sand. The wind goes through them and tries a tune.
+cob: Crab country. If anybody asks, I'm a *bell*.
+> set strand_seen
+
+## scene hull_enter
+> music ismere 2
+> card "The Ismere" "Saltry, Reedmouth, and home by nine"
+> sfx ship_creak
+: She lies on her side with her door in the air. It is very tidy in here. That's the worst of it.
+nell: Somebody has been in. Look. Boots.
+cob: Two pairs. In step. Who walks in *step* in a wreck?
+nell: Vergers.
+> set hull_seen
+
+## scene hull_tilt
+> shake 2 60
+> sfx ship_tilt
+> wait 60
+: The wheel goes round, and the whole ship thinks about it, and leans the other way.
+cob shock: The floor's a wall! The wall's a floor! I've got sand in my *rim*!
+nell: Then the doors we couldn't reach are doors.
+> set hull_tilted
+
+## scene hull_vergers
+> cam chart_door 40
+> show verger1 chart_door
+> show verger2 chart_window
+> wait 30
+verger1: That is the page. The Carilloneur wants the page, not the book.
+verger2: Oughtn't we to take the book?
+verger1: Are you *instructed* to take the book?
+verger2: ...No.
+verger1: Then we leave the book.
+> hide verger1 fade
+> hide verger2 fade
+> cam nell 30
+cob: That's the trouble with doing exactly as you're told.
+nell: What page?
+> set hull_page
+
+## scene boss_barnking_start
+> cam boss 50
+> sfx growl
+> wait 40
+: A heap of barnacles sits where the ladies' saloon used to be. It is wearing the chandelier.
+cob: I think it's holding court.
+> shake 2 30
+: Four hundred small doors open, all at once, and look at you.
+cob shock: I'd like to *not* be presented!
+> cam nell 30
+
+## scene boss_barnking_end
+> wait 40
+: Door after door swings shut. The chandelier rolls away over the floor, still trying to be grand.
+> wait 30
+: Under the heap is a locker marked *DIVER*. It has been sat on for twelve years.
+
+## scene hull_eelskin
+cob: Is that for *wearing*?
+: The *Eelskin* lets you swim in deep water: rivers, lakes, coves, and the flooded decks below.
+cob: You smell like Friday.
+
+## scene boss_echo_captain_start
+> music "" 1
+> cam boss 60
+> wait 60
+: A man in a captain's coat stands at the wheel. You can see the wheel through him.
+captain: Quarter to nine. Fog. Helm, hold her so.
+> cam nell 40
+nell: Captain?
+> face captain nell
+> wait 40
+captain: You're not on my list. What are the orders?
+nell: I haven't got any orders.
+captain: Then who are you, to stand on my bridge?
+> sfx bell_mid
+: He salutes. Over his head the ship's bell stirs, and does not ring.
+cob: He's still *working*. Nobody ever told him he could stop.
+
+## scene boss_echo_captain_end
+> music "" 1
+> wait 60
+: The captain straightens his coat. There is a good deal of sea in it.
+captain: That was my bell.
+nell: Yes, Captain.
+captain: I rang it all that night, you know. I thought, if they can't ring for us, we'll ring for them.
+> wait 40
+ask captain: Tell me one thing. My passengers. Are they ashore?
+- Yes. All of them.
+  > wait 60
+  captain: ...
+  captain: You're a kind girl, and a poor liar. Thank you.
+- No, Captain. None of them.
+  > wait 60
+  captain: No. I count them every night. They never answer.
+  captain: You're the first who's *said* it. Thank you.
+> wait 40
+captain: Then I'll have those orders now, if you please.
+> wait 40
+nell: You're relieved, Captain. We've got the watch.
+> anim captain salute
+> wait 60
+captain: I stand relieved.
+> anim captain give
+: He puts a book into your hands, and squares it, so that it won't slide.
+> hide captain fade
+> sfx echo_out
+> wait 90
+: Up above, all by itself, the ship's bell rings the end of the watch.
+> sfx bell_mid
+> wait 60
+> give thing ismere_log
+> set captain_done
+> call hull_log
+
+## scene hull_log
+> music sorrow 2
+> tint memory 60
+: *Ferry Ismere. H. Merrow, Captain.* The writing is as straight as a rail.
+: *Seven o'clock. Left Reedmouth. Brother Aldous counted us aboard from the quay, as always. Twelve, and me.*
+: *Master Tobin. Mr Reed. Mr Quill, with a clock. Mrs Sedge, who has taken over my galley.*
+: *Miss Linnet. Mr Rook and his sack. Young Jory. Miss Dunnock. Milo. Ansa. Miss Pernel. One dog, paid for.*
+> wait 40
+cob sad: Thirteen names. He put the dog in.
+> wait 40
+: *Half past seven. Mr Rook let us have the harbour post, and Jory has pinned it up. I'll read it when I have a hand free.*
+: *Half past eight. Fog, thick as a wall. They are singing in the saloon.*
+: *Quarter to nine. Slow ahead. By now we should hear the storm bell on Carrow Hill.*
+> wait 40
+: *Ten to nine. No bell from Carrow.*
+> wait 60
+: *Five to nine. No bell.*
+> wait 80
+: *Nine. No bell.*
+> wait 120
+: There isn't any more.
+> tint none 60
+> wait 40
+nell sad: Maud says it was the storm. Everybody says it was the *sea*.
+nell: He was listening for a bell, Cob. He was right there, *listening*.
+> wait 40
+nell: Why didn't it ring?
+> wait 60
+cob shut: ...
+nell: Cob?
+cob sad: I don't know. I'm only a crab.
+> wait 40
+: He has pulled himself in as far as he goes. You have never seen him go in that far.
+> set log_read
+> music ismere 2
+
+## scene hull_torn
+: The chart room. Every drawer has been opened, and shut again, politely.
+: On the wall is the harbour's post, pinned up in order. *Carrow Hill: bell-ringers' orders.* The newest page is gone.
+nell: Torn out. And not long ago. The edge is still white.
+: One corner has stayed behind on the pin. There is one word on it. *Tied.*
+nell: Tied. Tied *what*?
+nell: It came with the post. It was hanging here, Cob. All the way over.
+> wait 40
+cob shut: ...
+nell: You've gone quiet again.
+cob: It's the damp.
+> set torn_seen
+
+## scene hull_shoe
+: A small cabin, with a small bunk. The blanket has been turned back for somebody.
+> give keep shoe
+nell: One shoe. Look how *small*. She can't have been more than five.
+nell: Mine must have been like that, once.
+> wait 60
+cob shut: ...
+nell: You don't want to look?
+cob sad: No. Put it away, Nell. Put it somewhere *dry*.
+> wait 40
+nell: There's something scratched inside your bell.
+nell: I can see it when you go in that far. Letters.
+cob: Maker's mark.
+nell: It doesn't look like a--
+cob angry: It's a *maker's mark*!
+> wait 60
+cob sad: ...Sorry. It's this ship. Can we go up, please?
+> set shoe_found
+
+## scene hull_leave
+> music strand 2
+> wait 30
+: Out in the light, the gulls sound very loud.
+> show wick wick_strand
+> wait 40
+nell: Wick. You kept the lamp that night.
+> wait 40
+wick shock: Is that her log?
+> wait 60
+wick sad: I've got lamps to see to.
+> go wick wick_strand_exit fast
+> hide wick
+cob: He didn't even give us a hint. He *always* gives us a hint.
+nell: That was one.
+> wait 40
+nell: Brother Aldous counted them aboard, at Reedmouth. He was the last to see them.
+nell: Somebody knows what was *tied*.
+> act 8
+
+// ---------------- bosses ----------------
+
+## boss barnking
+name: Barnking
+title: He has never once stood up
+cob: He's shut tight! Wait until he opens to shout!
+cob: Tilt the ship! Slide him off his throne!
+cob: All the doors are open! *Now*, Nell!
+
+## boss echo_captain
+name: The Captain's Echo
+title: Still at his post
+cob: He's saluting! Ring the bell! Ring the *ship's* bell!
+cob: He's standing to attention! Now!
+cob: He isn't angry. He just wants somebody to *answer* him!
+
+// ---------------- the captain, and what is written in the ship ----------------
+
+## talk captain name="Captain Merrow" sheet=echo_captain portrait=p_captain voice=text_c here="!captain_done"
+?
+self: Steady as she goes.
+
+## talk hull_list
+?
+: A slate by the gangway. *Passengers: 12.* Under it, in another hand: *One has a tail. Full fare. He insisted.*
+again
+: *Home by nine* is painted over the door, in gold. Most of the gold has stayed on.
+
+## talk hull_wheel
+? hull_tilted
+: The ship's wheel. She'll lean to port or to starboard. She has no other opinions.
+?
+: The ship's wheel. It turns more easily than it ought to.
+> call hull_tilt
+
+## talk hull_saloon
+?
+: A songbook, swollen like a loaf. It has dried open at *Home on the Evening Tide*, verse four.
+again
+: There are only three verses in the copy at school. The fourth is the one where they get there.
+
+## talk hull_galley
+? keep:spoon | given:spoon
+: The galley. Thirteen bowls, and thirteen hooks for thirteen mugs. All clean.
+?
+: The galley. Thirteen bowls are stacked in the sink. On a nail hangs a sign: *B. Sedge cooks here now.*
+again
+: The pot has gone to the deep end. Something wooden is floating beside it, going round and round.
+
+## talk hull_bunk
+?
+: A name is cut into the bunk, not very deep: *JORY. 1st VOYAGE.* Then, below: *2nd*. *3rd*. *4th*.
+again
+: There's plenty of room left underneath.
+
+## talk hull_letters
+?
+: Mail hooks, all empty. *A. Rook takes his sack to bed with him,* says a note. *Do not ask him why.*
+
+## talk hull_porthole
+? act>=8
+: Sand, and sky. The very small crab is back. It has brought somebody to look at you.
+?
+: The porthole is under the sand. A very small crab waves at you, and is carried off by a bigger one.
+
+## talk hull_whistle
+?
+: The whistle cord, worn thin in one place. A card is pinned over it, in writing as straight as a rail.
+: *Nine o'clock, off Saltry. One long. Wait for the lamp.*
+again
+: *Wait for the lamp.* It is underlined.
+
+## talk hull_bell
+? captain_done
+: The ship's bell. *ISMERE.* It has the end-of-the-watch sort of silence.
+?
+: The ship's bell. *ISMERE.* The rope is worn bright, as if it had been rung all one night.
+
+// ---------------- the Strand ----------------
+
+## talk madge name="Madge Winkle" sheet=fisher2 voice=text_a
+? act>=16
+self sad: Nobody's racing. The crabs just sit there. I didn't know a crab could look at the sky.
+? crab_paid
+self happy: Champion of the Strand! There's no cup. There *was* a cup. The Widow lives in it now.
+again
+self: Lord Nip's retired. He's writing his memoirs. Sideways.
+? races>=3
+self shock: He beat the *Widow*! Nobody beats the Widow! She's beaten me, and I wasn't even racing!
+cob happy: It was close. I had to breathe *twice*.
+self: Then this is yours. She dug it up herself. She only ever sat on it.
+> give shard crab
+> set crab_paid
+? race_out>=1
+self happy: They're off! What are you looking at *me* for?
+? races>=2
+if !race_paid_2
+  self happy: Two out of two! Here's forty, and the crowd goes *wild*. That's me. I'm the crowd.
+  > give brass 40
+  > set race_paid_2
+self: Last race. The Widow. Three husbands, and she *won* them.
+self: Twelve years unbeaten! Nobody's *raced* her, but still.
+ask self n: Ready for the Widow?
+- We're ready
+  cob: Tell her I'm sorry for her loss.
+  > add race_out 1
+  > sfx foghorn
+- Not yet
+  self: Nobody ever is, dear.
+? races>=1
+if !race_paid_1
+  self happy: Well, pinch me! He went *straight*! I've never seen one go straight. Twenty brass.
+  > give brass 20
+  > set race_paid_1
+self: Next is Thunder. He isn't fast. He's *wide*. You have to go round him, and there isn't any round.
+ask self n: Will he run?
+- He'll run
+  cob: He'll *stroll*.
+  > add race_out 1
+  > sfx foghorn
+- Not now
+  self: He'll be here. He takes a while to turn round.
+? met_madge
+ask self n: Up against Lord Nip. Through the pools, first to the flag. Will your lad race?
+- He'll race
+  cob: Her *lad*.
+  > add race_out 1
+  > sfx foghorn
+- Not now
+  self: Suit yourself. Low water doesn't wait. Well, it does for you.
+?
+self: Crab races! First in twelve years! No course without a low tide, see, and no low tide without...
+self shock: Was that *you*? With the fork?
+nell: Yes.
+self happy: Then you race free! Have you got a crab?
+cob: She has *not* got a crab. She has got a *colleague*.
+self: Ooh, he's a talker. They're often quick.
+> set met_madge
+again
+self: Three races, three champions. Bring him over when he's stretched his legs. All ten.
+cob: *Ten*. I shall be civil. I shall simply win.
+
+## talk dab name=Dab sheet=boy voice=text_a hushed="act>=16"
+? act>=14
+self happy: I heard five bells, one after the other! I wrote them down, but it just says *bong*.
+? act>=8
+self: You went *in*? In the ship? Was there treasure?
+nell: There was a book.
+self sad: Oh.
+nell: It was the right thing to find.
+?
+self: Finders keepers, but only below the line of weed. Above the line, you've got to ask.
+self: That's not a law. It's just manners.
+again
+self: I've found eleven left boots. I think there's a man out there *hopping*.
+
+## talk tarry name="Old Tarry" sheet=sailor voice=text_c hushed="act>=16"
+? act>=9
+self sad: Reedmouth's gone quiet. You can smell when a village has gone quiet. No smoke.
+? log_read
+self: No bell. So that's it. We heard no bell that night either, and every man of us said, "Must be the wind."
+self sad: It was a *still* night, girl. That's what fog is.
+? act>=8
+self: The deep water's yours now, I see. Mind the reefs. They were here first.
+?
+self: I salvage. I've had the brass off every wreck on this beach. Not that one.
+nell: Why not?
+self: She isn't *finished*. You can hear it. Go and put your ear to her.
+again
+self: Mind, when the tide's in, she's got forty foot of water over her. In at the low, out at the low.
+
+## talk strand_beacon
+? act>=7
+: The Strand beacon. *Lit at low water, so that ships may know there is no water.* It hasn't been lit for a while.
+?
+: An iron basket on a pole. It's a long way up, and it's full of gulls.
+
+## talk sign_strand
+?
+: "THE STRAND. Walk at low water. Swim at high water. Do not get these the wrong way round."
+
+## talk sign_wreck
+?
+: "THIS WRECK IS CLOSED. There is nothing in it. Do not look for it." -- *By order, the Vergers.*
+cob: They do make a place sound interesting.
+
+## talk strand_figurehead
+?
+: A wooden lady, up to the waist in sand. She looks out to sea with one hand over her eyes.
+again
+: Someone has given her a scarf. It's this year's wool.
+
+// ---------------- Shell Coves and South Shore ----------------
+
+## talk quince name=Quince sheet=merchant voice=text_c hushed="act>=16"
+? act>=14
+self happy: Customs man's awake again in Kilnmarket. I sent him a cheese. It's good to have somebody to hide from.
+? gear:eelskin
+self: That's a diver's skin. Then the sea doors are open to you. I never told you which. *Left* one.
+? act>=8
+self: You can't get through the sea doors dry. And I never said there were sea doors.
+?
+self: I'm not a smuggler. Those aren't barrels. This isn't a cave.
+nell: What's in the barrels?
+self: *Shells.* It's Shell Coves.
+again
+self: Rafts at the high, sand at the low. If you're stuck, turn the sea over and try the other side.
+
+## talk cove_barrel
+?
+: A barrel, marked *SHELLS*. It gurgles.
+
+## talk sign_coves
+?
+: "SHELL COVES. No landing. No lamps. No questions." The last two have been added by hand.
+
+## talk sign_southshore
+?
+: "South Shore. West: Reedmouth, by the marsh boards. East: Saltry. South: mostly water."
+
+## talk tide_stone
+? tidefork_found
+: A tide stone. The ring on top is worn to the shape of a fork.
+?
+: A grey stone, standing where the sea comes to. There's a ring worn into the top. It feels like it's waiting.

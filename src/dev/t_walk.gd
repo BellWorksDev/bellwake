@@ -4,7 +4,7 @@ extends Bot
 func play() -> void:
 	var a := OS.get_cmdline_user_args()
 	var dir := a[2] if a.size() > 2 else ""
-	Game.fresh(9)
+	fresh()
 	m.start_map("test")
 	var p0 := pl.p
 	await walk("right", 30)
@@ -42,10 +42,10 @@ func play() -> void:
 	Ctl.scr.left = true
 	await press("r", 1)
 	await wait(6)
-	ok(pl.z > 4 and pl.st == "hop", "skip-step leaves the ground, z %.1f" % pl.z)
+	ok(pl.z == 0 and pl.st == "hop", "the dash stays on the ground, z %.1f" % pl.z)
 	Ctl.scr.left = false
 	await wait(20)
-	ok(x0 - pl.p.x > 32 and pl.z == 0, "and carries her %.1f px" % (x0 - pl.p.x))
+	ok(x0 - pl.p.x > 32 and x0 - pl.p.x < 42, "and carries her %.1f px" % (x0 - pl.p.x))
 	ok(await goto(Vector2i(24, 12)), "goes to the pond")
 	var hp: int = Game.s.hp
 	await walk("down", 40)

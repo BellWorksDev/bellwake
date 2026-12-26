@@ -1,0 +1,16 @@
+// Every shop. Prices are listed in docs/WORLD.md. Food is eaten on the spot.
+
+## shop dorrit owner=dorrit
+sell: food bun 6
+text: Currant bun. The currants are a matter of opinion.
+sold: Crumbs are free, my duck.
+sell: food pie 15
+text: Eel pie. Eat it hot and don't ask about the eel.
+sold: That'll put the colour back in you!
+sell: ribbon magpie 80
+text: *Magpie ribbon*. Things come to whoever wears it. Shiny things.
+sold: It came to me the same way, so I never paid either.
+sell: thing dorrit_list 60
+if: act>=8
+text: My *list*. Every odd little chime I've heard of on my round, and where.
+sold: Don't lose it. That's eleven stops of gossip, that is.

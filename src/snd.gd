@@ -12,6 +12,9 @@ var _pi := 0
 var _st := {}
 var _seen := {}               # effect -> frame it last started, so ten hits at once are one sound
 var _tw: Tween
+var _vol := {"Music": 1.0, "Sfx": 1.0}
+var _duck := 0.0              # 0 = full, 1 = the music steps back (6 dB) while somebody speaks
+var _low := false
 
 func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -23,6 +26,20 @@ func _enter_tree() -> void:
 	_j.finished.connect(_jdone)
 	for i in 14: _pool.append(_mk("Sfx"))
 
+func _ready() -> void: options()
+
+func options() -> void:       # after every change on the options screen
+	volume("Music", Game.opt.music)
+	volume("Sfx", Game.opt.sfx)
+
+func duck(on: bool) -> void: _low = on
+
+func _process(d: float) -> void:
+	var k := move_toward(_duck, 1.0 if _low else 0.0, d / (0.2 if _low else 0.4))
+	if k == _duck: return
+	_duck = k
+	_bus("Music")
+
 func _mk(bus: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.bus = bus
@@ -30,8 +47,13 @@ func _mk(bus: String) -> AudioStreamPlayer:
 	return p
 
 func volume(bus: String, v: float) -> void:       # v 0..1
+	_vol[bus] = v
+	_bus(bus)
+
+func _bus(bus: String) -> void:
 	var i := AudioServer.get_bus_index(bus)
-	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)))
+	var v: float = _vol[bus]
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) - (6.0 * _duck if bus == "Music" else 0.0))
 	AudioServer.set_bus_mute(i, v <= 0.0)
 
 func _stream(n: String) -> AudioStream:
@@ -53,6 +75,7 @@ func music(n: String, fade := 0.6) -> void:
 	if _tw: _tw.kill()
 	var x := _old; _old = _m; _m = x
 	_m.stop()
+	_m.stream_paused = false          # a jingle may have paused this one
 	_tw = create_tween().set_parallel()
 	_tw.tween_property(_old, "volume_db", -60.0, maxf(fade, 0.02))
 	_tw.chain().tween_callback(_old.stop)
@@ -72,6 +95,10 @@ func jingle_on() -> bool: return _j.playing
 func _jdone() -> void:
 	_m.stream_paused = false
 	if now != "" and not _m.playing: _m.play()
+
+func vary(n: String, db := 0.0) -> void:
+	## for what is heard often: never twice at quite the same pitch (its own chance, so tests of the game still repeat)
+	sfx(n, db, randf_range(0.95, 1.05))
 
 func sfx(n: String, db := 0.0, pitch := 1.0) -> void:
 	var fr := Engine.get_physics_frames()

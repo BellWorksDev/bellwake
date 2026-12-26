@@ -1,0 +1,55 @@
+@map saltry_workshop unit=20x12 theme=house music=saltry title="Osk's workshop"
+@room shop at=0,0
+####################
+####################
+##........#=======##
+##........#=======##
+##........#=======##
+##........#===######
+##................##
+##..........,,,,..##
+##..........,,,,..##
+##..........,,,,..##
+##................##
+#########:##########
++ 9,11 door saltry/workshop id=door dir=d
++ 9,9 start dir=u
+// the loft: Nell's bed. It can be walked over until she is out of it (scene `start`), then it is solid
++ 16,3 mark bed
++ 15,4 mark bed_side
+// the steps: 32 px wide, in the middle of an opening of three cells
++ 12,5 prop stairs anim=up solid=0
++ 12,4 mark loft_top
++ 12,7 mark loft_foot
++ 16,3 zone start if="!started"
++ 16,3 prop bed anim=blue solid=0 if="!started"
++ 16,3 prop nell_bed id=nell_bed anim=sleep solid=0 if="!started"
++ 16,3 prop bed anim=blue if="started"
++ 13,2 prop shelf anim=books
+// the shop
++ 9,7 mark shop_bell
++ 9,9 mark shop_nell
+// Osk's way out round Nell at the end of scene `start`
++ 11,9 mark shop_round
++ 9,10 mark shop_door
++ 5,6 npc osk id=osk dir=d if="!started | osk_awake !saltry_hushed"
++ 5,7 prop anvil
++ 7,8 prop smallbell id=small_bell anim=grey if="!osk_awake"
++ 7,8 prop smallbell id=small_bell_done anim=idle if="osk_awake"
++ 5,2 prop stove
++ 5,2 sign soup look=none
++ 3,2 prop shelf anim=bells
++ 3,2 sign osk_shelf look=none
++ 8,2 drawer drawer id=drawer
++ 8,2 mark goal_drawer
++ 8,11 sign door_marks look=none
++ 14,8 prop table anim=tools if="!osk_taken"
++ 14,8 prop table anim=idle if="osk_taken !osk_awake"
++ 14,8 prop table anim=food if="osk_awake"
++ 14,8 prop flowers anim=blue over=1 solid=0 if="act>=6 !osk_awake"
++ 12,8 prop stool
++ 16,8 prop stool
++ 2,10 prop barrel
++ 3,10 prop barrel
++ 16,10 pot
++ 17,10 pot

@@ -1,0 +1,24 @@
+// Small scenes in Saltry that the talk entries of 01_saltry.txt call
+
+// Granny Ebb gets Tobin's boat back; her line before and after it is in 01_saltry.txt
+## scene memory_boat
+> music "" 1
+> tint memory 60
+> wait 40
+: A morning, twelve years ago. The same pier. A small boy is lying on his front, blowing at a sail.
+: "It's *leaning*, Gran." "It's leaning because the mast is crooked." "It's leaning because it's going fast."
+: The ferry whistles. He looks at the boat. He looks at the ferry.
+: "You look after her. If she floats off, let her. She knows the way."
+> wait 40
+: He runs. He does not look back. Why would he? He'll be home for tea.
+> wait 60
+> tint none 60
+> music map
+
+## scene rest_inn
+> fade out 60 black
+> music "" 1
+> wait 60
+> heal 0
+> fade in 60 black
+> music map

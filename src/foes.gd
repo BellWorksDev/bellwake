@@ -1,0 +1,437 @@
+class_name Foes
+## The monsters. Each is a class with one trick and one weak moment; numbers in D.
+## hp in clapper blows, dmg in quarter chimes, box = [hw, bh, wide, tall, shadow].
+
+const D := {
+	"brinelurk": {"hp": 3, "dmg": 2, "v": 0.55, "box": [7, 7, 9, 15, 0]},
+	"murmur": {"hp": 2, "dmg": 2, "v": 0.4, "box": [5, 6, 8, 18, 12]},
+	"barnaclod": {"hp": 3, "dmg": 2, "v": 0.0, "box": [8, 9, 9, 16, 0]},
+	"gloomgull": {"hp": 2, "dmg": 2, "v": 0.7, "box": [6, 6, 10, 15, 12]},
+}
+
+static func make(k: String) -> Actor:
+	var f: Foe
+	match k:
+		"brinelurk": f = Brinelurk.new()
+		"murmur": f = Murmur.new()
+		"barnaclod": f = Barnaclod.new()
+		"gloomgull": f = Gloomgull.new()
+		_: return null
+	f.kind = k
+	return f
+
+class Foe extends Actor:
+	## Shared by all: getting hurt, dying, dropping things, touching her, waiting while off the screen.
+	var kind := ""
+	var d := {}
+	var hp := 1
+	var dmg := 2
+	var v := 0.5
+	var st := "roam"
+	var sn := 0                   # ticks in this state
+	var kv := Vector2.ZERO        # push back
+	var dir := Vector2.DOWN
+	var calm := 45                # does nothing harmful this long after the room woke
+	var white := 0
+	var numb := 0                 # stunned by a Toll
+	var touch := true             # hurts by touching
+	var home := Vector2.ZERO
+
+	func setup() -> void:
+		team = 2
+		foe_walk = true
+		d = D[kind]
+		hp = int(d.hp) + int(e.get("lv", 0)) * 2
+		dmg = int(d.dmg) + int(e.get("lv", 0))
+		v = d.v
+		var b: Array = d.box
+		hw = b[0]; bh = b[1]; wide = b[2]; tall = b[3]; shade = b[4]
+		home = p
+		skin(kind)
+		at = Game.ri(0, 30)
+		sn = Game.ri(0, 20)
+
+	# for the single foes
+	func think() -> void: pass
+	func guard(_h: Hit) -> bool: return false      # true = the blow glances off
+	func hurt_end() -> void: to("roam")
+
+	func to(s: String) -> void: st = s; sn = 0
+	func look() -> Vector2: return w.pl.p - p
+	func far() -> float: return look().length()
+	func seen() -> bool: return Rect2(w.cam, w.vs).grow(-6).has_point(mid())
+	func ready() -> bool:         # may it start an attack?
+		return calm == 0 and seen() and w.pl.st != "dead" and w.sl == 0
+
+	func roam(k := 1.0) -> void:
+		## wanders a few steps, stands a moment, stays near its place
+		if sn % 70 == 1:
+			var a := (home - p).angle() if p.distance_to(home) > 48 else Game.r(-PI, PI)
+			dir = Vector2.from_angle(roundf(a / (PI / 4)) * PI / 4)
+		if sn % 70 < 45 and move(dir * v * k) != Vector2.ZERO: dir = -dir
+
+	func tick() -> void:
+		sn += 1
+		if calm > 0: calm -= 1
+		if white > 0:
+			white -= 1
+			if white == 0: spr.material = null
+		if kv.length() > 0.2:
+			move(kv)
+			kv *= 0.8
+		if st == "die":
+			if done() and sn > 26: _end()
+			return
+		if st == "hurt":
+			if sn >= 14: hurt_end()
+		elif numb > 0:
+			numb -= 1
+			spr.position.x = [0, 1, 0, -1][(numb / 3) % 4] if numb < 24 else 0
+		else: think()
+		if touch and calm == 0 and st != "hurt" and numb == 0 and z < 10: bite()
+
+	func bite(push := 3.0) -> void:
+		## touching her hurts
+		var o := w.pl
+		if seen() and absf(o.z - z) < 10 and box().grow(1).intersects(o.box()):
+			o.on_hit(Hit.new("body", dmg, _away(), push, self))
+
+	func _away() -> Vector2: return look().normalized() if look() != Vector2.ZERO else dir
+
+	func on_hit(h: Hit) -> bool:
+		if st == "die": return false
+		var c := (mid() + h.by.mid()) / 2 if h.by else mid()
+		if guard(h):
+			Snd.vary("clang")
+			w.puff("fx", "clang", c)
+			if h.by is Player and h.kind == "clapper": h.by.kv = -h.dir * 1.6
+			return true
+		hp -= h.dmg
+		numb = 0
+		spr.position.x = 0
+		kv = h.dir.normalized() * h.push
+		Snd.vary("hit_big" if h.push >= 5.0 else "hit")
+		w.puff("fx", "hit", mid())
+		if Game.opt.flash:
+			spr.material = Art.flash_mat
+			white = 5
+		to("hurt")
+		if Art.has_anim(sheet, "hurt"): play("hurt", spr.flip_h)
+		if hp <= 0: die()
+		return true
+
+	func on_toll(from: Vector2) -> void:
+		if st in ["die", "hurt"]: return
+		numb = 60
+		kv = (p - from).normalized() * 1.5
+
+	func die() -> void:
+		to("die")
+		touch = false
+		team = 0                  # nothing hits it any more, `clear` counts it as beaten
+		w.stale = true
+		if Art.has_anim(sheet, "die"): play("die", spr.flip_h)
+		Snd.sfx("enemy_die")
+
+	func _end() -> void:
+		w.puff("fx", "puff", mid())
+		drop()
+		remove()
+
+	func drop() -> void:
+		if e.has("drop"): Drop.give(w, e.drop, p); return
+		var need: bool = Game.s.hp <= Game.s.max / 2
+		var k := Game.r(0, 1)
+		if k < (0.45 if need else 0.12): Drop.give(w, "chime", p)
+		elif k < 0.75: Drop.give(w, "silver" if Game.r(0, 1) < 0.12 else "brass", p)
+
+class Drop extends Actor:
+	## lies about for ten seconds; taken by touching it or with the clapper
+	const WORTH := {"brass": 1, "silver": 5, "gold": 20}
+	var kind := "brass"
+	var vz := 2.4
+	var vel := Vector2.ZERO
+	var age := 0
+	static func give(to_w: World, k: String, at_p: Vector2) -> Drop:
+		var o := Drop.new()
+		o.kind = k
+		o.room = to_w.room
+		o.vel = Vector2.from_angle(Game.r(-PI, PI)) * 0.5
+		to_w.add(o, at_p)
+		return o
+	func setup() -> void:
+		hw = 4; bh = 6; wide = 6; tall = 11; shade = 8
+		foe_walk = true
+		skin("drop", kind)
+	func on_hit(h: Hit) -> bool:
+		if h.kind == "clapper" and age > 12: take()
+		return false
+	func take() -> void:
+		if gone: return
+		if kind == "chime": Game.heal(4); Snd.sfx("pickup")
+		else: Game.brass(WORTH[kind]); Snd.vary("brass")
+		remove()
+	func tick() -> void:
+		age += 1
+		if z > 0 or vz > 0:
+			z = maxf(z + vz, 0)
+			vz -= 0.18
+			move(vel)
+			if z == 0 and vz < -1.2: vz = -vz * 0.4
+			elif z == 0: vz = 0
+		visible = age < 480 or (age / 4) % 2 == 0
+		if age > 600: remove()
+		elif age > 12 and w.pl.st != "dead" and box().grow(3).intersects(w.pl.box()): take()
+
+class Shot extends Actor:
+	## Something a foe throws. Ends at walls and at the edge of the screen. The clapper knocks it back at the foes, a Toll
+	## breaks it up.
+	var kind := "spit"
+	var dmg := 2
+	var vel := Vector2.ZERO
+	var by: Actor
+	var age := 0
+	static func fire(from: Foe, k: String, dir: Vector2, speed: float, high := 6.0) -> Shot:
+		var o := Shot.new()
+		o.kind = k
+		o.dmg = from.dmg
+		o.by = from
+		o.room = from.room
+		o.vel = dir.normalized() * speed
+		o.z = high
+		from.w.add(o, from.p + dir.normalized() * 8)
+		Snd.sfx("spit" if k == "spit" else "shoot", -2.0)
+		return o
+	func setup() -> void:
+		team = 2
+		hw = 3; bh = 5; wide = 4; tall = 8; shade = 6
+		skin("shot", kind)
+	func tick() -> void:
+		age += 1
+		p += vel
+		if w.blocked(box(), self) or age > 300: burst(); return
+		if not Rect2(w.cam, w.vs).grow(8).has_point(mid()) or w.sl > 0: remove(); return
+		if team == 2:
+			var o := w.pl
+			if absf(o.z - z) < 12 and box().grow(1).intersects(o.box()) and o.on_hit(Hit.new("shot", dmg, vel, 2.5, self)): burst()
+		elif w.strike(body(), Hit.new("shot", 1, vel, 3.0, self)) > 0: burst()
+	func on_hit(h: Hit) -> bool:
+		if team != 2 or h.kind == "shot": return false
+		if h.kind != "clapper": burst(); return true
+		team = 1
+		age = 0
+		var back := (by.p - p).normalized() if is_instance_valid(by) and not by.gone else h.dir.normalized()
+		vel = (back if back.dot(h.dir) > 0.3 else h.dir.normalized()) * vel.length() * 1.6
+		Snd.vary("clang")
+		w.puff("fx", "clang", mid())
+		return true
+	func on_toll(_from: Vector2) -> void:
+		if team == 2: burst()
+	func burst() -> void:
+		if gone: return
+		w.puff("fx", "puff", mid())
+		remove()
+
+class Brinelurk extends Foe:
+	## Sinks into the ground, where nothing reaches it, slides up to her and springs. After the spring it lies there, tired.
+	var goal := Vector2.ZERO
+	func think() -> void:
+		match st:
+			"roam":
+				play("idle", dir.x < 0)
+				roam()
+				if sn > 30 and ready() and far() < 88:
+					Snd.sfx("alert", -4.0)
+					to("sink")
+			"sink":
+				touch = false
+				play("low")
+				if sn >= 16: to("glide")
+			"glide":
+				play("low")
+				move(look().normalized() * 0.95)
+				if not seen() or far() > 150: hurt_end()
+				elif sn > 20 and far() < 34 or sn > 130: to("aim")
+			"aim":                    # shakes on the spot: get away now
+				play("low")
+				spr.position.x = 1 if (sn / 2) % 2 == 0 else -1
+				if sn == 14: goal = _away()
+				if sn >= 24:
+					spr.position.x = 0
+					touch = true
+					Snd.sfx("shoot", -4.0)
+					to("spring")
+			"spring":
+				play("idle", goal.x < 0, 1)
+				move(goal * 2.1)
+				z = sin(sn / 18.0 * PI) * 9.0
+				if sn >= 18: z = 0; touch = false; to("tired")
+			"tired":                  # the weak moment
+				play("idle", goal.x < 0, 0)
+				if sn >= 55: touch = true; hurt_end()
+	func guard(_h: Hit) -> bool: return st in ["glide", "aim"] or (st == "sink" and sn > 8)
+	func hurt_end() -> void:
+		z = 0
+		touch = true
+		super()
+	func on_toll(from: Vector2) -> void:      # the ring drives it up out of the ground
+		super(from)
+		if st in ["sink", "glide", "aim"]:
+			spr.position.x = 0
+			play("idle")
+			to("tired")
+
+class Murmur extends Foe:
+	## A scrap of whispering dark. Drifts after her through the air, swells up, then lunges in a straight line and hangs
+	## there out of breath. A Toll silences it for a good while, also in the middle of swelling.
+	var goal := Vector2.ZERO
+	var rest := 0                 # ticks until it may lunge again
+	func setup() -> void:
+		super()
+		fly = true
+		z = 4
+	func think() -> void:
+		if rest > 0: rest -= 1
+		z = 4 + sin(at * 0.08) * 2.0
+		match st:
+			"roam":
+				play("idle", dir.x < 0)
+				if ready() and far() < 96:
+					Snd.sfx("murmur", -4.0)
+					to("drift")
+				else: roam()
+			"drift":                  # comes on in slow curves, so that she sees it coming
+				dir = _away()
+				play("idle", dir.x < 0)
+				move(dir.rotated(sin(sn * 0.05) * 0.8) * v * (1.2 if far() > 40 else 0.7))
+				if not seen() or far() > 140: to("roam")
+				elif rest == 0 and sn > 24 and far() < 52 and ready():
+					Snd.sfx("alert", -4.0)
+					to("swell")
+			"swell":                  # the warning; it aims early, so a step to the side is enough
+				play("atk", dir.x < 0, mini(sn / 9, 2))
+				spr.position.x = 1 if (sn / 2) % 2 == 0 else -1
+				if sn == 18: goal = _away()
+				if sn >= 30:
+					spr.position.x = 0
+					Snd.sfx("shoot", -4.0)
+					to("lunge")
+			"lunge":
+				play("atk", goal.x < 0, 3)
+				if move(goal * 2.4) != Vector2.ZERO or sn >= 26: to("spent")
+			"spent":                  # the weak moment
+				play("idle", goal.x < 0, 0)
+				z = 2
+				touch = false
+				if sn >= 50: hurt_end()
+	func hurt_end() -> void:
+		touch = true
+		rest = 50
+		to("drift")
+	func on_toll(from: Vector2) -> void:
+		if st in ["die", "hurt"]: return
+		super(from)
+		numb = 90
+		spr.position.x = 0
+		touch = true
+		rest = 30
+		play("idle", dir.x < 0, 0)
+		to("drift")
+
+class Barnaclod extends Foe:
+	## Sits fast on its rock. Shut, its shell turns every blow. It has to open to spit, and stays open a while after.
+	## Its own stone, knocked back, hurts it too; a Toll makes it gape.
+	const SHUT := 75
+	func think() -> void:
+		match st:
+			"roam":
+				play("idle", look().x < 0)
+				if sn >= SHUT and ready() and far() < 130:
+					Snd.sfx("alert", -4.0)
+					to("open")
+			"open":                   # the warning
+				dir = _away()
+				play("spit", dir.x < 0)
+				spr.position.x = 1 if (sn / 2) % 2 == 0 else -1
+				if sn >= 26:
+					spr.position.x = 0
+					Shot.fire(self, "spit", dir, 1.5)
+					to("agape")
+			"agape":                  # the weak moment
+				play("spit", dir.x < 0)
+				if sn >= 60: to("roam")
+	func guard(_h: Hit) -> bool: return st == "roam" and numb == 0
+	func on_hit(h: Hit) -> bool:
+		var r := super(h)
+		kv = Vector2.ZERO         # nothing moves it
+		return r
+	func on_toll(_from: Vector2) -> void:
+		if st in ["die", "hurt"]: return
+		numb = 80
+		spr.position.x = 0
+		play("spit", dir.x < 0)
+		to("agape")
+
+class Gloomgull extends Foe:
+	## Circles too high to reach. Stops in the air and screams, then dives at the place where she stood; afterwards it sits
+	## on the ground and gets its breath back. A Toll brings it down.
+	const HIGH := 28.0
+	const DIVE := 28              # ticks from the air to the ground
+	var goal := Vector2.ZERO
+	var turn := 1.0
+	var rest := 30
+	func setup() -> void:
+		super()
+		fly = true
+		z = HIGH
+		turn = 1.0 if Game.ri(0, 1) else -1.0
+	func tick() -> void:
+		if numb > 0 or st == "hurt": z = maxf(z - 2.0, 0.0)
+		super()
+	func think() -> void:
+		match st:
+			"roam":
+				play("idle", dir.x < 0)
+				z = move_toward(z, HIGH, 0.8)
+				if rest > 0: rest -= 1
+				if ready() and far() < 120:      # rings round her at some distance
+					var a := _away()
+					dir = (a.orthogonal() * turn + a * clampf((far() - 58.0) / 30.0, -1.0, 1.0)).normalized()
+					if move(dir * v * 1.3) != Vector2.ZERO: turn = -turn
+					if rest == 0 and z >= HIGH and far() < 90:
+						Snd.sfx("alert", -4.0)
+						to("hover")
+				else: roam()
+			"hover":                  # the warning
+				play("idle", look().x < 0)
+				spr.position.y = -absf(sin(sn * 0.35)) * 3.0
+				if sn == 20: goal = w.pl.p
+				if sn >= 26:
+					spr.position.y = 0
+					dir = (goal - p) / DIVE
+					Snd.sfx("flap")
+					to("dive")
+			"dive":
+				play("dive", dir.x < 0)
+				move(dir)
+				z = HIGH * (1.0 - minf(sn / float(DIVE), 1.0))
+				if sn >= DIVE + 6: to("low")
+			"low":                    # the weak moment
+				touch = false
+				z = 0
+				play("idle", dir.x < 0, 0)
+				if sn >= 60: hurt_end()
+	func hurt_end() -> void:
+		touch = true
+		rest = 50
+		to("roam")
+	func on_hit(h: Hit) -> bool:
+		if z > 14 and h.kind == "clapper": return false      # out of reach
+		spr.position.y = 0
+		return super(h)
+	func on_toll(from: Vector2) -> void:
+		if st in ["die", "hurt"]: return
+		super(from)
+		spr.position.y = 0
+		play("idle", dir.x < 0, 0)
+		to("low")

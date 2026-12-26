@@ -44,6 +44,8 @@ const TH := {
 }
 const BELT := {"^": "beltu", ">": "beltr", "v": "beltd", "<": "beltl"}
 
+const FLAGS := {"tide": Grid.F_TIDE, "float": Grid.F_FLOAT, "nofoe": Grid.F_NOFOE, "solid": Grid.F_SOLID}
+
 static func opts(s: String) -> Dictionary:
 	## `word word key=val key="long val"` -> {"": [words], key: val}
 	var out := {"": []}
@@ -80,40 +82,8 @@ static func load_map(id: String) -> Map:
 	Grid.setup()
 	var m := Map.new()
 	m.id = id
-	var lines := FileAccess.get_file_as_string("res://data/maps/%s.txt" % id).replace("\r", "").split("\n")
-	var unit := Vector2i(20, 12)
 	var raw: Array = []      # [room, rows, legend]
-	var i := 0
-	var cur: Array = []
-	while i < lines.size():
-		var ln := lines[i]
-		i += 1
-		if ln.begins_with("@map"):
-			m.o = opts(ln.substr(4))
-			if m.o.has("unit"): unit = v2(m.o.unit)
-		elif ln.begins_with("@room"):
-			var r := Room.new()
-			r.o = opts(ln.substr(5))
-			r.name = r.o[""][0]
-			for k: String in ["theme", "music", "weather", "dark", "title", "amb"]:
-				if not r.o.has(k) and m.o.has(k): r.o[k] = m.o[k]
-			var sz := v2(r.o.get("size", "1x1")) * unit
-			if r.o.has("cells"): sz = v2(r.o.cells)
-			r.rect = Rect2i(v2(r.o.get("at", "0,0")) * unit, sz)
-			if r.o.has("off"): r.rect.position = v2(r.o.off)
-			var rows: Array[String] = []
-			for n in sz.y:
-				rows.append(lines[i] if i < lines.size() else ""); i += 1
-			cur = [r, rows, {}]
-			raw.append(cur)
-			m.rooms.append(r)
-			m.by[r.name] = r
-		elif ln.begins_with("+ "):
-			var sp := ln.find(" ", 2)
-			var at := v2(ln.substr(2, sp - 2))
-			(cur[0] as Room).ents.append(ent(ln.substr(sp + 1), at.x + cur[0].rect.position.x, at.y + cur[0].rect.position.y))
-		elif ln.length() > 2 and ln[1] == ":":
-			cur[2][ln[0]] = ln.substr(2).strip_edges()
+	_read(id, m, raw, true)
 	var end := Vector2i.ZERO
 	for r in m.rooms: end = end.max(r.rect.end)
 	var g := Grid.new()
@@ -123,9 +93,111 @@ static func load_map(id: String) -> Map:
 	for a: Array in raw: _fill(g, a[0], a[1], a[2])
 	return m
 
+static func _read(id: String, m: Map, raw: Array, top: bool) -> void:
+	## one file; `@part NAME` lines pull in others, whose @map options go only to their own rooms
+	var p := "res://data/maps/%s.txt" % id
+	if not FileAccess.file_exists(p):
+		push_error("no map file " + p)
+		return
+	var lines := FileAccess.get_file_as_string(p).replace("\r", "").split("\n")
+	var o := {"": []}
+	var unit := Vector2i(20, 12)
+	var i := 0
+	var cur: Array = []
+	while i < lines.size():
+		var ln := lines[i]
+		i += 1
+		if ln.begins_with("@map"):
+			o = opts(ln.substr(4))
+			if top: m.o = o
+			if o.has("unit"): unit = v2(o.unit)
+			elif not top and m.o.has("unit"): unit = v2(m.o.unit)
+		elif ln.begins_with("@part"):
+			_read(ln.substr(5).strip_edges(), m, raw, false)
+		elif ln.begins_with("@room"):
+			var r := Room.new()
+			r.o = opts(ln.substr(5))
+			r.name = r.o[""][0]
+			for k: String in ["theme", "music", "weather", "dark", "title", "amb"]:
+				if not r.o.has(k):
+					if o.has(k): r.o[k] = o[k]
+					elif not top and m.o.has(k): r.o[k] = m.o[k]
+			var sz := v2(r.o.get("size", "1x1")) * unit
+			if r.o.has("cells"): sz = v2(r.o.cells)
+			r.rect = Rect2i(v2(r.o.get("at", "0,0")) * unit, sz)
+			if r.o.has("off"): r.rect.position = v2(r.o.off)
+			var rows: Array[String] = []
+			for n in sz.y:
+				rows.append(lines[i] if i < lines.size() else ""); i += 1
+			cur = [r, rows, {}]
+			raw.append(cur)
+			if m.by.has(r.name): push_error("map %s: two rooms named %s" % [m.id, r.name])
+			m.rooms.append(r)
+			m.by[r.name] = r
+		elif ln.begins_with("+ "):
+			var sp := ln.find(" ", 2)
+			var at := v2(ln.substr(2, sp - 2))
+			(cur[0] as Room).ents.append(ent(ln.substr(sp + 1), at.x + cur[0].rect.position.x, at.y + cur[0].rect.position.y))
+		elif ln.length() > 2 and ln[1] == ":":
+			var es: Array[Dictionary] = []
+			for part in ln.substr(2).strip_edges().split(" & "): es.append(ent(part, 0, 0))
+			cur[2][ln[0]] = es
+
+static func look_up(c: String, th: Array, legend: Dictionary, deep := 0) -> Array:
+	## what a character stands for: [ground, wall, deco, flags]
+	if legend.has(c) and deep < 4:
+		var under := "."
+		for e: Dictionary in legend[c]:
+			if e.has("on"): under = e.on
+		var v := look_up(under, th, legend, deep + 1) if under != c else [Grid.GI[th[0]], 0, 0, 0]
+		for e: Dictionary in legend[c]:
+			if e.k != "tile": continue
+			if e.has("g"): v[0] = _named(Grid.GI, e.g)
+			if e.has("w"): v[1] = _named(Grid.WI, e.w)
+			if e.has("d"): v[2] = _named(Grid.DI, e.d)
+			for f: String in (e.f.split(",") if e.has("f") else []): v[3] |= int(FLAGS.get(f, 0))
+		return v
+	var gk := ""
+	var wk := ""
+	var dk := ""
+	var fl := 0
+	match c:
+		".": pass
+		",": gk = th[1]
+		":": gk = th[2]
+		";": gk = "sand"
+		"=": gk = "planks"
+		"|": gk = "planksv"
+		"c": gk = "cobble"
+		"_": gk = "wet"
+		"i": gk = "ice"
+		"n": gk = "snow"
+		"g": gk = "grass"
+		"d": gk = "dirt"
+		"F": gk = "field"
+		"W": gk = "field"; dk = "wheat"
+		"w": dk = th[5]
+		"*": dk = th[6]
+		"~": gk = "deep"
+		"-": gk = "shallow"
+		"t": gk = "wet"; fl = Grid.F_TIDE
+		"f": gk = "deep"; fl = Grid.F_FLOAT
+		"o": gk = "pit"
+		"l": gk = "lava"
+		"^", ">", "v", "<": dk = BELT[c]
+		"#", " ": wk = th[3]
+		"%": wk = th[4]
+		_: push_warning("unknown tile '%s'" % c)
+	return [Grid.GI[gk if gk else th[0]], Grid.WI[wk] if wk else 0, Grid.DI.get(dk, 0), fl]
+
+static func _named(t: Dictionary, k: String) -> int:
+	if k == "" or k == "none": return 0
+	if not t.has(k): push_error("no tile named '%s'" % k)
+	return int(t.get(k, 0))
+
 static func _fill(g: Grid, r: Room, rows: Array[String], legend: Dictionary) -> void:
 	var th: Array = TH[r.o.get("theme", "town")]
-	var g0: int = Grid.GI[th[0]]
+	var known := {}          # character -> tile, worked out once per room
 	var X := r.rect.position.x
 	var Y := r.rect.position.y
 	for y in r.rect.size.y:
@@ -133,43 +205,58 @@ static func _fill(g: Grid, r: Room, rows: Array[String], legend: Dictionary) -> 
 		for x in r.rect.size.x:
 			var c := row[x] if x < row.length() else "#"
 			var i := (Y + y) * g.w + X + x
-			var gk := g0
-			var wk := 0
-			var dk := ""
-			if legend.has(c):
-				var s: String = legend[c]
-				for part in s.split(" & "):
-					var e := ent(part, X + x, Y + y)
-					if e.has("on"): c = e.on
-					else: c = "."
-					if e.k != "tile": r.ents.append(e)
-			match c:
-				".": pass
-				",": gk = Grid.GI[th[1]]
-				":": gk = Grid.GI[th[2]]
-				";": gk = Grid.GI.sand
-				"=": gk = Grid.GI.planks
-				"|": gk = Grid.GI.planksv
-				"c": gk = Grid.GI.cobble
-				"_": gk = Grid.GI.wet
-				"i": gk = Grid.GI.ice
-				"n": gk = Grid.GI.snow
-				"g": gk = Grid.GI.grass
-				"d": gk = Grid.GI.dirt
-				"F": gk = Grid.GI.field
-				"W": gk = Grid.GI.field; dk = "wheat"
-				"w": dk = th[5]
-				"*": dk = th[6]
-				"~": gk = Grid.GI.deep
-				"-": gk = Grid.GI.shallow
-				"t": gk = Grid.GI.wet; g.f[i] |= Grid.F_TIDE
-				"f": gk = Grid.GI.deep; g.f[i] |= Grid.F_FLOAT
-				"o": gk = Grid.GI.pit
-				"l": gk = Grid.GI.lava
-				"^", ">", "v", "<": dk = BELT[c]
-				"#", " ": wk = Grid.WI[th[3]]
-				"%": wk = Grid.WI[th[4]]
-				_: push_warning("map %s: unknown tile '%s' at %d,%d" % [r.name, c, x, y])
-			g.g[i] = gk
-			g.wl[i] = wk
-			g.d[i] = Grid.DI.get(dk, 0)
+			if not known.has(c): known[c] = look_up(c, th, legend)
+			var v: Array = known[c]
+			g.g[i] = v[0]
+			g.wl[i] = v[1]
+			g.d[i] = v[2]
+			g.f[i] |= v[3]
+			for e: Dictionary in legend.get(c, []):
+				if e.k == "tile": continue
+				var n := e.duplicate()
+				n.x = X + x; n.y = Y + y
+				r.ents.append(n)
+
+# --- the kinds of things (data/kinds.json). No autoload here: tools use this too
+
+static var K := {}
+static var BOX := {}                    # prop sheet -> [half width, depth]
+static var T := {}                   # talk.json
+
+static func kind(k: String) -> Dictionary:
+	if K.is_empty():
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kinds.json"))
+		K = d.kinds
+		BOX = d.boxes
+	return K.get(k, {})
+
+static func box(e: Dictionary) -> Array:
+	## [half width, depth] of what blocks the way at the feet of an entity; [] = nothing
+	var d := kind(e.k)
+	if e.has("solid"):
+		var v := v2(e.solid + "x")
+		return [v.x / 2, v.y] if v.x > 0 else []
+	return d.get("solid", BOX.get(e.a, []) if e.k == "prop" else [])
+
+static func point(k: String) -> bool: return kind(k).has("point")      # only a place, nothing stands there
+
+static func look(e: Dictionary, sheets: Dictionary) -> Array:
+	## [sheet, animation] for an entity; ["", ""] = nothing to see
+	var d := kind(e.k)
+	var sh: String = d.get("sheet", "")
+	var an: String = e.get("anim", d.get("anim", ""))
+	if sh == "@arg": sh = e.a
+	elif sh == "@talk": sh = _talk().get(e.a, {}).get("sheet", "")
+	if e.has("big"): sh = "bigchest"
+	if e.has("look"):
+		var l: PackedStringArray = e.look.split(":")
+		sh = "" if l[0] == "none" else l[0]
+		an = l[1] if l.size() > 1 else ""
+	if sh == "" or not sheets.has(sh): return ["", ""]
+	var all: Dictionary = sheets[sh].a
+	if not all.has(an): an = "idle" if all.has("idle") else all.keys()[0]
+	return [sh, an]
+
+static func _talk() -> Dictionary:
+	if T.is_empty(): T = JSON.parse_string(FileAccess.get_file_as_string("res://data/text/talk.json"))
+	return T

@@ -4,7 +4,7 @@ extends Bot
 func play() -> void:
 	var a := OS.get_cmdline_user_args()
 	var dir := a[2] if a.size() > 2 else ""
-	Game.fresh(9)
+	fresh()
 	m.start_map("test")
 	var flat := Vector2(33 * 16 + 8, 12 * 16 + 8)
 	var raft := Vector2(35 * 16 + 8, 12 * 16 + 8)

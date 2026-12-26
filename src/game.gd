@@ -4,7 +4,7 @@ extends Node
 const VER := 1
 const ITEMS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
 const NEW := {"ver": VER, "act": 0, "time": 0, "hp": 16, "max": 16, "brass": 0, "shards": 0, "clapper": 1, "item": "",
-	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
+	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "bag": {}, "heard": {}, "mem": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
 	"tide": false, "map": "", "at": [0, 0], "deaths": 0, "seen": {}}
 const SET0 := {"music": 0.8, "sfx": 0.9, "shake": true, "flash": true, "contrast": false, "text": 1, "easy": 1, "lcd": 0, "zoom": 0,
 	"touch": 1.0, "touch_a": 0.6, "full": true, "vibrate": true, "keys": {}, "pad": {}}
@@ -55,12 +55,19 @@ func load_slot(n: int) -> bool:
 	fresh(n)
 	for k: String in d: s[k] = d[k]
 	for k: String in ["act", "time", "hp", "max", "brass", "shards", "clapper", "deaths"]: s[k] = int(s[k])
+	for k: String in s.bag: s.bag[k] = int(s.bag[k])      # JSON makes every number a float
 	return true
 
 func save() -> bool: return _write(path(slot), s)
 
 func flag(k: String) -> bool: return s.flags.has(k)
-func put(k: String) -> void: s.flags[k] = 1
+func put(k: String) -> void:
+	if s.flags.has(k): return
+	s.flags[k] = 1
+	changed.emit()
+func drop(k: String) -> void:
+	if s.flags.erase(k): changed.emit()
+func when(c: String, sig := {}) -> bool: return Cond.ok(c, s, sig)
 func item(k: String) -> bool: return k in s.items
 func gear(k: String) -> bool: return k in s.gear
 func worn(k: String) -> bool: return k in s.worn
@@ -72,6 +79,36 @@ func heal(n: int) -> void:
 func brass(n: int) -> void:
 	s.brass = clampi(s.brass + n, 0, 9999)
 	changed.emit()
+
+func gain(kind: String, id: String, k := 1) -> bool:
+	## the one way to get anything. False if she has it already. Things and shards are flags (`map`, `shard_pim`), four shards make a chime
+	match kind:
+		"brass": brass(k); return true
+		"shard":
+			if flag("shard_" + id): return false
+			s.flags["shard_" + id] = 1
+			s.shards += 1
+			if s.shards % 4 == 0: chime()
+		"thing":
+			if flag(id): return false
+			s.flags[id] = 1
+		"item", "gear", "ribbon", "keep":
+			var l: Array = s[Cond.LISTS[kind]]
+			if id in l: return false
+			l.append(id)
+			if kind == "item" and s.item == "": s.item = id
+			if id == "songsteel": s.clapper = maxi(s.clapper, 2)
+			if id == "tongue": s.clapper = 3
+		_:
+			push_error("gain: no kind '%s'" % kind)
+			return false
+	changed.emit()
+	return true
+
+func chime() -> void:
+	## one chime more (4 points), and all of them full again
+	s.max = mini(s.max + 4, 64)
+	s.hp = s.max
 
 func r(a: float, b: float) -> float: return rng.randf_range(a, b)
 func ri(a: int, b: int) -> int: return rng.randi_range(a, b)

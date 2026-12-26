@@ -1,0 +1,287 @@
+// Everything Nell can own: items (button B), gear, ribbons, keepsakes, things
+
+// ---- items ----
+
+## item cob
+name: Cob
+short: A hermit crab in a brass bell. Goes where you can't.
+get: *Cob* is coming with you! He has already complained about the pocket.
+how: Press {b} to send him out and steer him with {dir}. Press {b} again to call him home.
+
+// ---- gear ----
+
+## item clapper
+name: Clapper
+short: The tongue of Osk's harbour bell. It rings what it hits.
+get: You found the *clapper*! It is heavy, and it hums in your hand.
+how: Press {a} to swing it. Hold {a}, then let go, for a ringing *Toll* that breaks fog.
+
+// ---- things ----
+
+## item map
+name: Map of Carrow
+short: Maud's own copy. The margins are full of names.
+get: Maud's *map of Carrow*! Five bells are marked on it, in red ink.
+how: Press {select} to look at it. Places draw themselves in as you find them.
+
+// The map and the compass of a dungeon (all from the second on, in chests; each counts only in the dungeon it was found in).
+// `map` above is Maud's map of the island: a chest in a dungeon must give `founders_plan`, never `map`.
+## item founders_plan
+name: Founder's plan
+short: Every room, drawn by the people who hung the bell.
+get: You found the *founder's plan*! Every room of this place is on it, and one coffee ring.
+how: Press {select} to look at it. It is only good for the place you found it in.
+
+## item bell_needle
+name: Bell needle
+short: It doesn't point north. It points at brass.
+get: You found the *bell needle*! It trembles towards every chest in this place, and leans hard towards something big.
+how: Press {select}: chests and the bell's keeper are marked now. It is only good for the place you found it in.
+
+## item dorrit_list
+name: Dorrit's list
+short: Every chime shard she has heard of, in terrible handwriting.
+get: You bought *Dorrit's list*! Half of it is a recipe for eel pie.
+how: The map now marks each *chime shard* you have not found yet.
+
+// ---- ribbons ----
+
+## item magpie
+name: Magpie ribbon
+short: Drops fly to you, and brass is worth a quarter more.
+get: You got the *Magpie ribbon*! A button jumps off the counter and follows you.
+how: Tie it on in the pack. You can wear two ribbons at once.
+
+// ---- food (eaten at once) ----
+
+## item bun
+name: Currant bun
+short: Fills one chime.
+get: You ate the bun. One of the currants was a currant.
+how: Eaten on the spot.
+
+## item pie
+name: Eel pie
+short: Fills four chimes.
+get: You ate the pie. It was very good, and you did not ask.
+how: Eaten on the spot.
+
+// ---- keepsakes ----
+
+## item boat
+name: Toy boat
+short: A crooked mast, and *Tobin* cut into the hull.
+get: You found a *toy boat*! It has sailed a long way without a captain.
+how: Somebody on the shore still waits for whoever owned this.
+
+// ---- items found from act 3 on ----
+
+## item moorline
+name: Moorline
+short: A line with a hook at each end. It brings things together.
+get: You found the *Moorline*! Two hooks, forty feet of tarred rope, and no manners.
+how: Press {b} to hook one thing, then another: they are hauled together. No second thing? Then it hauls you.
+
+## item bellows
+name: Bellows
+short: A lungful of Galewick, with handles.
+get: You found the *Bellows*! They sigh when you pick them up.
+how: Press {b} for a gust. At the edge of a drop, the kick throws you across a small gap.
+
+## item burstfish
+name: Burstfish
+short: A round, spiny fish with a short temper.
+get: You found a *Burstfish*! It is looking at you as if you had started it.
+how: Press {b} to set it down, then hit it. It bounces off walls, and bursts on what it meets.
+
+## item brinesalt
+name: Brinesalt
+short: Salt that remembers being solid ground.
+get: You found the *Brinesalt*! It crackles in its jar like a small fire.
+how: Press {b} to throw it ahead. Water and lava crust over for a while. Don't dawdle.
+
+## item remembrancer
+name: Remembrancer
+short: A hand bell that listens before it speaks.
+get: You found the *Remembrancer*! You hear it breathe in.
+how: Press {b} and do something. Press {b} again: you're back where you began, and your echo does it too.
+
+// ---- keys of the story ----
+
+## item key_galeworks
+name: Galeworks key
+short: Hesper's key. It sticks. Be rude to it.
+get: Hesper gave you the *Galeworks key*. It has a tag: *If found, fly it back.*
+
+// ---- gear found later ----
+
+## item tidefork
+name: Tidefork
+short: Osk's tuning fork. The sea is tuned to it.
+get: You found the *Tidefork*! Somewhere outside, the tide has stopped to listen.
+how: Strike it at a tide stone with {a}. High water goes low, and low water goes high.
+
+## item eelskin
+name: Eelskin
+short: A diver's jacket. Slippery, warm, smells of eel.
+get: You found the *Eelskin*! It fits as if it had been waiting.
+how: Walk into deep water to swim. Press {a} for a strong stroke.
+
+## item songsteel
+name: Songsteel clapper
+short: Marl's work. It hits twice as hard, and sings in tune.
+get: Your clapper is *songsteel* now! Marl has stamped a small rude word inside.
+how: It rings iron gongs, and breaks doors of slag. Everything else just gets hit harder.
+
+## item boots
+name: Ballast boots
+short: Iron soles, your size. Somebody measured.
+get: You found the *Ballast boots*! Still warm. Exactly your size.
+how: Walk in them, and no gale or current moves you. Heavy plates go down under your feet.
+
+## item lantern
+name: Vigil Lantern
+short: The light you keep when someone isn't back yet.
+get: You took the *Vigil Lantern*! The Murk leans away from it.
+how: It burns by itself. Walk into the Murk, and it opens for you.
+
+## item iron_moorline
+name: Iron Moorline
+short: Chain, where there was rope.
+get: The Moorline is the *Iron Moorline* now! It clinks like a ship at anchor.
+how: It reaches half as far again, and it drags iron crates.
+
+## item storm_bellows
+name: Storm Bellows
+short: The lighthouse's own breath.
+get: The Bellows are the *Storm Bellows* now! Your ears pop.
+how: The kick throws you over a wide gap, and a gust clears veils of Murk.
+
+## item twin_burstfish
+name: Twin Burstfish
+short: They don't like each other either.
+get: You have the *Twin Burstfish* now! Both of them blame you.
+how: Set down two at once. Together they break walls banded with iron.
+
+## item tongue
+name: Mercy's tongue
+short: The clapper of the great storm bell. It was tied, once.
+get: You hold *Mercy's tongue*! It weighs nothing at all. It has waited twelve years to move.
+how: It hits three times as hard. It can hurt him.
+
+## item coat
+name: Padded coat
+short: Harrowdown wool, Thornwick down, Kilnmarket stitching.
+get: You got the *Padded coat*! There is a mint in the pocket.
+how: You are wearing it already. Everything hurts half as much.
+
+// ---- ribbons ----
+
+## item gull
+name: Gull ribbon
+short: Your *Dash* goes half as far again.
+get: You found the *Gull ribbon*! It tugs towards the sea.
+
+## item heron
+name: Heron ribbon
+short: Your Toll is ready twice as soon.
+get: You got the *Heron ribbon*! Patience, tied in a bow.
+
+## item wren
+name: Wren ribbon
+short: On your last chime you are quick, and hit twice as hard.
+get: You found the *Wren ribbon*! It is small and brown, and very brave.
+
+## item thistle
+name: Thistle ribbon
+short: Whoever touches you is sorry.
+get: You found the *Thistle ribbon*! Ow.
+
+## item ember
+name: Ember ribbon
+short: With all your chimes, your third swing throws a spark.
+get: You found the *Ember ribbon*! It's warm on the side nearest you.
+
+## item moss
+name: Moss ribbon
+short: Stand still, and you slowly heal.
+get: You found the *Moss ribbon*! It is in no hurry at all.
+
+## item knell
+name: Knell ribbon
+short: Your Toll reaches further, and hurts.
+get: You found the *Knell ribbon*! It is black, and it hums a very low note.
+
+// ---- keepsakes: things from the Ismere ----
+
+## item pipe
+name: Bitten pipe
+short: Somebody chewed the end while thinking.
+get: A *keepsake* from the *Ismere*: a pipe with a tooth mark in it. It still smells of pine.
+
+## item watch
+name: Pocket watch
+short: Stopped at ten past nine. Inside: *F. Quill, Galewick*.
+get: A *keepsake* from the *Ismere*: a pocket watch, stopped at ten past nine.
+
+## item spoon
+name: Wooden spoon
+short: Worn flat on one side by forty years of soup.
+get: A *keepsake* from the *Ismere*: a cook's spoon, with *B. S.* burnt into the handle.
+
+## item specs
+name: Spectacles
+short: Very strong, very round. Chalk in the hinges.
+get: A *keepsake* from the *Ismere*: a pair of round spectacles. There's chalk in the hinges.
+
+## item collar
+name: Dog's collar
+short: The tag says *Biscuit. If found, he isn't lost.*
+get: A *keepsake* from the *Ismere*: a small collar. The tag says *Biscuit. If found, he isn't lost.*
+
+## item letter
+name: Unsent letter
+short: The postman's own. The address: *D., on the quay.*
+get: A *keepsake* from the *Ismere*: a letter in oilcloth. On the front: *D., on the quay, Saltry.*
+
+## item harmonica
+name: Harmonica
+short: One reed is bent. It plays every tune slightly sad.
+get: A *keepsake* from the *Ismere*: a deckhand's harmonica. Sand runs out of it, then a note.
+
+## item ring
+name: Iron ring
+short: Two hammers, crossed. Made by someone who was in love.
+get: A *keepsake* from the *Ismere*: an iron ring, with two tiny hammers on it.
+
+## item marble
+name: Blue marble
+short: One of a pair, by the look of it.
+get: A *keepsake* from the *Ismere*: a blue marble. When you hold it up, there's a wave inside.
+
+## item doll
+name: Cloth doll
+short: Dressed for snow. One eye is a star.
+get: A *keepsake* from the *Ismere*: a cloth doll in a tiny fur hood. One of its eyes is a star.
+
+## item shoe
+name: Child's shoe
+short: It would have fitted you, once.
+get: A *keepsake* from the *Ismere*: a child's shoe, buckled. Cob won't look at it.
+
+// ---- quest things ----
+
+## item ismere_log
+name: The Ismere's log
+short: The last word is "bell".
+get: You got the *log of the Ismere*! It is dry. He must have held it up out of the water.
+
+## item wool
+name: Harrowdown wool
+short: A whole sack. One burr included.
+get: You got a sack of *wool*! It is the softest thing you've ever been handed by a stranger.
+
+## item down
+name: Thistledown
+short: It keeps trying to leave.
+get: You got a pocket of *thistledown*! You sneeze.

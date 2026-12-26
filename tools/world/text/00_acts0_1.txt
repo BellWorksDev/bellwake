@@ -19,22 +19,33 @@
 > map saltry_workshop bed
 
 ## scene start
-> anim nell sleep
+> hide nell
 > fade in 60 black
 > sfx clang
 > wait 40
 > sfx clang
 > wait 30
 osk: Nell. I can feel you snoring through the floor.
-> anim nell ""
+> hide nell_bed
+> show nell bed
 > emote nell !
 > music map
 osk happy: Up. Tonight's the night. She's finished.
 > go osk shop_bell n
+> go nell bed_side
+> go nell loft_top
+> go nell loft_foot
+> go nell shop_nell
+> face nell u
 > face osk d
 osk: Twelve years I've been mending the harbour bell. Tonight she hangs.
 nell: Will she ring?
 osk: I'm deaf, girl. You'll have to tell me.
+osk happy: Down to the harbour, then. Fetch your boots. I'll be at the bell.
+> go osk shop_round n
+> go osk shop_door n
+> face nell d
+> hide osk
 > set started
 
 ## scene osk_drop
@@ -72,10 +83,12 @@ gatekeeper: Road's shut after dark, Nell. Grey's been seen as near as Millbrook.
 > wait 30
 > cam nell 30
 : The clapper lies on a flat rock. Beside it sits a small brass handbell with a crack down its side.
+> hide rock_clapper
 > give gear clapper
 > wait 20
 > sfx cob_out
-> show cob clapper_spot
+> hide rock_bell
+> show cob cob_out
 > emote cob !
 cob angry: Put that down! I was sitting next to it!
 nell shock: The bell talks.
@@ -89,6 +102,23 @@ cob shock: Don't read the walls! That's private! That's... the maker. Some maker
 > emote cob !
 cob: Ah. That's the other one who lives here. It doesn't have a voice. It wants one.
 > set met_cob
+
+## scene cave_rent
+> show cob cob_out
+> emote cob !
+cob: This is it. This rock. I used to rent this.
+nell: Who from?
+cob: Nobody ever came to collect. Lovely landlord.
+> anim new_tenant wave
+> wait 60
+nell happy: There's somebody on it.
+cob: New tenant. Hm. Hasn't swept once, by the look of it.
+> anim new_tenant ""
+> wait 30
+cob: It's smaller than I remember. And very quiet.
+nell: Do you want to stay a bit?
+cob: No. I've told this wall everything I know. It never once answered back.
+> hide cob
 
 ## scene bigmurmur_start
 > music "" 0
@@ -209,12 +239,19 @@ vane: I am sorry about the noise. It will not happen again.
 > go vane pier_end slow
 > hide vane fade
 > cam nell 60
+> music "" 1
+> wait 60
+> fade out 60 black
+> set osk_taken
+: Nobody knew what to say. One by one they took their stools, and went home.
+: Nobody lit the lamps.
+> map saltry nell_left
 > music sorrow 1
+> fade in 60 black
 > wait 60
 cob sad: Nell. Pick up the clapper.
 > wait 40
 cob: Pick it up. He didn't take that. He didn't even *look* at it.
-> set osk_taken
 
 ## scene maud_sends
 > face maud nell

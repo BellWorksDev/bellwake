@@ -10,6 +10,32 @@ class Once extends Actor:             # plays one animation and goes
 	func tick() -> void:
 		if done(): remove()
 
+class Dust extends Actor:             # kicked up behind her feet as a dash starts
+	var dir := Vector2.LEFT
+	func tick() -> void:
+		if at >= 14: remove()
+		queue_redraw()
+	func _draw() -> void:
+		var k := at / 14.0
+		for i in 5:
+			var v := dir.rotated((i - 2) * 0.42) * (5.0 + 3.0 * (i % 2))
+			var q := (v * (1.0 - (1.0 - k) * (1.0 - k)) * 1.6 + Vector2(0, -2.0 - 3.0 * k)).round()
+			var r: int = [2, 3, 3, 2, 1][mini(int(k * 5), 4)] - i % 2
+			if r > 0:
+				draw_rect(Rect2(q - Vector2(r, r - 1), Vector2(r * 2, r * 2 - 2)), Color("d8c8a0"))
+				draw_rect(Rect2(q - Vector2(r - 1, r), Vector2(r * 2 - 2, r * 2 - 1)), Color("f8f0d8"))
+
+class Ghost extends Actor:            # the fading picture a dash leaves behind
+	var of: Actor
+	func setup() -> void:
+		skin(of.sheet, of.an)
+		play(of.an, of.spr.flip_h, of.fi)
+		z_index = -1
+		modulate = Color(0.75, 0.85, 1.0, 0.6)
+	func tick() -> void:
+		if at >= 9: remove()
+		modulate.a = [0.6, 0.4, 0.2][mini(at / 3, 2)]
+
 class Ring extends Actor:             # a Toll: a ring of sound that everything answers as it passes
 	var max_r := 72.0
 	var r := 6.0

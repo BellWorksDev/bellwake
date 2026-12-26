@@ -1,0 +1,27 @@
+@map dev_map unit=20x12 theme=town music=none title="Test ground"
+@part dev_part
+@room hall at=0,0
+%%%%%%%%%%%%%%%%%%%%
+%..................%
+%..S....m.....K....%
+%..................%
+%........PP........%
+%...h..............%
+%.................,,
+%..................%
+%..................%
+%....q.............%
+%........D.........%
+%%%%%%%%%%%%%%%%%%%%
+S: start dir=l
+m: tile g=moor w=none d=stones f=nofoe,solid
+K: chest brass:20 id=prize if="clear" keep=1 & tile g=sand
+P: plate set=@both
+h: lever set=hall_lever id=arm
+q: tile on=m d=none
+D: door dev_part/porch id=way dir=d
++ 5,8 foe brinelurk id=crab
++ 10,1 gate open="@both>=2" id=both_gate
++ 13,1 gate open="hall_lever" keep=1 id=lever_gate
++ 16,8 brazier set=@fire time=30 id=fire
++ 17,8 sign sign_saltry if="@fire" id=note

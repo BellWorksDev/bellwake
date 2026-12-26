@@ -1,0 +1,195 @@
+// The Sea Cave below Saltry: the first dungeon. One idea: the Toll (hold the button, let go: a ring of sound).
+//   mouth  no clapper yet, nothing to fight: water, a ford, one wall that looks wrong, a shut gate (the way back later)
+//   rock   clapper and Cob; one sounding stone, no danger: the first Toll opens the gate          (taught)
+//   fog    the first Murmur, alone; the gate opens when it is gone                                (used)
+//   walls  a hollow wall, then two stones too far apart for one Toll, and they go dark again      (twisted)
+//   deep   Murmurs and a stone behind rock: a Toll goes through walls; shortcut; restart point    (combined)
+//   nest   Big Murmur: toll to make it solid, then strike                                         (the boss)
+//   back   across the water with the Moorline: Tobin's toy boat
+// Way: mouth, up to rock, right to fog, right to walls, down to deep, right to nest; deep also leads left to mouth.
+// No gate can be lost: every one stays open once it was open (keep=1); all else starts anew when she leaves the room.
+@map sea_cave unit=20x12 theme=cave music=cave amb=drip title="Sea Cave"
+
+@room mouth at=0,3 size=2x1
+########..##############################
+########..##############################
+##......::......~~~~##....####..........
+##..*...::......~~~~##..,.####..........
+##......::......~--~####.###########..##
+##......::...w..~--~####.###########..##
+##......::......~--~..w..........,,...##
+##..,,..::::::::----:::::::::::::...*.##
+##.,,,,.........~--~............:.....##
+##.,,,,...oo....~~~~....w...*...:...,.##
+################################:#######
+################################:#######
++ 32,11 door saltry/cave id=mouth dir=d how=edge
++ 32,9 start dir=u
+// pale crabs; more of them once the hum is gone; from act 16 in a row, looking to the land
++ 23,8 prop pale_crab solid=12x5 if="act<16"
++ 14,5 prop pale_crab solid=12x5 if="act<16"
++ 29,9 prop pale_crab anim=wave solid=12x5 if="cave_done act<16"
++ 25,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 26,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 27,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 28,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 29,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 31,8 zone cave_enter size=3x2
++ 28,6 prop seaweed
++ 21,8 prop seaweed
++ 5,3 prop seaweed
++ 35,9 pot
++ 36,9 pot drop=brass:1
++ 12,3 pot drop=brass:5
++ 13,3 pot
+// the wall that sounds hollow: she sees it before she can do anything about it
++ 24,5 hollow id=mouth_hollow keep=1
++ 25,2 chest brass:20 id=mouth_chest
+// the way back from the deep room; the lever stands on the far side
++ 36,5 gate open="@back" id=back_gate keep=1
++ 34,2 lever set=@back
+// from act 7 the tide comes in here; at low tide she can walk to the chest
++ 3,8 swap t open="act>=7" size=4x2
++ 4,9 chest brass:50 id=tide_chest if="act>=7"
+
+@room rock at=0,2
+####################
+####################
+##..........##......
+##...,,,,...##......
+##...,,,,...##..####
+##...,,,,...##..####
+##......::........##
+##.w....::::::::..##
+##......::......*.##
+##..oo..::..w.....##
+########..##########
+########..##########
++ 7,3 mark clapper_spot
++ 5,3 zone cave_clapper size=4x3 if="!met_cob"
++ 5,3 zone cave_rent size=4x3 if="cave_done act<7"
+// the clapper and Cob's bell lie on the flat rock; the scene hides both as they are taken up. The rock stays
++ 9,3 mark cob_out
++ 7,3 prop flat_rock solid=36x10
++ 7,3 prop icon anim=clapper1 id=rock_clapper off=-17,-26 solid=0 if="!met_cob"
++ 7,3 prop cob_bell anim=stand id=rock_bell off=9,-11 solid=0 if="!met_cob"
+// somebody else has moved in since
++ 7,3 prop pale_crab id=new_tenant off=-6,-11 solid=0 if="cave_done act<16"
++ 4,6 prop pale_crab solid=12x5 if="cave_done act<16"
+// acts 16 and 17: they sit in a row and look to the land (the cave runs north, under the village)
++ 7,3 prop pale_crab anim=sit_u off=-6,-11 solid=0 if="act>=16"
++ 10,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 11,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 12,8 prop pale_crab anim=sit_u solid=12x5 if="act>=16"
++ 10,2 prop seaweed
++ 17,9 pot
++ 16,9 pot drop=brass:1
++ 12,6 sounding set=@first
++ 14,5 gate open="@first" id=first_gate keep=1
+
+@room fog at=1,2
+####################
+####################
+..............######
+....,,,.......######
+##..,,,,,.....######
+##...,,,,,....######
+##.w...,,.......*.##
+##############..####
+##############..####
+##~......###........
+##~~.....###........
+####################
++ 11,5 foe murmur id=first_murmur
++ 14,8 gate open="clear" id=fog_gate keep=1
++ 16,6 pot drop=brass:1
++ 13,3 pot
+// too narrow for Nell: Cob can go
++ 4,6 crabhole id=fog_a to=fog_b
++ 5,9 crabhole id=fog_b to=fog_a
++ 8,10 take brass:20 id=fog_brass
++ 3,9 prop seaweed
+
+@room walls at=2,2
+####################
+####################
+##................##
+##..,,..........*.##
+##..........,,....##
+##.w..............##
+######.#######..####
+######.#######..####
+##......####......##
+........####......##
+........####..######
+############..######
++ 6,7 hollow id=walls_hollow keep=1
++ 3,3 sounding set=@pair time=180
++ 16,3 sounding set=@pair time=180
++ 14,7 gate open="@pair>=2" id=pair_gate keep=1
++ 9,2 prop seaweed
++ 2,8 pot
++ 17,8 pot drop=brass:5
++ 17,9 pot
+
+@room deep at=2,3
+############..######
+############..######
+..................##
+..................##
+####......,,......##
+####.....,,,,.....##
+####......,,......##
+####.########..#####
+####.########..#####
+##......~~##........
+##......~~##........
+####################
++ 6,5 foe murmur
++ 16,5 foe murmur
++ 4,8 hollow id=deep_hollow keep=1
++ 7,9 sounding set=@deep
++ 2,10 chest brass:20 id=deep_chest
++ 13,8 gate open="@deep clear" id=deep_gate keep=1
++ 15,9 retry
++ 13,10 pot
++ 14,10 pot drop=brass:5
+
+@room nest at=3,3
+#########..#########
+#########..#########
+##~~~~~~~..~~~~~~~##
+##~~~~~~~~~~~~~~~~##
+##~~~~~~~~~~~~~~~~##
+##..............~~##
+##...............~##
+##......,,,.......##
+##.....,,,,,......##
+.........,,.......##
+..................##
+####################
++ 2,9 mark nest_in
++ 10,7 boss bigmurmur scene=bigmurmur_start if="!cave_done"
+// both posts are for the Moorline: over the water, and back
++ 9,1 post
++ 8,5 post
++ 3,5 prop seaweed
++ 15,10 prop seaweed
+
+@room back at=3,2
+####################
+####################
+######........######
+####............####
+##.....~~--~~.....##
+##......----..,...##
+##...*........,,..##
+##................##
+####............####
+#######......#######
+#########..#########
+#########..#########
++ 10,4 take boat id=toy_boat look=toy_boat:water
++ 6,3 prop seaweed
++ 13,3 prop seaweed
++ 14,6 prop seaweed

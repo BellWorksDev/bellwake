@@ -1,0 +1,44 @@
+// The harbour office. Maud is here from the evening of the bell (osk_taken) until the feast of act 14; before and after she stands outside in
+// saltry.txt. In act 6 she comes out of this door (scene of the low tide). Her desk stands free, so nobody has to talk across it.
+// The lamp by the window, the wool and the book are the three small stories of Maud, Captain Merrow and the nine hundred names.
+@map saltry_maud unit=20x12 theme=house music=saltry title="Harbour office"
+@room office at=0,0
+####################
+####################
+##................##
+##................##
+##................##
+##................##
+##................##
+##......,,,,......##
+##......,,,,......##
+##......,,,,......##
+##................##
+#########:##########
++ 9,11 door saltry/maud id=door dir=d
++ 9,9 start dir=u
++ 3,2 prop shelf anim=books
++ 5,2 prop shelf anim=books
++ 7,2 prop shelf anim=books
++ 5,2 sign maud_shelf look=none
++ 12,2 prop stove
++ 15,3 prop table anim=idle
++ 15,3 prop log_book anim=open over=1 solid=0 off=0,-8
++ 15,3 sign maud_tides look=none
+// the desk with the book of names; she stands to the right of it
++ 8,5 prop table anim=idle if="maud_moved"
++ 8,5 prop table anim=book if="!maud_moved"
++ 8,5 sign maud_book look=none
++ 8,4 prop chair anim=down
++ 11,5 npc maud id=maud dir=d if="osk_taken act<14"
+// the lamp by the window: out by day until act 9, then always lit
++ 17,4 prop lamp anim=off if="act<9 | maud_moved"
++ 17,4 prop lamp anim=lit if="act>=9 !maud_moved"
++ 17,4 sign maud_lamp look=none
++ 16,6 prop stool
++ 17,7 prop crate
++ 17,7 sign maud_wool look=none
++ 2,7 prop barrel
++ 2,8 prop crate
++ 2,10 pot
++ 17,10 pot

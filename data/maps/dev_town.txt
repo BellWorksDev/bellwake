@@ -1,0 +1,24 @@
+@map dev_town unit=20x12 theme=town music=none title="Test street"
+// things on walls, bunting overhead, people to talk to (t_prop, t_talk)
+@room street at=0,0
+%%%%%%%%%%%%%%%%%%%%
+%..................%
+%..................%
+%..................%
+%..................%
+%..................%
+%......S...........%
+%..................%
+%..................%
+%..................%
+%..................%
+%%%%%%%%%%%%%%%%%%%%
+S: start dir=d
++ 4,5 prop h_salt1 solid=0
++ 4,5 prop shutters off=-19,-15 solid=0 anim=closed id=shut
++ 5,5 sign poster_saltry look=poster:bell off=-2,-4 id=poster
++ 10,5 prop bunting anim=wave solid=0 id=low
++ 12,5 prop bunting anim=wave solid=0 high=1 off=0,-14 id=high
++ 8,8 npc pim
++ 13,8 npc osk
++ 16,8 npc maud

@@ -61,7 +61,7 @@
   "toll_charge": {"loop": false, "loop_start": 0.0, "length": 0.7482, "bpm": 0},
   "toll": {"loop": false, "loop_start": 0.0, "length": 2.0384, "bpm": 0},
   "toll_big": {"loop": false, "loop_start": 0.0, "length": 3.8011, "bpm": 0},
-  "hop": {"loop": false, "loop_start": 0.0, "length": 0.1093, "bpm": 0},
+  "hop": {"loop": false, "loop_start": 0.0, "length": 0.1514, "bpm": 0},
   "land": {"loop": false, "loop_start": 0.0, "length": 0.0835, "bpm": 0},
   "step_soft": {"loop": false, "loop_start": 0.0, "length": 0.0411, "bpm": 0},
   "hurt": {"loop": false, "loop_start": 0.0, "length": 0.1996, "bpm": 0},

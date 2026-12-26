@@ -1,0 +1,95 @@
+// The road between Saltry and Bellfield (section E5). East: Saltry. North: Bellfield. West: Millbrook.
+// One idea: a road is something people keep up. Hodd mends it, and builds a seat halfway, a little more each act.
+//   first visit  the long way round by the south bridge; the lever on the far bank lets the footbridge down for good
+//   seen early   the chest on the islet (Moorline), the cracked wall (Burstfish); the hollow wall opens to a big swing
+@map saltry_road unit=20x12 theme=town music=saltry title="Saltry road"
+@room road at=0,0 size=2x3
+#########::#######~~~###################
+#########::#######~~~.##################
+##..#....::..##...~~~...##..####..##.###
+##.......::........~~~.......##.......##
+##.......::........~~~...ww...........##
+###..ww..::..*.....~~~...www.....*.....#
+###..www.::....*...~~~..*..........*...#
+##......:::........~~~.................#
+##......:::::::::::~~~::::::::::::::::::
+###.....:::::::::::~~~::::::::::::::::::
+###....*::..........~~~.......::.......#
+####....::...%%%%...~~~.%%%%..::.......#
+####ww..::..%%%%%%..~~~%%%%%%.::..ww..##
+###..ww.::..%%%%%%..~~~%%%%%%.::..www.##
+##......:::.%%==%%.~~~.%%%%%%.::.....###
+##......:::.%%==%%.~~~.%%,,%%.:::....###
+###......::.%%==%%.~~~.%%,,%%.:::.....##
+###...*..::.%%%,%%.~~~.%%%,%%..::.*...##
+##..*....::..%%,%%..~~~.%%,%%..::...*..#
+##.......::..%%,%%..~~~.%%,%%..::......#
+###...*..::.........~~~.......:::.....##
+##.......::.*......~~~.....*..:::.....##
+##.......::........~~~........::..*..###
+::::::::::::::::::=====:::::::::.....###
+::::::::::::::::::=====:::::::::......##
+#..................~~~........::......##
+#............w....~~~............ww...##
+##..........ww..~~~~~~~~..........ww.###
+##...ww..*.....~~~~~~~~~~~..*........###
+###..www......~~~~~~...~~~~...*.......##
+###........*..~~~~~....~~~~...........##
+##............~~~~~~...~~~~..........###
+####.....#.....~~~~~~~~~~~~.....##...###
+#####..####.....~~~~~~~~~~.##..####..###
+##############...~~~~~~~.###############
+##################~~~~##################
++ 39,8 door saltry/west id=east dir=r how=edge size=1x2
+// waiting for their maps
+// + 9,0 door bellfield/south id=north dir=u how=edge size=2x1
+// + 0,23 door millbrook/east id=west dir=l how=edge size=1x2
++ 37,8 start
++ 33,7 sign sign_road_east
++ 12,22 sign sign_road_fork
++ 7,3 sign sign_road_north
+// the footbridge: up until the lever on the west bank is pulled, then down for good
++ 19,8 swap = open="road_bridge" size=3x2
++ 17,7 lever set=road_bridge id=bridge_lever
++ 23,7 sign road_plank look=none if="!road_bridge"
+// hollow wall
++ 26,19 hollow id=road_hollow keep=1
++ 25,15 chest brass:30 id=hollow_chest
+// Dorrit's grandmother's cellar
++ 15,19 crackwall id=road_crack
++ 14,14 prop barrel
++ 15,14 sign cellar_barrel look=barrel
++ 14,16 chest brass:100 id=cellar_chest
+// the islet
++ 20,30 post
++ 28,30 post
++ 22,30 chest brass:50 id=islet_chest
+// halfway: Hodd's seat
++ 27,22 sign road_mile look=milestone:mossy
++ 25,21 sign road_seat look=stump if="act<7"
++ 25,21 sign road_seat look=flat_rock if="act>=7"
++ 24,22 npc hodd if="act<14"
++ 23,21 npc hodd if="act>=14 !saltry_hushed"
++ 24,22 npc hodd if="saltry_hushed"
++ 29,22 sign poster_road look=poster_post:vane if="act>=9 act<14"
++ 29,22 sign poster_road look=poster_post:torn if="act>=14 !saltry_hushed"
++ 29,22 sign poster_road look=poster_post:thanks if="saltry_hushed"
+// foes stay off the first steps and away from the seat
++ 34,15 foe thimble if="!saltry_hushed"
++ 27,6 foe thimble if="!saltry_hushed"
++ 12,6 foe thimble if="!saltry_hushed"
++ 5,15 foe thimble if="!saltry_hushed"
++ 12,28 foe brinelurk if="act>=7 !saltry_hushed"
++ 29,27 foe brinelurk if="act>=7 !saltry_hushed"
++ 5,26 foe murmur if="saltry_hushed"
++ 26,6 foe murmur if="saltry_hushed"
+// grown and lost things
++ 34,25 bush
++ 35,24 bush
++ 13,20 bush
++ 5,8 bush
++ 4,8 bush
++ 36,15 prop tree
++ 6,31 prop tree
++ 14,4 prop tree
++ 32,28 prop tree

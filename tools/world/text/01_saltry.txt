@@ -7,6 +7,13 @@
 self happy: Say something. Go on, anything. I want to feel it.
 nell: Your soup is terrible.
 self happy: HA! Right through the back teeth!
+nell: You had the fork. All that time.
+self sad: Every spring I took it out, and polished it, and put it back.
+self: I could have turned the sea any morning. Joss would have had his boats.
+self: And somebody would have walked out to that ship, and come home with your name.
+self: So I looked at you instead.
+> wait 40
+self: It was wrong, Nell. Best twelve years I ever had. It was both.
 again
 self: You were never borrowed, Nell. Whatever that mirror told you. You were ours.
 ? osk_taken act>=8
@@ -40,11 +47,34 @@ self: Kilnmarket. All of it. My hand hurts, Nell, and the page still isn't long 
 self: The *Ismere*. Captain, twelve passengers. I wrote those names.
 self: I never asked why no bell rang.
 self angry: I am a harbourmaster. It was the only question there was, and I never asked it.
-? act>=6
+? act>=8 log_shown
+self: I've read it four times. It's a good log. He kept it to the last minute.
+self sad: Go to Reedmouth, Nell. Somebody ought to ask, and I'm twelve years late.
+again
+self: He whistled when he passed my window. Nine every night, one long.
+self: I used to flash the lamp at him. That was all it ever was.
+self: I still open the window at nine. You may keep that to yourself.
+nell: Somebody's put a scarf on the lady at the wreck.
+self: It's a cold beach.
+? act>=8
+nell: It's his log.
+: She reads it standing up. She turns the last page over, to see if there is any more.
+self sad: No bell from Carrow.
+> wait 60
+self: I wrote "storm" in my book. I wrote it in *ink*.
+: She takes down an older book, and finds a line in it, and does not turn it round for you to see.
+self: "N. Harrow, girl, small. Osk's cousin's child." I wrote that one in *pencil*.
+nell: Why in pencil?
+self: Because Osk hasn't got a cousin.
+> wait 60
+self: Aldous counted them aboard? Then he's your man.
+self: West, along the South Shore. Mind the marsh boards.
+> set log_shown
+? act>=7
 self: You turned the tide. Twelve years I've had boats on blocks.
-self: Six of them floated off this morning.
+self: Now I've six more sitting down in the mud.
 self happy: I have never been so pleased to be so badly inconvenienced.
-? act>=5
+? act>=6
 self sad: Galewick, the whole town. I had a cousin there. Tell me Agnes rang, at least.
 nell: She rang.
 self: Then go home a minute. You look like a dropped plate. And look in on Osk.
@@ -65,13 +95,14 @@ again
 self: This book has every soul the sea took off Carrow. I dust it. It seems the least one can do.
 
 ## talk pim name=Pim sheet=pim portrait=p_pim voice=text_a here="!pim_moved | act=14" hushed="pim_hushed"
-? act=14
-self happy: You did it you did it you DID it! I danced with Maud! She counts out loud!
 ? sights>=5 !shard_pim
 self happy: That's five! That's a whole MAP! Nobody ever finished anything with me before.
 self: Here. I found it in the dry well. Well. Near it. All right, I was *in* it.
+self: It goes *down*, Nell. A long way. And something at the bottom goes tap.
 > give shard pim
 > set shard_pim
+? act=14
+self happy: You did it you did it you DID it! I danced with Maud! She counts out loud!
 ? shard_pim act>=9
 self: I've been watching the road with my sword. If grey people come, I'm going to be tall.
 ? shard_pim
@@ -105,7 +136,33 @@ self: I'm not scared of the dark. I'm just in charge of the lamp.
 ?
 self: When I'm bigger I'm going in the Sea Cave. When I'm a *lot* bigger.
 
-## talk dorrit name=Dorrit sheet=dorrit portrait=p_dorrit voice=text_a here="!dorrit_moved"
+// Pim from act 16 on, in the lighthouse on Lantern Cape. So far only the end of his map quest; his other lines come with acts 16 and 17.
+## talk pim_light name=Pim sheet=pim_older portrait=p_pim_older voice=text_a here="pim_moved" hushed="pim_hushed"
+? pim_hushed sights>=5 !shard_pim
+: Pim's pencil has stopped in the middle of a word. The map on his knees has five gaps in it.
+nell: You'd want to know. So. The first one was taller than Maud.
+: You tell him all five, and draw them in. You aren't as good at sea monsters.
+: Something hard is folded into the corner of the map. "FOR NELL. WHEN IT'S DONE."
+> give shard pim
+> set shard_pim
+? pim_hushed
+: Pim stands at the lamp with his chin up. He is being as tall as he can.
+? sights>=5 !shard_pim
+self: Five? You've got all *five*? Hold the candle. No, closer. I can't draw in the dark.
+self happy: There. It's a whole map. We can find anybody with this.
+self: This was in the dry well at home. I kept it for when we finished.
+> give shard pim
+> set shard_pim
+? shard_pim
+self: I used to put sea monsters where I didn't know. Now I just write "I don't know".
+? pim_map
+self: There are still gaps in my map. Five sights would do it. Things people'd *point* at.
+?
+self: I've been making a map. A real one. I need five sights for it, and I can't leave the lamp.
+nell: I'll look, then. You draw.
+> set pim_map
+
+## talk dorrit name=Dorrit sheet=dorrit portrait=p_dorrit voice=text_a here="!saltry_hushed"
 ? act=14
 self happy: Half price tonight, my duck. Don't spread it about. I have a reputation.
 ? act>=11
@@ -135,12 +192,12 @@ self sad: I told him it wouldn't float. That's the last thing I told him. Isn't 
 > call memory_boat
 self happy: It floated, then. It floated for twelve years. Oh, you clever, crooked boy.
 > return boat
-> give shard boat
+> give brass 50
 ? given:boat
 self: I put it on the windowsill, where it can see the water.
 ? act=14
 self happy: I've danced on this pier with three husbands and a bishop. Move over.
-? act>=6
+? act>=7
 self: The sea's breathing again. In and out, like somebody asleep in the next room.
 ? osk_taken
 self: That man took his hat off to me. He took his *hat* off. And then he did that.
@@ -158,7 +215,9 @@ self: It's no trouble. The kettle's on anyway.
 self happy: Did I tell you about the time a girl rang five bells? I have to practise. I'll be telling it for years.
 ? act>=9
 self: So he tied the bell. All these years I've been telling it wrong. I said it was a whale.
-? act>=6
+? act>=7 joss_boot
+self happy: My boot! The year of the big herring! Now I've three, and only the one story to go with them.
+? act>=7
 self: Low tide! I left a boot out there in the year of the big herring. Keep an eye out.
 ? act>=3
 self: They say Little Sorrel rang and every tree sat up. I believe it. My knee got better.
@@ -174,7 +233,7 @@ self: It was a small lighthouse.
 : Sella's net is half mended. The needle is still between her fingers.
 ? act=14
 self happy: Fish pie for everybody. I've been saving that sentence for twelve years.
-? act>=6
+? act>=7
 self happy: Tide's in, tide's out! I'd forgotten I'm good at this!
 ? osk_taken
 self: He never sent a bill, you know. Osk. He'd say "I felt like mending something."
@@ -188,7 +247,10 @@ self: You've got soup on your scarf.
 : Bram stands beside Sella. Their shoulders are touching. That, at least, he can't take.
 ? act=14
 self happy: I'm going to ask Sella to dance. In a minute. Is my hat straight?
-? act>=6
+self: And, ah. Osk's floor. The flowers. That was me. A house goes cold if nobody sweeps it.
+again
+self: Don't tell anyone about the sweeping. Tell Sella. No. Yes. Tell Sella.
+? act>=7
 self: Float's up when the sea's high, down on the mud when it's low. You could walk across, if you timed it.
 ? act>=2
 self: Funny thing. The *posts* on the old pier: they rattled when you rang that bell. Try a Toll near any stone.
@@ -223,7 +285,8 @@ ask self n: A bed is *5 brass*. You look like you need it.
     > call rest_inn
     self: You talk in your sleep. Hardly a word I'd repeat.
   else
-    self: You're short. Ah, sit by the fire, then. It costs me nothing.
+    self: You're short. Ah, sit by the fire, then. Here's broth. It costs me nothing.
+    > heal 4
 - Any gossip?
   if act>=9
     self: Two men in grey took my best table and counted the guests. Out loud. Then they wrote it down.
@@ -259,7 +322,10 @@ self: Road's shut after dark. Osk's orders, and Maud's, and mine if anybody asks
 self happy: Tomorrow I sail for the mainland. Tonight I couldn't find my own feet.
 ? act>=16
 self: Lantern's lit on the Cape. Whoever's up there, they're still up.
-? act>=6
+? act>=9
+self: I've worked it out. He never came by boat. He'd been on my own bench since teatime, *listening*.
+self sad: I said good evening to him. He lifted his hat. I thought, what a nice quiet man.
+? act>=7
 self happy: She floats! Look at her! Twelve years a shed, and she's a *ship* again!
 ? osk_taken
 self: He walked up the pier, but no boat brought him. I'd have seen. So where did he come *from*?
@@ -271,26 +337,45 @@ self: Finest ship on a sea that doesn't move. I keep chickens in her.
 : Lotte was playing statues. She is winning.
 ? act=14
 self happy: I shouted "BUM" and nobody told me off!
-? act>=6
+? act>=7
 self: I found a crab, but it doesn't talk. I think yours is broken.
 ? osk_taken
 self: Mum says whisper. So I'm whispering. ~Is he coming back?~
 ?
-self: Hop on the planks that go *bonk*. Not the ones that go *crack*.
+self: Step on the planks that go *bonk*. Not the ones that go *crack*.
 
 ## talk poster_saltry
 ? act>=16
 : "Thank you for your quiet." The ink is still wet.
-? act>=2
+? act>=3
 : A poster, in beautiful handwriting: *Please keep quiet. People are resting.* It is signed *A. V.*
 again
-: Somebody has drawn a moustache on the *V*. The somebody was about Pim's height.
+: Somebody has drawn a moustache on it. The somebody was about Lotte's height.
+? osk_taken
+: A new poster, and the paste is still wet: *Please keep quiet. People are resting. A. V.* The handwriting is beautiful.
+again
+: It is pasted over another one. You can still read *Bring a stool*.
 ?
 : "Bell-hanging tonight at the pier! Bring a stool. No singing until I say so. O. Harrow"
 
+## talk saltry_well
+?
+: The old town well. It has been dry for years, and there is a lid on it, with a stone on the lid.
+again
+: That is a large stone for a dry well.
+
+## talk joss_boot
+?
+: A boot, standing up in the mud by itself. A small crab looks out of the top, and moves out politely.
+> set joss_boot
+
+## talk burnt_letter
+?
+: What is left of a letter in beautiful handwriting: *...the gate shut, and let nobody...* The rest has been smoked.
+
 ## talk sign_saltry
 ?
-: *Saltry.* West: Bellfield. North: the Old Road. East: the sea, whether you like it or not.
+: *Saltry.* West: the road to Bellfield and Millbrook. East: the sea, whether you like it or not.
 
 ## talk sign_slip
 ?
@@ -306,6 +391,250 @@ again
 again
 : You asked about it once. He said, "Spoons."
 
+## talk shop_shelf
+? saltry_hushed
+: Jars, tins, string. Everything has a price on it. Nobody is asking.
+? act>=11
+: One hook is empty. The label under it says *Kettle, good*.
+?
+: Jars of buttons, sorted by colour. Jars of toffee, sorted by how long they last.
+again
+: One jar is labelled *Left-hand gloves*. It is full.
+
+## talk shop_card
+? saltry_hushed
+: A card on the counter: *Back in a minute.*
+: The minute hasn't finished.
+? act>=14
+: A card on the counter: *Gone dancing. Leave the money, take the goods. I know what I had.*
+?
+: A card on the counter: *Gone to hear the bell. If you're reading this, you're late for it.*
+
+## talk shop_round
+? act>=14
+: Dorrit's list of stops. Under the crossed-out ones there is a new line: *Quarry camp. Kettles. No charge.*
+? act>=11
+: A list of eleven stops, in Dorrit's big hand. *Kilnmarket* is crossed out. The pen went through the paper.
+? act>=5
+: A list of stops, in Dorrit's big hand. One is crossed out, so neatly that it must have taken her a while.
+?
+: A list of stops, in Dorrit's big hand. Beside each one is what they always ask for.
+: *Saltry: string. Millbrook: ribbon. Bellfield: more string.*
+
+## talk shop_crate
+?
+: A crate marked *THIS WAY UP*. It is upside down.
+again
+: It's still upside down. Somebody has added: *I know.*
+
+## talk inn_card
+? saltry_hushed
+: A card on the counter: *Full up! Sleep where you fall.*
+: The broth on the stove has gone cold.
+? act>=14
+: A card on the counter: *Full up! Sleep where you fall. Broth's on the stove, dancing's on the pier.*
+?
+: A card on the counter: *Gone to hear the bell. Please don't steal the mug. I've nearly got it clean.*
+
+## talk inn_book
+? saltry_hushed
+: The guest book of the *Dry Oar*. The last line is half a name.
+? act=14
+: The guest book of the *Dry Oar*. Today's page is full, and so are the margins.
+: At the very bottom: *Tolly. Bath. One night.*
+? act>=9
+: The guest book of the *Dry Oar*. Two names are written very straight, in grey ink.
+: Under *Remarks* they have put: *Mug not clean.*
+? act>=7
+: The guest book of the *Dry Oar*. *Mr. Dabb, Harrowdown. Left in a hurry, with a towel.*
+?
+: The guest book of the *Dry Oar*. *Mr. Dabb, Harrowdown. For the sea bathing. Staying until there is some.*
+
+## talk inn_table
+? act>=14
+: The best table. Somebody has turned the cloth over and drawn a fish on the clean side.
+? act>=9
+: The best table. A sheet of grey paper is still lying here, ruled with a ruler.
+: *Guests: four. Talking: three. Laughing: one. Reason for laughing: not given.*
+?
+: The best table. You can see the whole room from here. Tolly calls that the entertainment.
+
+## talk inn_fire
+? saltry_hushed
+: The stove is out. It is the first time it has had the chance.
+?
+: The stove is warm. The biggest pot has no lid.
+again
+: The lid is out on the dry well. The pot is doing its best without it.
+
+## talk inn_bather
+? saltry_hushed
+: A made bed. Nobody came up to sleep in it.
+? act>=14
+: Six hats on one bed. They got here first.
+again
+: Seven hats now.
+? act>=7
+: An empty bed. There is a wet footprint beside it, and another by the door, a long way apart.
+again
+: He forgot one of his socks.
+?
+: Somebody is asleep in here, with a towel round his neck.
+: There is a label on his toe: *Wake me when the sea comes back.*
+again
+: He turns over. He is wearing a bathing suit, just in case.
+
+## talk inn_bed
+? saltry_hushed
+ask nell n: The bed is made. Nobody is here to take the money. Lie down for a while?
+- Rest
+  > call rest_inn
+- Not here.
+? act>=14
+: Somebody's coat is asleep in this bed. Nobody has the heart to wake it.
+?
+: Clean sheets, and a pillow that somebody has thumped into shape. Tolly has the price of it.
+
+## talk inn_bath
+? act>=14
+: The bath. There is a pillow in it, and a blanket, and a clean mug on the edge.
+: It is really clean. He did it.
+?
+: The bath. It is a barrel, but it has had a good career.
+
+## talk maud_book
+? maud_moved
+: A clean square in the dust, the size of a big book. She has taken it with her.
+? act>=14
+: Maud's book. It is shut. There is a cup of tea standing on it, as if it were any old table.
+? act>=12
+: Maud's book. The page is headed *Kilnmarket*. It goes on overleaf, and overleaf again.
+? act>=8 log_shown
+: Maud's book, open at an old page. *Ismere. Storm.*
+: *Storm* has been crossed out, once, with a ruler. Nothing is written above it yet.
+? osk_taken
+: Maud's book. Today's line has the date in it, and the time, and then a long dry scratch where the pen stopped.
+again
+: No name. She said she wouldn't.
+?
+: Maud's book. Nine hundred names, and not a blot on any of them.
+again
+: The oldest ones have been gone over in fresh ink, so they won't fade.
+
+## talk maud_shelf
+?
+: Three rows of papers, tied in ribbon. *Boats out. Boats in. Boats that thought better of it.*
+again
+: The third row is mostly Anwen.
+
+## talk maud_tides
+? saltry_hushed
+: The tide table. The pencil has stopped halfway along a line.
+? act>=7
+: The tide table. High water, low water, high water, in pencil that has been pressed very hard.
+: Somebody has drawn a small sun in the margin. It has been rubbed out, but not well.
+?
+: The tide table. A column for every day, and in every column the same word: *None.*
+: Twelve years of it. She has never once written *ditto*.
+
+## talk maud_lamp
+? maud_moved
+: The lamp by the window. The oil is full and the wick is new. She left it ready.
+? act>=14
+: The lamp by the window. It is lit, and so is everything else in Saltry.
+? act>=9
+: The lamp by the window is burning, in the middle of the day.
+: A slip of paper under it says: *Harbour open. To anyone.*
+? act>=8
+: The lamp by the window. The brass is worn thin on one side, where a hand goes.
+: From here you can see the water, and not much else.
+?
+: The lamp by the window. It is polished every day, and nobody in Saltry has ever asked why.
+
+## talk maud_wool
+? maud_moved
+: A basket of wool. The needles are gone.
+? act>=7
+: A basket of wool. Whatever was on the needles is finished, and it isn't here.
+?
+: A basket of wool, and half a scarf. It is much too long for Maud.
+
+## talk hanna_map
+? shard_pim
+: Pim's map, the fair copy. There is a sea monster in the corner. It has been given a hat.
+again
+: Your house is on it, and it is bigger than Galewick.
+? pim_map sights>=1
+: Pim's map, still wet. The things you told him about are drawn very large. The roads have to go round them.
+? pim_map
+: A big sheet of paper, with *MAP* written on it and nothing else. It is a very good *MAP*.
+?
+: Drawings of cows. They are numbered.
+
+## talk hanna_chair
+? act>=9 act<14
+: A chair with three legs. The fourth is at Pim's belt, day and night now.
+?
+: A chair with three legs. The fourth is on duty.
+again
+: Somebody has propped it up with a cookery book.
+
+## talk hanna_bed
+? pim_moved
+: Pim's bed. The blanket is gone, and the lamp, and the cheese from the shelf. He packed for himself.
+? act>=14
+: Pim's bed. It has been jumped on.
+? act>=9
+: Pim's bed. There is sand at the foot end, and the shape of two boots.
+again
+: Hanna has put an old sack under the sheet. She hasn't said anything about it.
+?
+: Pim's bed. There is a lump under the blanket. It is a rolled-up coat with a turnip for a head.
+again
+: The turnip has been given eyebrows. It wouldn't fool anybody. It has never had to.
+
+## talk hanna_stove
+? saltry_hushed
+: The stove is cold. Two bowls are set out beside it.
+? act>=14
+: The biggest fish pie dish in Saltry stood here. There is a clean ring on the stove to prove it.
+? osk_taken act<7
+: Soup, with the lid on, so that it doesn't bubble too loudly.
+?
+: Soup. It smells of leeks, and of being told to wash your hands.
+
+## talk granny_tea
+? saltry_hushed
+: Two cups, both cold. That has never happened in this house before.
+? act>=14
+: Two rings on the table where the cups stand. They have gone to the feast with her.
+? given:boat
+: Two cups, both empty. She has started drinking his before it goes cold.
+?
+: Two cups. One is hers. The other is full, and warm, and pushed a little way across the table.
+
+## talk granny_boat
+? saltry_hushed given:boat
+: Tobin's boat on the windowsill. It points out to sea.
+? given:boat
+: Tobin's boat on the windowsill. The mast is still crooked. Nobody is going to be told.
+?
+: The windowsill is bare, and very clean, as if it were expecting something.
+
+## talk granny_hats
+?
+: Three hatboxes, with a name on each. She buried all three, and speaks well of two.
+again
+: There is a fourth box, much taller. It has no name on it. It is the bishop's.
+
+## talk granny_bed
+? given:boat
+: A small bed. The blanket is folded at the foot of it now, and the pillow has been put away.
+again
+: She kept the bed. A house should have a spare one, she says.
+?
+: A small bed, made up. The pillow has been aired today. It is aired every day.
+
 ## talk soup
 ? act>=6
 : The pot is clean. Someone from the town has been in to sweep.
@@ -313,6 +642,31 @@ again
 : The soup is still warm.
 ?
 : Osk's soup. You can stand a spoon in it. You can probably stand an anvil in it.
+
+## talk osk_shelf
+? saltry_hushed
+: The shelf of bells. When you come near, the one with the yellow ribbon hums. Nothing else in the house does.
+? osk_awake
+osk: You're looking at Lisbet's bell. I rang it once, the day we buried her. Worst sound I ever made.
+osk: After that the house went very quiet.
+osk: Quiet enough to hear somebody small, crying on the beach.
+again
+osk: She'd have liked you. She'd have said something about your boots.
+?
+: Bells for goats, bells for doors, a bell for a very small boat. All for sale but one.
+: That one has a yellow ribbon. The label says *Lisbet. Rung once. Not for sale.*
+nell: Osk's wife. She died the winter before I came.
+again
+: The bell with the yellow ribbon has no dust on it. The others have.
+
+## talk door_marks
+? act>=14
+: The marks on the door frame. At the very top there is a new one, in wet pencil. It says *still here*.
+?
+: Pencil marks on the door frame, one for every spring. *Nell. Nell. Nell.*
+: There are twelve of them, and a finger would cover the lot.
+again
+: Osk always said the door was growing too.
 
 ## talk harbour_bell
 ? osk_taken
@@ -333,3 +687,84 @@ self: Yes, I'm very handsome. Was there anything else?
 ## talk vane name="Aldric Vane" sheet=vane portrait=p_vane voice=text_b
 ?
 self: Shh.
+
+// ---------------- The road west (map saltry_road) ----------------
+
+## talk sign_road_east
+?
+: *Saltry*, this way. You can smell when you are close.
+
+## talk sign_road_fork
+?
+: North: *Bellfield.* West: *Millbrook.* East: *Saltry.* Under it, smaller: "You are not lost. H."
+
+## talk sign_road_north
+?
+: *Bellfield*, straight on. Mind the geese.
+
+## talk road_plank
+?
+: The footbridge is drawn up on the far bank. There is a lever beside it. On the far bank.
+
+## talk road_mile
+? saltry_hushed
+: "Halfway." Moss has begun to grow back over the word.
+?
+: "Halfway." It does not say between what. Someone keeps the moss off it.
+
+## talk road_seat
+? saltry_hushed
+: *Hodd's seat.* The cloth on it is still folded.
+? act>=14
+: *Hodd's seat.* It is finished. Along the edge is cut: "SIT DOWN. IT WILL KEEP."
+? act>=9
+: A wide flat stone. One edge has been cut smooth, and the first letters are in: "SIT DO"
+? act>=7
+: A wide flat stone, washed clean by the tide. It rocks a little. It wants wedges.
+?
+: An old stump, with string and pegs round it. Someone has measured this very carefully.
+
+## talk hodd name=Hodd sheet=woodsman hushed=saltry_hushed
+? act>=14
+hodd: Finished! Forty years of mending this road, and nobody ever had a place to stop on it.
+hodd: Sit down. Go on. Whatever it is, it's still there in a minute.
+self: My father would say it rocks.
+hodd: Your father cut the wedges.
+again
+hodd: I'm going to the feast as soon as somebody has sat on it. I can wait.
+? act>=11
+hodd: Carts, all night. Heavy, and only ever one way. Look at my ruts!
+hodd: I asked a driver what was in there. He put a finger to his lips.
+hodd: And the box stopped humming.
+again
+hodd: I fill the ruts by day. They make new ones by night. We have never been introduced.
+? act>=9
+hodd: Two men in grey stopped here. They said a road could be mended without whistling.
+hodd: So now I whistle on the way home. It's the same tune. It's only later.
+again
+hodd: They didn't sit down, either. I did offer.
+? act>=7
+hodd: The sea came right up the creek, and left me *that.*
+hodd: I've been looking for a stone like that since I was thirty.
+hodd: Watch the banks, though. It left some things with claws, too.
+again
+hodd: You wouldn't know anything about the sea coming back? No. Well. Tell whoever it was that the stone's perfect.
+?
+hodd: Mind the string! That's going to be a seat.
+hodd: It's halfway, here. Everyone comes past, and there's nowhere to stop and think if you should.
+self: I don't have to think. He took my father.
+hodd: Ah. Then you'll want the bridge, there, and north at the sign. I'll have it ready for when you two come back.
+again
+hodd: If you go by the north bank, pull the lever. The footbridge is stiff, but it saves you the whole way round.
+
+## talk poster_road
+? saltry_hushed
+: "THANK YOU FOR YOUR QUIET." There is nobody on the road to thank.
+? act>=14
+: What is left of a poster. The rest is wedged under one corner of the seat, where it is finally useful.
+?
+: "A QUIET ROAD IS A SAFE ROAD." It has been put up exactly where you would see it if you sat down.
+
+## talk cellar_barrel
+?
+: Eleven chalk marks, and a note: "Duty paid on none. You never met me." The handwriting is as terrible as Dorrit's.

@@ -1,2 +1,23 @@
 // Flags and counters set by the game code or by a map, not by a text: `name: who sets it`. `art_x: ...` = picture still to come from art.
 #sights: a map zone at each of the 5 sights of Pim's quest adds 1, once per sight
+#tunes: each of the 4 Bellfield stone tunes answered correctly adds 1
+pin_bellfield: map pickup, the hanging pin in the magpie's nest at Bellfield
+#burrs: each sheep freed of its burr in Harrowdown adds 1 (5)
+scarecrow_done: map puzzle, the scarecrow facing the crow in Harrowdown
+pin_thornwick: map pickup, the hanging pin down the burrback burrow at Thornwick
+pin_galewick: map pickup, the hanging pin rattling in the works of the big clock in the Galewick clock house
+#lamps: each of Wick's 12 dead lamps lit with a Toll adds 1; the map also sets lit_1 to lit_12
+lit_1: map, dead lamp 1 of Wick lit with a Toll
+lit_2: map, dead lamp 2 of Wick lit with a Toll
+lit_3: map, dead lamp 3 of Wick lit with a Toll
+lit_4: map, dead lamp 4 of Wick lit with a Toll
+lit_5: map, dead lamp 5 of Wick lit with a Toll
+lit_6: map, dead lamp 6 of Wick lit with a Toll
+lit_7: map, dead lamp 7 of Wick lit with a Toll
+lit_8: map, dead lamp 8 of Wick lit with a Toll
+lit_9: map, dead lamp 9 of Wick lit with a Toll
+lit_10: map, dead lamp 10 of Wick lit with a Toll
+lit_11: map, dead lamp 11 of Wick lit with a Toll
+lit_12: map, dead lamp 12 of Wick lit with a Toll
+#race_out: also the map: when Cob's race on the Strand ends it takes 1 back
+#races: the map adds 1 for each crab race Cob wins (3); the course and rival go by its value: 0 Lord Nip, 1 Thunder, 2 the Widow

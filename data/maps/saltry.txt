@@ -1,0 +1,257 @@
+@map saltry unit=20x12 theme=town music=saltry title="Saltry"
+@room town at=0,0 size=2x4
+########################################
+########################################
+###..#......##..........#.....##.....###
+##......................ww.............#
+##...........*..........w.......*.....##
+###...HHHHH........HHHH.*.HHHHH........#
+##...*HHHHH.*......HHHH...HHHHH..HHHHH.#
+##....HHcHH........HcHH...HHcHH..HHHHH.#
+###.....::......ccccccccc..::....HHcHH.#
+:::::::::::::::ccccccccccc.::.....::...#
+:::::::::::::::cccccccccc:::::::::::...#
+###............cccccccccc:::::::::::..##
+##.ww*.......*.ccccccccccc.........ww.##
+###w............ccccccccc........*..w..#
+##..*..HHHHH......cccc......HHHHH..*...#
+##.....HHHHH..w...cccc......HHHHH.....##
+###....HHcHH..w...cccc......HHcHH......#
+###..cccccccccccccccccccccccccccccccc..#
+##.cccccccccccccccccccccccccccccccccccc#
+##.cccccccccccccccccccccccccccccccccccc#
+##..ccccccccccccccccccccccccccccccccccc#
+#;;;;;;;;;;;;;;;;~||||~;;;;;;;;;;;;;;;;;
+#;;;;;;;;;;;;;;;;~||||~;;;;;;;;;;;;;;;;;
+#;tttttttttttttt-~||||~-tttttttttttttttt
+~;tttttttttttttt-~||||~-tttttttttttttttt
+~~---tttttttt---~~||||~-tttttttttttttttt
+~~~~~--------~~~~~||||~~----tttttttttttt
+~~~~~~~~~~~~~~~~~~||||~~~~~~------------
+~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~|||||||||||||~~~~~~~~~~~~~
+~~~~~~~~~~~~~~|||||||||||||~~~%%%%%%%~~~
+~~~~~~~~~~~~~~|||||||||||||~~%%KKK%%%~~~
+~~~~~~~~~~~~~~|||||||||||||~~%%KKK%%%~~~
+~~~~~~~~~~~~~~|||||||||||||~~~%K;K;;%~~~
+~~~~~~~~~~~~~~|||||||||||||===;;;;;;%~~~
+~~~~~~~~~~~~~~|||||||||||||===;;;;;;%~~~
+~~~~~~~~~~~~~~|||||||||||||~~~;;;;;~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+H: tile g=grass f=solid
+K: tile g=sand f=solid
+// houses. Doors in comments: the room behind them is not drawn yet
++ 8,7 prop h_salt1 solid=0
++ 8,7 door saltry_hanna/door id=hanna dir=u
+// the inn's door is drawn left of the middle: 12 pixels right puts it over cell 20
++ 20,7 prop h_inn solid=0 off=12,0
++ 20,7 door saltry_inn/door id=inn dir=u
++ 28,7 prop h_shop solid=0
++ 28,7 door saltry_shop/door id=shop dir=u
++ 35,8 prop h_salt1 solid=0
++ 35,8 door saltry_granny/door id=granny dir=u
++ 9,16 prop h_workshop solid=0
++ 9,16 door saltry_workshop/door id=workshop dir=u
++ 30,16 prop h_maud solid=0
++ 30,16 door saltry_maud/door id=maud dir=u
+// west gate: shut until Osk is taken
++ 9,18 start
++ 4,9 prop fence anim=v if="!osk_taken"
++ 4,10 prop fence anim=v if="!osk_taken"
++ 5,9 zone road_shut size=1x2 every=1 if="!osk_taken"
++ 8,9 mark road_back
++ 6,8 sign sign_saltry
++ 0,9 door saltry_road/east id=west dir=l how=edge size=1x2
+// square
++ 20,11 prop well
++ 20,10 prop well_lid solid=0 over=1
++ 20,11 sign saltry_well look=none
++ 16,9 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 16,9 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 24,9 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 24,9 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 17,17 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 17,17 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 22,17 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 22,17 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
+// posters: no house wall is wide enough, so each is pasted on a board beside the door: the inn first, later the shop and Maud's too
++ 18,7 prop sign solid=0 if="act<14 | saltry_hushed"
++ 25,7 prop sign solid=0 if="act>=9 act<14"
++ 33,16 prop sign solid=0 if="act>=9 act<14"
++ 18,7 sign poster_saltry look=poster:bell off=0,-6 if="!osk_taken"
++ 18,7 sign poster_saltry look=poster:over off=0,-6 if="osk_taken act<3"
++ 18,7 sign poster_saltry look=poster:moustache off=0,-6 if="act>=3 act<14"
++ 25,7 sign poster_saltry look=poster:vane off=0,-6 if="act>=9 act<14"
++ 33,16 sign poster_saltry look=poster:vane off=0,-6 if="act>=9 act<14"
++ 18,7 sign poster_saltry look=poster:thanks off=0,-6 if="saltry_hushed"
++ 24,11 prop stall anim=blue
++ 4,5 prop tree anim=oak
++ 13,5 prop tree anim=oak
++ 24,16 prop tree anim=oak
++ 37,6 prop tree anim=oak
++ 36,16 prop tree anim=oak
++ 5,15 prop tree anim=oak
++ 12,13 prop clothes if="!osk_taken | act>=7 act<16"
++ 33,11 prop flowers anim=pink
++ 12,17 prop barrel
++ 13,17 prop barrel
++ 33,17 prop crate
++ 34,17 prop barrel
++ 5,17 pot
++ 36,18 pot
++ 37,19 pot
++ 23,7 bush
++ 14,12 bush
++ 32,14 bush
+// beach and flats
++ 6,21 prop boat
++ 12,21 prop nets
++ 26,21 prop nets
+// Anwen's ship: a shed for hens on the sand, afloat once the tide is back
++ 34,21 prop boat if="act<7"
++ 33,22 prop hen anim=peck solid=0 if="act<7"
++ 36,22 prop hen anim=idle solid=0 if="act<7"
++ 27,29 prop boat if="act>=7"
++ 34,19 prop hen_crate solid=20x10 if="act>=7 !saltry_hushed"
++ 26,10 prop hen anim=peck solid=0 if="saltry_hushed"
++ 30,10 prop hen anim=idle solid=0 if="saltry_hushed"
++ 13,18 prop hen anim=peck solid=0 if="saltry_hushed"
++ 23,18 prop hen anim=sit solid=0 if="saltry_hushed"
+// the tide is back: weed, and Joss's boot
++ 16,21 prop seaweed solid=0 if="act>=7"
++ 23,22 prop seaweed solid=0 if="act>=7"
++ 28,21 prop seaweed solid=0 if="act>=7"
++ 8,24 sign joss_boot look=boots:one if="act>=7 !joss_boot tide:low"
++ 16,20 tidestone id=tidestone
++ 17,20 zone tide_first if="tidefork_found act<7"
++ 16,20 sign tide_stone look=none
++ 16,20 mark goal_tide_stone
++ 17,20 mark tide_stone_pier
++ 30,17 mark maud_enter
++ 19,20 mark maud_pier
++ 34,24 mark strand_view
++ 38,24 mark strand_wreck
+// + 39,21 door strand/west id=east dir=r how=edge size=1x5
+// small things that come and go
++ 18,8 prop stools_stacked solid=14x8 if="osk_taken act<14"
++ 10,8 prop boots anim=pair solid=0 if="act<9"
++ 5,11 sign burnt_letter look=burnt_letter if="act>=9 act<14"
++ 8,11 prop gate_bench solid=28x8 if="act>=14"
++ 27,17 prop lamp anim=lit if="act>=9 act<14"
++ 27,17 prop lamp anim=off if="act<9 | act>=14"
+// shutters over the windows, origin = middle of the glass
++ 8,7 prop shutters off=-19,-15 solid=0 anim=closed if="osk_taken act<7"
++ 8,7 prop shutters off=15,-15 solid=0 anim=closed if="osk_taken act<7"
+// the feast
+// bunting: between inn and shop, between the two upper lamps of the square, between the two upper lamps of the pier
++ 24,7 prop bunting anim=wave solid=0 high=1 off=6,-24 if="act>=14 !saltry_hushed"
++ 24,7 prop bunting anim=still solid=0 high=1 off=6,-24 if="saltry_hushed"
++ 17,9 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 17,9 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 19,9 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 19,9 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 21,9 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 21,9 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 23,9 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 23,9 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 15,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 15,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 17,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 17,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 19,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 19,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 21,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 21,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 23,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 23,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 25,34 prop bunting anim=wave solid=0 high=1 off=0,-30 if="act>=14 !saltry_hushed"
++ 25,34 prop bunting anim=still solid=0 high=1 off=0,-30 if="saltry_hushed"
++ 17,39 prop feast_table anim=pie solid=32x12 if="act>=14 !saltry_hushed"
++ 19,39 prop feast_table anim=pie solid=32x12 if="act>=14 !saltry_hushed"
++ 17,39 prop feast_table anim=left solid=32x12 if="saltry_hushed"
++ 19,39 prop feast_table anim=left solid=32x12 if="saltry_hushed"
+// pier, bell and slip
++ 19,36 prop harbour_bell anim=idle solid=44x12 if="!osk_taken"
++ 19,36 prop harbour_bell anim=split solid=44x12 if="osk_taken"
++ 18,36 sign harbour_bell look=none size=3x1
++ 19,37 mark goal_harbour
++ 19,37 mark bell_front
++ 21,37 mark before_nell
+// where Nell is left beside Osk when the harbour has emptied (end of scene `visit_saltry`)
++ 22,37 mark nell_left dir=l
++ 23,37 mark bell_side
++ 23,38 mark bell_away
++ 19,39 mark pier_mid
++ 19,41 mark pier_end
++ 26,39 mark slip_top
++ 32,39 mark goal_sea_cave
++ 18,32 zone osk_drop size=4x1 if="started !clapper_lost"
++ 26,39 zone harbour_ready size=1x2 if="cave_done !bell_hung"
++ 26,38 sign sign_slip
++ 32,38 prop cave solid=0
++ 32,38 door sea_cave/mouth id=cave dir=u how=edge
++ 14,34 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 14,34 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 26,34 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 26,34 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 14,41 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 14,41 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 26,41 prop lamp anim=lit if="!osk_taken | act>=14 !saltry_hushed"
++ 26,41 prop lamp anim=off if="osk_taken act<14 | saltry_hushed"
++ 16,38 prop stool if="!osk_taken"
++ 17,38 prop stool if="!osk_taken"
++ 15,39 prop stool if="!osk_taken"
++ 16,40 prop stool if="!osk_taken"
++ 22,40 prop stool if="!osk_taken"
++ 11,28 prop buoy
++ 30,31 prop buoy
+// Osk: one place for each stage; from osk_awake until saltry_hushed he is at home
++ 23,36 npc osk dir=d if="started !clapper_lost"
++ 26,39 npc osk dir=d if="clapper_lost !bell_hung"
++ 23,37 npc osk dir=l if="bell_hung !osk_taken"
++ 21,37 npc osk dir=l if="osk_taken !osk_awake"
++ 21,38 npc osk dir=l if="saltry_hushed"
+// people: by day, on the evening of the bell, and as they stopped
++ 28,18 npc maud dir=d if="!cave_done"
++ 15,36 npc maud dir=r if="cave_done !osk_taken | act>=14 !maud_moved"
++ 12,10 npc pim dir=d if="!cave_done | osk_taken act<14"
++ 22,39 npc pim dir=l if="cave_done !osk_taken | act>=14 !pim_moved"
++ 16,35 npc dorrit dir=r if="cave_done !osk_taken"
++ 17,35 npc dorrit dir=r if="act>=14 !saltry_hushed"
++ 34,10 npc granny dir=d if="!cave_done"
++ 15,38 npc granny dir=r if="cave_done !osk_taken"
++ 14,38 npc granny dir=d if="act>=14"
++ 9,21 npc joss dir=d if="!cave_done | osk_taken act<14"
++ 16,37 npc joss dir=r if="cave_done !osk_taken"
++ 17,37 npc joss dir=d if="act>=14"
++ 13,22 npc sella dir=l if="!cave_done | osk_taken act<14"
++ 24,35 npc sella dir=l if="cave_done !osk_taken"
++ 23,35 npc sella dir=d if="act>=14"
++ 14,19 npc bram dir=d if="!cave_done | osk_taken act<14"
++ 25,36 npc bram dir=l if="cave_done !osk_taken"
++ 25,36 npc bram dir=d if="act>=14"
++ 8,9 npc hanna dir=d if="!cave_done | act>=7 act<14"
++ 21,40 npc hanna dir=l if="cave_done !osk_taken"
++ 20,41 npc hanna dir=d if="act>=14"
++ 22,8 npc innkeep dir=d if="!cave_done"
++ 24,40 npc innkeep dir=l if="cave_done !osk_taken"
++ 24,40 npc innkeep dir=d if="act>=14"
++ 6,11 npc gatekeeper dir=u if="!cave_done | osk_taken !saltry_hushed"
++ 22,35 npc gatekeeper dir=l if="cave_done !osk_taken"
++ 6,11 npc gatekeeper dir=u if="saltry_hushed"
++ 32,20 npc skipper dir=d if="!cave_done | osk_taken act<14"
++ 25,38 npc skipper dir=l if="cave_done !osk_taken"
++ 25,38 npc skipper dir=d if="act>=14"
++ 18,14 npc lotte dir=r if="!cave_done | osk_taken act<14"
++ 17,40 npc lotte dir=r if="cave_done !osk_taken"
++ 15,40 npc lotte dir=d if="act>=14"
