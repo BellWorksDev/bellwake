@@ -44,6 +44,7 @@ func hold(on := true) -> void:        # story scenes take her over
 	if on:
 		visible = true                 # she may be blinking from a blow, and in a scene she does not tick
 		spr.visible = true
+		if w.cob and w.cob.st != "hole": w.cob.visible = true
 		to("held"); pose("idle")
 	elif st == "held": to("walk")
 

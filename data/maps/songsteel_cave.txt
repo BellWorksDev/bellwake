@@ -4,7 +4,7 @@
 @map songsteel_cave unit=20x12 theme=cave music=cave amb=drip title="Humming Hill"
 @room cave at=0,0
 ####################
-#######......#######
+####################
 #######......#######
 #######......#######
 #########..#########
@@ -20,6 +20,9 @@
 + 4,6 sounding set=@hum time=200
 + 15,6 sounding set=@hum time=200
 + 9,4 gate open="@hum>=2" id=hum_gate keep=1
-+ 9,1 sign seam_deep look=none size=2x1
+// the seam sits in the rock wall, two cells wide: the picture on the left sign, the right one is only for reading
++ 9,1 sign seam_deep look=song_seam:glimmer off=8,-11 id=seam if="!ore_got"
++ 9,1 sign seam_deep look=song_seam:cut off=8,-11 id=seam_cut if="ore_got"
++ 10,1 sign seam_deep look=none id=seam_r
 + 4,8 pot drop=brass:5
 + 15,8 pot drop=brass:1

@@ -46,6 +46,7 @@ func on_hit(_h: Hit) -> bool: return false
 func on_toll(_from: Vector2) -> void: pass
 func on_push(_d: Vector2) -> void: pass
 func can_use() -> bool: return false
+func lets(_who: Actor) -> bool: return false          # a solid thing that this one may walk through all the same
 func use() -> void: pass
 func for_cob() -> bool: return false                     # small enough for Cob to work it
 func on_send(_v: bool) -> void: pass                    # its own switch went over: change the picture

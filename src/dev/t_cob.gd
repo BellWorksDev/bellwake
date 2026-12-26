@@ -87,6 +87,15 @@ func play() -> void:
 	ok(c.st == "hide", "a hit: he hides")
 	await wait(70)
 	ok(c.st == "walk", "and comes out again")
+	c.visible = false
+	pl.hold(true)
+	ok(c.visible, "a scene catches him in a blink: he is seen")
+	var was := c.st
+	c.st = "hole"; c.visible = false
+	pl.hold(true)
+	ok(not c.visible, "inside a hole he stays hidden")
+	c.st = was; c.visible = true
+	pl.hold(false); pl.to("cob")
 	pl.on_hit(Actor.Hit.new("foe", 2, Vector2.RIGHT, 1.0, null))
 	await wait(30)
 	ok(w.cob == null and pl.st == "walk", "she is hit: he is back")

@@ -287,8 +287,8 @@ def tuft(p, x, y, w, h, c, d, v):
     p.stroke(v, P((x + w * .7, y), (x + w * .6, y + h * .5)), .8, .8, k)
 
 
-def burdock(t=0, op=0., up=0., shut=0., calm=0, ps=None, hit=0):
-    """a squat old tree grown round its own bell: bark face, moss moustache, two root arms clasped over the hollow. op: arms drawn apart, up: arms lifted to strike, hit: both hands on the ground (2 = the blow itself, clods fly)"""
+def burdock(t=0, op=0., up=0., shut=0., calm=0, ps=None, hit=0, sw=0.):
+    """a squat old tree grown round its own bell: bark face, moss moustache, two root arms clasped over the hollow. op: arms drawn apart, up: arms lifted to strike, hit: both hands on the ground (2 = the blow itself, clods fly), sw: the bell swings, -1 to 1"""
     p = Pic(104, 88, {'1': '#d8a870', '2': '#a07048', '3': '#704838', '4': '#483038', '5': '#2c1c30', 'g': '#b0c058', 'h': '#688840', 'i': '#3c5840', 'b': '#fce080', 'c': '#d09030', 'e': '#804828',
                       'y': '#fff4b8', 'o': '#f08830', 'p': '#b05c88', 'k': '#160c1a'},
             {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'g': 'i', 'h': 'i', 'i': 'k', 'b': 'e', 'c': 'e', 'e': 'k', 'p': '5', 'y': 'e', 'o': 'e'})
@@ -312,10 +312,15 @@ def burdock(t=0, op=0., up=0., shut=0., calm=0, ps=None, hit=0):
     H = p.fill('5', P((52, 51), (62, 55), (66, 65), (62, 75), (52, 79), (42, 75), (38, 65), (42, 55)), T); p.stroke('2', P((62, 76), (52, 80), (42, 76), (37.4, 65), (41, 55)), .8, .8, T, mid=1.7)
     p.fill('k', P((52, 53), (60.6, 57), (63.6, 66), (60, 74), (52, 77), (45, 74), (41.6, 66), (44, 57)), H)
     if op > .5: p.fill('o', P((52, 52.6), (61, 56.6), (64.4, 65), (61, 74), (52, 77.6), (43, 74), (39.6, 65), (43, 56.6)), H); p.fill('e', P((52, 53.6), (59, 57), (62.6, 66), (59, 74), (52, 76.6), (45, 74), (41.4, 66), (45, 57)), H)
-    w = r * .8 * (op > .5); p.stroke('4', P((52, 52), (52, 58)), 2.4, 2, H)
-    B = p.fill('c', P((49, 58), (52, 56.6), (55, 58), (57.6, 62), (58.4, 68), (61 + w, 73, 1), (52 + w, 74.6), (43 + w, 73, 1), (45.6, 68), (46.4, 62)))
-    p.fill('e', P((55, 57), (55.6, 66), (57 + w, 76), (64, 76), (60, 57)), B); p.fill('b', P((49, 58), (47, 63), (46, 70), (49.4, 70), (50, 63), (52, 58)), B); p.stroke('e', P((44, 70.6), (52, 72), (60, 70.6)), .8, .8, B)
-    if op > .5: p.stroke('y', P((48.6, 60), (47.8, 68)), 1.4, 1.4, B); p.fill('e', P((50 + w, 74), (54 + w, 74), (54.4 + w * 2, 77), (52 + w * 2, 78), (49.8 + w * 2, 77)))
+    w = r * .8 * (op > .5) * (not sw); p.stroke('4', P((52, 52), (52, 58)), 2.4, 2, H)
+    def V(*q, k=1.):
+        # hung at (52, 54): turned as far as it swings
+        if not sw: return P(*q)
+        c, s = math.cos(.36 * sw * k), math.sin(.36 * sw * k)
+        return P(*[(52 + (a[0] - 52) * c + (a[1] - 54) * s, 54 + (a[1] - 54) * c - (a[0] - 52) * s, *a[2:]) for a in q])
+    B = p.fill('c', V((49, 58), (52, 56.6), (55, 58), (57.6, 62), (58.4, 68), (61 + w, 73, 1), (52 + w, 74.6), (43 + w, 73, 1), (45.6, 68), (46.4, 62)))
+    p.fill('e', V((55, 57), (55.6, 66), (57 + w, 76), (64, 76), (60, 57)), B); p.fill('b', V((49, 58), (47, 63), (46, 70), (49.4, 70), (50, 63), (52, 58)), B); p.stroke('e', V((44, 70.6), (52, 72), (60, 70.6)), .8, .8, B)
+    if op > .5: p.stroke('y', V((48.6, 60), (47.8, 68)), 1.4, 1.4, B); p.fill('c' if sw else 'e', V((50 + w, 74), (54 + w, 74), (54.4 + w * 2, 77), (52 + w * 2, 78), (49.8 + w * 2, 77), k=1.4))
     # face: sockets under one heavy brow, a broken twig for a nose, moss moustache
     for x, s in ((43.4, 1), (61, -1)):
         y = 36 + f; p.fill('5', P((x - 6, y - 2), (x, y - 5), (x + 6, y - 2), (x + 4.6, y + 3.4), (x, y + 5), (x - 4.6, y + 3.4)), T)
@@ -354,7 +359,8 @@ def b_burdock():
     g = burdock
     sheet('burdock', {'idle': (4, [g(t) for t in range(4)]), 'open': (4, [g(t, 1, shut=1) for t in range(4)]), 'slam': (6, [g(0, 0, .5), g(1, 0, 1), g(1, 0, 1), g(0, hit=2, ps=(1.03, .9, 0)), g(0, hit=1, ps=(1.02, .96, 0))]),
                       'hurt': (12, [g(0, 1, .5, 1, ps=(.96, .95, -.03)), g(1, 1, 0, 1, ps=(.98, .98, .02))]),
-                      'die': (7, [g(1, .7, 0, 1, ps=(1, .97, .02)), g(0, .85, 0, 1, ps=(1, .95, -.01)), g(0, 1, 0, calm=1, ps=(1, .96, 0)), g(3, 1, 0, calm=1)]), 'rest': (2, [g(t, 1, 0, calm=1) for t in range(4)])}, 52, 88)
+                      'die': (7, [g(1, .7, 0, 1, ps=(1, .97, .02)), g(0, .85, 0, 1, ps=(1, .95, -.01)), g(0, 1, 0, calm=1, ps=(1, .96, 0)), g(3, 1, 0, calm=1)]), 'rest': (2, [g(t, 1, 0, calm=1) for t in range(4)]),
+                      'ring': (10, [g(i // 2, 1, 0, calm=1, sw=v) for i, v in enumerate((0, .7, 1, .7, 0, -.7, -1, -.7))])}, 52, 88)
 
 
 def knot(t=0):
@@ -1021,6 +1027,123 @@ def b_unpoured():
                        'cold': (0, [g(0, cool=1), g(0, cool=1, crack=1), g(0, cool=1, crack=2, glow=1)]),
                        'hurt': (12, [g(0, cool=1, crack=1, shut=1, op=.9, ps=(1.04, .95, -.05)), g(0, cool=1, crack=1, shut=1, op=.3, ps=(.98, 1.01, .04))]),
                        'die': (10, [g(0, cool=1, crack=2, glow=1, op=1.1, shut=1, ps=(1.03, .96, 0)), g(0, cool=1, crack=2, glow=1, op=1.2, shut=1, ps=(.98, 1.01, -.03)), *[unpoured_end(k).tidy().edge('k').out() for k in range(4)]])}, 62, 88)
+
+
+# ------------------------------------------------------------------ Sexton Crake: grey robe, square cap, round spectacles, a bell-rope for a whip
+VERGER = {'1': '#acacd0', '2': '#8080aa', '3': '#5e5c88', '4': '#443c64', '5': '#2e2648', 'k': '#181226', 'a': '#f4d4b4', 'b': '#d4a084', 'c': '#94646a',
+          'w': '#fcf4d8', 'x': '#d0bc98', 'y': '#8a7468', 'g': '#fcd868', 'h': '#c08838', 'r': '#bc4850'}
+VLINE = {'1': '4', '2': '4', '3': '5', '4': 'k', '5': 'k', 'a': 'c', 'b': 'c', 'c': 'k', 'w': 'y', 'x': 'y', 'y': '5', 'g': 'h', 'h': '5', 'r': '5'}
+
+
+def c_rope(p, q, sally=None, w=2.8, tail=1):
+    """his bell-rope through the points q (from the feet): strands twisted round each other; sally: from, to in shares of its length = the thick red and white grip"""
+    z = curve(p._p(P(*q)), False, 14); L = [0.]
+    for a, b in zip(z, z[1:]): L.append(L[-1] + math.dist(a, b))
+    n = L[-1] or 1; tf, dx, dy = p.tf, p.dx, p.dy; p.tf = None; p.dx = p.dy = 0; body = p.a != ' '
+    cut = lambda u, v: [k for k, l in zip(z, L) if u <= l / n <= v]
+    line = lambda c, k, w, i=None: p.stroke(c, P(*[(x, y) for x, y in k[::2] + k[-1:]]), w, w, i)
+    line('5', z, w + 2, body); parts = [(line('x', z, w), 0)]
+    if sally and len(cut(*sally)) > 3: k = cut(*sally); line('5', k, w + 4.2, body); parts.append((line('r', k, w + 2.2), 1))
+    for m, s in parts:
+        for y, x in zip(*m.nonzero()):
+            i = min(range(len(z)), key=lambda i: (z[i][0] - x - .5) ** 2 + (z[i][1] - y - .5) ** 2); a, b = z[max(i - 1, 0)], z[min(i + 1, len(z) - 1)]; d = math.dist(a, b) or 1
+            o = ((x + .5 - z[i][0]) * (b[1] - a[1]) - (y + .5 - z[i][1]) * (b[0] - a[0])) / d; f = (L[i] + o * 1.1) % (7 if s else 4)
+            p.a[y, x] = ('r' if f < 3.6 else 'w' if f < 5.6 else 'x') if s else ('w' if f < 1.7 else 'x' if f < 3 else 'y'); p.safe[y, x] = True
+    if tail:
+        a, b = z[-4], z[-1]; d = math.dist(a, b) or 1; u, v = (b[0] - a[0]) / d, (b[1] - a[1]) / d
+        for o in (-1.8, 0, 1.8): p.stroke('w' if o < 1 else 'x', P((b[0] - u, b[1] - v), (b[0] + u * 3.4 - v * o, b[1] + v * 3.4 + u * o)), 1.6, .9)
+        p.stroke('h', P((b[0] - v * 1.8 - u, b[1] + u * 1.8 - v), (b[0] + v * 1.8 - u, b[1] - u * 1.8 - v)), 1.6)
+    p.tf, p.dx, p.dy = tf, dx, dy
+
+
+def c_hand(p, x, y, up=0):
+    p.fill('b', P((x - 2.8, y), (x, y - 2.7), (x + 2.8, y), (x, y + 2.8))); p.fill('a', P((x - 2.6, y - .4), (x - .4, y - 2.5), (x + 1.6, y - .6), (x - .6, y + 1.4)))
+    if up: p.stroke('a', P((x + .4, y - 1), (x + .8, y - 6)), 2, 1.6)
+
+
+def c_arm(p, q, dark=0, hand=1):
+    """wide sleeve from shoulder over elbow to hand, a gold edge at its mouth"""
+    sh, el, ha = q; m, l, d = ('3', '2', '4') if dark else ('2', '1', '3'); body = p.a != ' '
+    dx, dy = ha[0] - el[0], ha[1] - el[1]; n = math.hypot(dx, dy) or 1; dx, dy = dx / n, dy / n; w = (ha[0] - dx * 2.2, ha[1] - dy * 2.2)
+    p.stroke('5', P(sh, el, w), 8, 11.4, body); a = p.stroke(d, P(sh, el, w), 6.4, 9.6)
+    p.stroke(m, P((sh[0] - .8, sh[1] - .5), (el[0] - .9, el[1] - .9), (w[0] - .9, w[1] - .8)), 5, 7.2, a); p.stroke(l, P((sh[0] - 1.8, sh[1] - .8), (el[0] - 2.2, el[1] - 1.6), (w[0] - 2.6, w[1] - 1.8)), 2, 2.6, a)
+    p.stroke(d, P((el[0] + .5, el[1] + .8), (w[0] + .6, w[1] + .8)), .8, 1.4, a)
+    e = lambda k, o: (w[0] + dx * k - dy * o, w[1] + dy * k + dx * o)
+    p.stroke('g', P(e(-.6, -5), e(-.6, 5)), 1.8, None, a); p.stroke('h', P(e(-.6, 0) if dy > -.5 else e(-.6, 1), e(-.6, 5)), 1.8, None, a); p.fill('5', P(e(.2, -3.4), e(1, 0), e(.2, 3.4), e(-.4, 0)))
+    if hand: c_hand(p, *ha, up=hand == 2)
+
+
+def c_lamp(p, x, y, lit=1):
+    """the Vigil Lantern, its ring at x,y"""
+    x, y = round(x), round(y)
+    p.rows(x - 4, y, ['...khk...', '..khhhk..', '.khgghhk.', 'khhhhhhhk', '.kwgkghk.' if lit else '.khykyhk.', '.kwwkggk.' if lit else '.kyykyyk.', '.kwwkwgk.' if lit else '.kyykyyk.', '.kwgkggk.' if lit else '.khykyhk.', 'khhhhhhhk', '.kkkkkkk.'])
+
+
+def c_book(p, x, y, r=0):
+    """the shut rule book, its middle at x,y"""
+    p.rows(round(x) - 6, round(y) - 7, ['.kkkkkkkkkk..', 'kggrrrrrrggk.', 'kgrrrrrrrrgk.', 'krrrrggrrrrkk', 'krrrghhgrrrkw', 'krrgh55hgrrkw', 'krrgh55hgrrkx', 'krrrghhgrrrkw', 'krrrrggrrrrkw', 'kgrrrrrrrrgkx', 'kggrrrrrrggkw', '.kkkkkkkkkkwx', '..kwxwwxwwxxk', '...kkkkkkkkk.'])
+
+
+GLASS = {1: ['.555...555.', '5wxx5.5wxx5', '5xkx555xkx5', '5xxx5.5xxx5', '.555...555.'], 0: ['.555...555.', '5bbb5.5bbb5', '5kkk555kkk5', '5bbb5.5bbb5', '.555...555.'],
+         2: ['.555...555.', '5www5.5www5', '5wwg555wwg5', '5wgg5.5wgg5', '.555...555.'], 3: ['.555...555.', '5www5.5www5', '5wkw555wkw5', '5www5.5www5', '.555...555.']}
+
+
+def c_cap(p, x=0, y=0, rot=0, back=0):
+    """square cap: a stiff box that widens upward, gold band, one sees a little of its top"""
+    c, s = math.cos(rot), math.sin(rot); q = lambda *a: P(*[(x + u[0] * c - (u[1] + 53) * s, y - 53 + u[0] * s + (u[1] + 53) * c, *u[2:]) for u in a])
+    m = p.fill('4', q((-7.6, -53, 1), (-8, -58), (-10.4, -65, 1), (-4, -67.4), (0, -68, 1), (4, -67.4), (10.4, -65, 1), (8, -58), (7.6, -53, 1), (0, -51.4)))
+    p.fill('3', q((-9, -52, 1), (-12, -66, 1), (-2, -63, 1), (-2.4, -51, 1)), m); p.stroke('2', q((-8.6, -63), (-6.8, -57)), 1.6, 1, m)
+    p.fill('5', q((4, -51, 1), (4.6, -63.4, 1), (12, -66, 1), (10, -52, 1)), m)
+    p.fill('3', q((-10.4, -65.4, 1), (0, -68.4, 1), (10.4, -65.4, 1), (0, -62.4, 1)), m); p.fill('2', q((-9.6, -65.4, 1), (0, -68.2, 1), (3, -67, 1), (-3.6, -64, 1)), m)
+    b = p.stroke('h', q((-8.2, -54.4), (0, -52.8), (8.2, -54.4)), 3, None, m); p.stroke('g', q((-8.2, -55), (-3, -53.8), (3, -53.6)), 1.8, None, b)
+    if not back: p.fill('g', q((-2, -54.5), (0, -57.5), (2, -54.5), (0, -51.8))); p.fill('h', q((0, -54.5), (.6, -56.5), (1.8, -54.5), (.4, -52.6)))
+
+
+def crake_d(t=0, L=((-9, -34), (-14.5, -26), (-8, -24)), R=((9, -34), (15, -26), (15.5, -18)), rope=((15.5, -18), (20, -7), (26, -1), (18, 2.4), (16, -1.4), (27, -3)), sally=(.04, .34), book=1, lamp=1, eyes=1, mouth=0, cap=(0, 0, 0),
+            step=0, hd=(0, 0), b=None, ps=None, fL=1, fR=1):
+    """Sexton Crake from the front. L, R: shoulder, elbow, hand on the left / right of the picture, measured from between his feet; hd: head moved; cap None = lost"""
+    p = Pic(112, 116, VERGER, VLINE).at(56, 78); b = S(t) * .6 if b is None else b
+    if ps: p.pose(56, 78, *ps)
+    q = [S(t - i * .8) * .5 - step * 1.2 for i in range(3)]; mv = lambda a: [(x, y + b) for x, y in a]
+    for s in (-1, 1): u = max(0, s * step) * 2; p.fill('5', P((s * 5.4 - 4.4, -1.4 - u), (s * 5.4, -4.6 - u), (s * 5.4 + 4.4, -1.4 - u), (s * 5.4, .6 - u))); p.stroke('4', P((s * 5.4 - 3, -1.6 - u), (s * 5.4 + .4, -.6 - u)), 1.2)
+    r = p.fill('2', P((-8.6, -38 + b), (8.6, -38 + b), (9.4, -31 + b), (8.4, -23.4 + b), (10.8, -13), (13.8 + q[1], -2.6, 1), (7 + q[1], -1.6), (0, -1.2), (-7 + q[0], -1.6), (-13.8 + q[0], -2.6, 1), (-10.8, -13), (-8.4, -23.4 + b), (-9.4, -31 + b)))
+    p.fill('3', P((3.4, -40 + b), (12, -40 + b), (12, -22 + b), (17, 1), (7.6 + q[1], 1), (5.4, -14), (4, -24 + b)), r); p.stroke('4', P((9.4, -36 + b), (8, -24 + b), (10.6, -12), (13.6 + q[1], -2)), 1.4, 3, r)
+    p.stroke('1', P((-6.4, -21 + b), (-8.4, -13), (-10.6 + q[0], -5)), 2, 2.6, r); p.stroke('3', P((-4.6, -20 + b), (-6, -12), (-7 + q[0], -5)), .8, 1.8, r); p.stroke('4', P((6.6, -20 + b), (7.6, -12), (9.4 + q[1], -5)), .8, 1.6, r); p.stroke('4', P((-8.6, -31 + b), (-7.4, -26 + b)), 1.6, 1, r)
+    h = p.stroke('h', P((-15 + q[0], -5), (-7 + q[0], -3.9), (0, -3.5), (7 + q[1], -3.9), (15 + q[1], -5)), 3.2, None, r); p.stroke('g', P((-15 + q[0], -5.6), (-7 + q[0], -4.5), (2, -4)), 2, None, h)
+    f = p.fill('4', P((-3, -38 + b, 1), (3, -38 + b, 1), (3, -24 + b), (4.6 + q[2], -3, 1), (-4.6 + q[2], -3, 1), (-3, -24 + b)), r); p.fill('5', P((.8, -38 + b, 1), (4, -38 + b, 1), (6 + q[2], -2, 1), (1.4 + q[2], -2, 1)), f)
+    p.stroke('g', P((-3, -37 + b), (-3, -24 + b), (-4.4 + q[2], -4)), 1.1); p.stroke('h', P((3, -37 + b), (3, -24 + b), (4.4 + q[2], -4)), 1.1)
+    for y in (-18, -13, -8): p.rows(-1, round(y + b * .4), ['gh', 'h5'])
+    z = p.fill('5', P((-9, -25 + b, 1), (0, -23.8 + b), (9, -25 + b, 1), (9, -21.6 + b, 1), (0, -20.4 + b), (-9, -21.6 + b, 1)), r); p.rows(-2, round(-24 + b), ['gggh', 'g55h', 'ghhh'])
+    if lamp == 1: c_lamp(p, 8 + q[1] * .4, -21 + b)
+    late = []
+    for a, k, fi in ((L, 0, fL), (R, 1, fR)):
+        a = mv(a)
+        if a[2][1] < -37: late.append((a, k, fi))
+        else: c_arm(p, a, k, fi)
+    # shoulder cape
+    m = p.fill('4', P((-5, -40.4 + b), (5, -40.4 + b), (10, -38 + b), (12.6, -33 + b), (13, -29.6 + b, 1), (6, -28.2 + b), (0, -27.6 + b, 1), (-6, -28.2 + b), (-13, -29.6 + b, 1), (-12.6, -33 + b), (-10, -38 + b)))
+    p.fill('3', P((-6, -41 + b), (-2, -41 + b), (-4.4, -34 + b), (-5.6, -27 + b), (-14, -28 + b), (-13, -36 + b)), m); p.stroke('2', P((-8, -37.6 + b), (-10.6, -34 + b), (-11.4, -31 + b)), 1.8, 1.2, m); p.fill('5', P((6, -41 + b), (14, -38 + b), (14, -28 + b), (7, -27 + b), (7, -34 + b)), m)
+    p.stroke('g', P((-13, -29.8 + b), (-6, -28.6 + b), (0, -28 + b)), 1.2, None, m); p.stroke('h', P((0, -28 + b), (6, -28.6 + b), (13, -29.8 + b)), 1.2, None, m)
+    if rope and rope[0][1] > -37: c_rope(p, [(rope[0][0], rope[0][1] + b), *rope[1:]], sally); c_hand(p, R[2][0], R[2][1] + b) if fR else 0
+    if book == 1: c_book(p, L[2][0] + 3.4, L[2][1] - 1 + b); p.rows(round(L[2][0]) - 4, round(L[2][1] - 1 + b), ['caaa', 'cbbb', 'caab', '.cbb'])
+    # neck, white bands
+    H = b * 1.2 + hd[1]; x = hd[0]
+    p.fill('c', P((-3.6 + x * .5, -43 + H), (3.6 + x * .5, -43 + H), (3.8, -38 + b), (-3.8, -38 + b)))
+    p.rows(-4, round(-39 + b), ['.xw55wx.', 'wwwkkwxx', '.wwk5wx.', '.wwk5wx.', '..xk5x..'])
+    # head: long and narrow, thin grey hair at the temples
+    k = p.fill('b', P((-6.4 + x, -54 + H), (6.4 + x, -54 + H), (6.8 + x, -48 + H), (5.2 + x, -42.6 + H), (2.2 + x, -39 + H), (-2.2 + x, -39 + H), (-5.2 + x, -42.6 + H), (-6.8 + x, -48 + H)))
+    p.fill('a', P((-7 + x, -54 + H), (2 + x, -54 + H), (1.6 + x, -46 + H), (1 + x, -39 + H), (-3 + x, -39 + H), (-7 + x, -46 + H)), k); p.fill('c', P((5 + x, -54 + H), (8 + x, -54 + H), (7 + x, -42 + H), (2.6 + x, -38 + H), (4.4 + x, -43 + H)), k)
+    p.fill('b', P((-7 + x, -46 + H), (-4 + x, -44 + H), (-3.4 + x, -40 + H), (-6 + x, -41 + H)), k); p.stroke('c', P((-7 + x, -52.6 + H), (0 + x, -51.6 + H), (7 + x, -52.6 + H)), 2, None, k)
+    for s, c, d in ((-1, 'w', 'x'), (1, 'x', 'y')):
+        p.fill(d, P((s * 5.6 + x, -54 + H), (s * 8.4 + x, -53 + H), (s * 8.8 + x, -47 + H), (s * 7 + x, -43 + H, 1), (s * 6.4 + x, -47 + H))); p.stroke(c, P((s * 7.2 + x, -53 + H), (s * 7.6 + x, -46 + H)), 1.6, .8)
+    X, Y = round(x), round(H)
+    p.rows(X - 6, Y - 51, ['.55.....55..', '...55.55....'] if eyes == 2 else ['............', '.yyy...yyy..'] if eyes != 3 else ['.yyy...yyy..']); p.rows(X - 5, Y - 49, GLASS[eyes])
+    p.rows(X - 1, Y - 46, ['ab', 'ab', 'aac', '.c.'])
+    p.rows(X - 2, Y - 42, [['.....', 'ccck.', '.bb..'], ['.ckc.', '.ckc.', '..b..'], ['ckkkc', 'ckrkc', '.ccc.'], ['.kkk.', '.krk.', '.kkk.']][mouth])
+    if cap is not None: c_cap(p, x + cap[0], H + cap[1], cap[2])
+    if rope and rope[0][1] <= -37: c_rope(p, [(rope[0][0], rope[0][1] + b), *rope[1:]], sally)
+    for a, k, fi in late: c_arm(p, a, k, fi)
+    return p
 
 
 DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py

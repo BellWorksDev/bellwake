@@ -119,8 +119,8 @@
 + 53,14 prop snare anim=sprung solid=0 if="rootbell_done"
 + 56,16 prop snare anim=sprung solid=0 if="rootbell_done"
 // THE HOLLOW LOGS: Cob goes through to the lever, the gate lets Nell to the thistle ribbon
-+ 53,4 crabhole id=deep_a to=deep_b
-+ 56,3 crabhole id=deep_b to=deep_a
++ 53,4 crabhole id=deep_a to=deep_b look=hollow_log
++ 56,3 crabhole id=deep_b to=deep_a look=hollow_log:left
 + 57,4 lever set=deep_latch
 + 46,4 gate open="deep_latch" id=deep_gate keep=1
 + 47,2 chest thistle id=deep_thistle
@@ -152,7 +152,7 @@
 // the split trunk between hill and bog, a short way both ways once it is open
 + 18,27 hollow id=deep_hollow
 // THE BOG
-+ 33,29 sign bog_hat look=none if="rootbell_done"
++ 33,29 sign bog_hat look=bog_hat if="rootbell_done"
 + 30,20 pot drop=brass:5
 + 27,20 chest brass:20 id=deep_bog
 + 32,32 sign gate_marsh look=none

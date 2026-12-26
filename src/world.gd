@@ -280,7 +280,7 @@ func blocked(b: Rect2, who: Actor = null) -> bool:
 		for x in range(int(b.position.x) >> 5, (int(b.end.x) >> 5) + 1):
 			for a: Actor in files.get(y * 4096 + x, []):
 				# something it is already inside of does not hold it, so nobody can be trapped
-				if a != who and not a.gone and a.box().intersects(b) and not (who and a.box().intersects(who.box())): return true
+				if a != who and not a.gone and a.box().intersects(b) and not (who and (a.box().intersects(who.box()) or a.lets(who))): return true
 	return false
 
 func over(q: Vector2) -> int:                # 0 land 1 deep water 2 hole 3 lava

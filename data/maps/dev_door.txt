@@ -17,5 +17,6 @@ H: tile g=pit
 + 6,2 door dev_door2/in id=house dir=u
 + 10,2 door dev_door2/steps id=steps dir=u how=stairs
 + 19,5 door dev_door2/west id=east dir=r how=edge
-+ 10,9 fall dev_door2/landing
++ 10,9 fall dev_door2/landing look=hollow_root
++ 15,9 gate open="root_key" id=roots look=root_gate:shut
 + 14,2 door dev_door2/in id=locked dir=u shut=sign_saltry open="door_key"

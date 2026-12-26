@@ -72,3 +72,17 @@ func play() -> void:
 	w.tide(false)
 	await wait(2)
 	ok(st.an == "low", "it follows when something else turns the tide")
+	# the A that ends the scene must not strike the stone she stands at
+	w.tide(true)
+	await wait(4)
+	m.talk.play_scene("tide_first")
+	var k := 0
+	while m.talk.busy and k < 600:
+		await press("a", 2)
+		await wait(6)
+		k += 1
+	ok(not m.talk.busy and not Game.s.tide, "tide_first ends with low water")
+	ok(w.near(pl.p + pl.face * 8 - Vector2(0, 3), pl) == st, "and she stands before the stone")
+	await press("a", 2)
+	await wait(70)
+	ok(not Game.s.tide and st.an == "low", "one A too many does not turn the sea back (%s)" % st.an)

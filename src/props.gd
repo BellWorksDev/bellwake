@@ -103,8 +103,8 @@ class Door extends Actor:
 		var to: PackedStringArray = e.a.split("/")
 		Main.me.go(to[0], to[1] if to.size() > 1 else "", e.get("how", "walk"), d)
 
-class Fall extends Actor:
-	## she drops through to another map; stands on a hole of the ground or on a floor that gives way
+class Fall extends Thing:
+	## she drops through to another map; stands on a hole of the ground or on a floor that gives way. look= draws an opening there
 	func tick() -> void:
 		var pl := w.pl
 		if Main.me.changing or not pl.st in ["walk", "fall"]: return
@@ -616,6 +616,11 @@ class Crabhole extends Thing:
 	## a way for Cob to the hole named to=. He walks in; Nell sends him in with the use button, whatever item is chosen
 	static func spot(en: Dictionary) -> Vector2: return Vector2(int(en.x) * 16 + 8, int(en.y) * 16 + 11)
 	func mouth() -> Rect2: return Rect2(int(e.x) * 16 + 3, int(e.y) * 16 + 2, 10, 12)
+	func setup() -> void:
+		super()
+		solid = e.has("look")          # a log or the like stands up from the ground: only Cob gets into the cell
+	func box(q := p) -> Rect2: return Rect2(int(e.x) * 16 + 1, int(e.y) * 16 + 2, 14, 13) if solid else super(q)
+	func lets(who: Actor) -> bool: return who is Cob
 	func can_use() -> bool: return w.cob == null
 	func use() -> void:
 		if Game.item("cob"): Cob.start(w, spot(e))

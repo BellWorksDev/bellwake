@@ -56,3 +56,16 @@ func play() -> void:
 	Game.put("door_key")
 	await wait(4)
 	await through("opened", Vector2i(14, 3), "up", "dev_door2", "in", Vector2.UP)
+	# pictures that other things can wear: an opening for a fall, the root gate for a gate
+	m.start_map("dev_door")
+	await wait(4)
+	var g: Actor
+	for x in w.acts:
+		if x.e.get("k") == "fall" and x.e.has("look"): ok(x.sheet == "hollow_root" and x.z_index == -1, "a fall with look= has a picture on the ground")
+		if x.e.get("id") == "roots": g = x
+	ok(g and g.solid and g.sheet == "root_gate" and g.an == "shut", "the root gate stands shut")
+	Game.put("root_key")
+	await wait(12)
+	ok(g.an == "opening", "it opens")
+	await wait(50)
+	ok(g.an == "open" and not g.solid, "and is open")

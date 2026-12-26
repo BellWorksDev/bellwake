@@ -963,6 +963,103 @@ def rootbell_tree(t=0.):
     return im
 
 
+def root_gate(t=0.):
+    """a doorway grown of roots for the Rootbell Hollow (32x32, two cells, like the other dungeon doors). t 0 = roots knotted across it, 1 = drawn aside: only the frame stays, the floor shows through"""
+    from beasts import limb, tuft
+    p = Pic(32, 32, {'1': '#d8a870', '2': '#a07048', '3': '#704838', '4': '#483038', '5': '#2c1c30', 'g': '#b0c058', 'h': '#688840', 'i': '#3c5840', 'k': '#160c1a'},
+            {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'g': 'i', 'h': 'i', 'i': 'k'})
+    e = t * t * (3 - 2 * t)
+    limb(p, ((28, 31), (28.4, 18), (27.6, 7), (20, 3.6), (9, 3)), 6, 3.4, '2345'); limb(p, ((3.6, 31), (3.4, 18), (4.4, 6), (13, 3), (25, 3.6)), 6.4, 3, '1234')
+    # shut: three from each side, crossed; drawn aside they lie along the posts
+    for q, s, c in ((((5, 8), (13, 12), (19, 19), (27, 23)), -1, '2345'), (((27, 8), (19, 11), (13, 18), (5, 22)), 1, '2345'), (((5, 17), (12, 20), (18, 25), (26, 30)), -1, '1234'),
+                    (((27, 16), (20, 20), (13, 25), (6, 30)), 1, '2345'), (((9, 4), (13, 10), (14, 20), (18, 30)), -1, '1234'), (((22, 4), (19, 11), (17.6, 20), (12, 30)), 1, '1234')):
+        x0 = 16 + s * 10.6; away = ((x0, q[0][1]), (x0 + s * .8, q[0][1] + 5), (x0 - s * .4, q[0][1] + 9), (x0 + s * 1.4, min(30, q[0][1] + 13)))
+        z = [(a + (x - a) * (1 - e), b + (y - b) * (1 - e)) for (a, b), (x, y) in zip(away, q)]
+        limb(p, z, 4.6 - e * 1.6, 2.2 - e * .6, c)
+    for x, y, w, h, c in ((6, 4, 4.6, 5, 'ghi'), (25.6, 4.4, 4, 5, 'hii')): tuft(p, x, y, w, h, *c)
+    return p.tidy().edge('k').out()
+
+
+def hollow_root():
+    """a great root broken open, seen from above: she lets herself drop into the dark inside. Lies flat; the hole fills the cell"""
+    from beasts import limb, tuft, P
+    p = Pic(32, 28, {'1': '#d8a870', '2': '#a07048', '3': '#704838', '4': '#483038', '5': '#2c1c30', 'g': '#b0c058', 'h': '#688840', 'i': '#3c5840', 'k': '#160c1a'},
+            {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'g': 'i', 'h': 'i', 'i': 'k'})
+    for q, w, c in ((((22, 6), (27, 4), (31, 1)), 4, '2345'), (((9, 7), (4, 6), (1, 2)), 4, '1234'), (((8, 21), (4, 23), (1, 27)), 3.6, '1234'), (((24, 21), (28, 23), (31, 26)), 3.6, '2345')): limb(p, q, w, 1.2, c)
+    # the inside: far wall lit a little, then steps down into black
+    p.fill('4', P((16, 5), (24, 8), (26, 14), (23, 21), (16, 23), (9, 21), (6, 14), (8, 8)))
+    p.fill('5', P((16, 8.4), (23, 11), (24.6, 16), (22, 21), (16, 22.6), (10, 21), (7.4, 16), (9, 11)))
+    p.fill('k', P((16, 11.6), (22, 13.6), (23, 17.4), (21, 21), (16, 22), (11, 21), (9, 17.4), (10, 13.6)))
+    for q in (((10.6, 8), (10.8, 10), (11.4, 12)), ((15.4, 6.6), (15.4, 9), (15.6, 11)), ((20.6, 8), (20.4, 10), (20, 12.4))): p.stroke('3', P(*q), .9, .8)
+    # the rim: two roots that hold each other
+    limb(p, ((25, 21), (27.4, 14), (24, 6.6), (16, 4), (8, 6.4)), 4.2, 3, '2345')
+    limb(p, ((7.4, 5.8), (4.6, 13), (7, 20.6), (15, 24.2), (25.6, 21)), 4.2, 3, '1234')
+    tuft(p, 8, 5.4, 4, 4, *'ghi'); tuft(p, 24.6, 22, 3.4, 3, *'hii')
+    return p.tidy().edge('k').out()
+
+
+def bog_hat():
+    """the Verger's tall black hat in the mud of the Deep, sunk to the brim, a list tucked in the band (24x24, middle of the brim at 12,18)"""
+    from beasts import P
+    p = Pic(24, 24, {'a': '#707098', 'b': '#484868', 'c': '#302c48', 'd': '#201c30', 'r': '#883848', 'w': '#f0e8d0', 'v': '#b0a088', 'm': '#685040', 'n': '#483830', 'l': '#907058', 'k': '#160c1a'},
+            {'m': 'n', 'n': 'n', 'l': 'n', 'w': 'd', 'v': 'd', 'a': 'd', 'b': 'd', 'c': 'k', 'd': 'k', 'r': 'd'})
+    p.fill('m', P((1, 19), (4, 16), (12, 14.6), (20, 16), (23, 19), (20, 22), (12, 23.4), (4, 22)))                      # wet mud, pushed up round it
+    p.stroke('l', P((2, 18.4), (4.6, 16.4), (8, 15.6)), 1, .8); p.stroke('l', P((9, 22.4), (14, 22.6), (18, 21.6)), .9, .8)
+    b = p.fill('c', P((3.6, 18), (6, 15), (13, 14), (20.4, 15.6), (21, 18.4), (17, 20.6), (10, 20.8), (5, 20)))          # brim
+    p.stroke('b', P((4.4, 17.6), (6.4, 15.8), (9, 15)), 1.2, 1, b); p.stroke('d', P((8, 20.4), (14, 20.4), (20, 18.6)), 1.2, 1, b)
+    p.pose(12, 18, rot=-.1)
+    k = p.fill('c', P((7, 17.6), (6.8, 10), (5.8, 2.4), (12, 1), (18.2, 2.4), (17.2, 10), (17, 17.6), (12, 19)))          # crown, wider at the top
+    p.fill('b', P((6, 2), (10.4, 1), (10, 10), (10.4, 19), (6.6, 18)), k); p.stroke('a', P((7.8, 4), (8.4, 9), (8.4, 13)), 1.2, 1, k); p.fill('d', P((15.4, 2), (19, 2), (18, 19), (14.8, 19)), k)
+    p.fill('r', P((6, 13, 1), (12, 14.6), (18, 13, 1), (18, 16.4, 1), (12, 18), (6, 16.4, 1)), k)
+    e = p.fill('b', P((6, 2.6), (12, .8), (18, 2.6), (12, 4.2)), k); p.stroke('a', P((7, 2.4), (11, 1.4), (15, 1.6)), .9, .8, e)
+    p.fill('w', P((12.6, 8.6, 1), (16.4, 8, 1), (16.8, 15.4, 1), (13, 16, 1)))
+    p.stroke('v', P((13.6, 10.6), (14.6, 10.5), (15.8, 10.4)), .8, .8); p.stroke('v', P((13.8, 12.8), (14.8, 12.7), (15.4, 12.6)), .8, .8)
+    p.pose(12, 18)
+    p.fill('m', P((6, 21), (9, 19.4), (13, 20.4), (16, 19.6), (19, 20.6), (14, 22.4), (9, 22.4)))                         # mud over the front of the brim
+    p.stroke('l', P((7.6, 20.4), (9.4, 19.8), (11, 20.2)), .9, .8)
+    return p.tidy().edge('k').out()
+
+
+def song_seam(f=0, cut=0):
+    """the humming seam: blue songsteel in a cave wall, two cells wide (32x28). f 1-5: a glint runs along it; cut: the lump for the clapper is gone"""
+    from beasts import P
+    p = Pic(32, 28, {'1': '#e8fcff', '2': '#98d8f0', '3': '#5098d0', '4': '#3860a0', '5': '#283868', 'r': '#483848', 's': '#302438', 'k': '#160c1a'},
+            {'1': '5', '2': '5', '3': '5', '4': 'k', '5': 'k', 'r': 'k', 's': 'k'})
+    p.fill('s', P((0, 11), (5, 5), (11, 6), (17, 2), (24, 4), (31, 9), (30, 17), (24, 19), (21, 25), (13, 24), (8, 19), (2, 18)))   # the split in the rock
+    p.stroke('r', P((3, 17), (8, 18.4), (13, 23)), 1, .8); p.stroke('r', P((24, 18), (29, 16), (30, 11)), 1, .8)
+    V = [((3, 12), (5, 7), (9, 8), (10, 14), (6, 16)), ((9, 9), (12, 5), (16, 8), (16, 16), (11, 18)), ((15, 7), (19, 3.4), (22, 8), (21, 15), (17, 15)), ((21, 8), (25, 6), (29, 10), (27, 15), (22, 15)), ((12, 16), (17, 14), (21, 16), (19, 22), (14, 22))]
+    for i, q in enumerate(V):
+        if cut and i == 4:
+            m = p.fill('5', P(*q)); p.stroke('4', P((14, 21.4), (17, 22), (19, 21)), 1, .8, m); continue
+        x, y = sum(a for a, _ in q) / 5, sum(b for _, b in q) / 5; on = f - 1 == (0, 1, 2, 3, 2)[i] or f - 2 == (0, 1, 2, 3, 2)[i]
+        q = [(*c, 1) for c in q]
+        m = p.fill('3', P(*q)); p.fill('4', P((x, y, 1), (*q[2][:2], 1), (*q[3][:2], 1), (*q[4][:2], 1)), m)
+        p.fill('1' if on and f - 1 == (0, 1, 2, 3, 2)[i] else '2', P((*q[0][:2], 1), (*q[1][:2], 1), (x, y, 1)), m)
+        if on: p.fill('2', P((*q[1][:2], 1), (*q[2][:2], 1), (x, y, 1)), m)
+    return p.tidy().edge('k').out()
+
+
+def hollow_log(left=False):
+    """a hollow log lying in the wood, its dark end towards us: Cob walks in (36x34). It runs back to the upper right, or the upper left"""
+    from beasts import limb, tuft, P
+    p = Pic(36, 34, {'1': '#d8a870', '2': '#a07048', '3': '#704838', '4': '#483038', '5': '#2c1c30', 'y': '#f0d4a0', 'g': '#b0c058', 'h': '#688840', 'i': '#3c5840', 'k': '#160c1a'},
+            {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'y': '4', 'g': 'i', 'h': 'i', 'i': 'k'})
+    b = p.fill('3', P((3, 21), (6, 13), (17, 3), (25, 1), (32, 4), (34, 11), (31, 18), (24, 31), (14, 32), (6, 29)))
+    p.fill('2', P((3, 21), (6, 13), (17, 3), (25, 1), (29, 4), (18, 12), (8, 21)), b); p.fill('4', P((34, 9), (30, 11), (22, 24), (22, 32), (28, 27), (34, 17)), b)
+    p.stroke('1', P((8, 12.4), (15, 6), (22, 2.6)), 1.8, 1, b)
+    for q in (((14, 11), (19, 7), (24, 5.4)), ((21, 14), (26, 9), (31, 7)), ((24, 19), (28, 14), (32, 12))): p.stroke('4', P(*q), .9, .8, b)
+    if left: limb(p, ((20, 7), (18, 3), (14, 1.6)), 3, 1.6, '2345')
+    else: limb(p, ((28, 12), (32, 9), (34.4, 4.6)), 3, 1.6, '2345')
+    e = p.fill('2', P((3, 22), (6, 14.6), (13.6, 12), (21, 14.6), (24, 22), (21.4, 30), (13.6, 32.4), (5.6, 30)))                    # the broken rim
+    p.stroke('y', P((4.4, 22), (6.8, 16), (13, 13.4), (19, 15)), 1.8, 1.2, e); p.stroke('3', P((21, 29), (23, 23), (21, 17)), 1.4, 1, e)
+    p.fill('4', P((5.6, 23), (8, 17.4), (13.6, 15.4), (19.6, 17.4), (21.6, 23), (19.8, 29.6), (13.6, 31), (7.2, 29.6)))
+    p.fill('k', P((7.4, 24.4), (9.4, 19.6), (14, 17.6), (19, 19.8), (20.4, 24.6), (18.8, 29.6), (13.6, 30.6), (8.4, 29.6)))
+    tuft(p, 23, 5, 5.4, 5, *'ghi'); tuft(p, 7, 14.6, 3.6, 4, *'ghi')
+    for x, y, h in ((3, 32, 4), (5.4, 32.4, 3), (22.6, 32.4, 4.6), (25, 32, 6), (27.4, 31, 4)): p.stroke('h' if x < 24 else 'i', P((x, y), (x + .2, y - h * .5), (x + (1 if x > 14 else -1), y - h)), 1.2, .8)
+    im = p.tidy().edge('k').out()
+    return im
+
+
 def singcap(kind='high', f=0):
     """a mushroom that sings (28x34, foot at 14,31). high: tall and slim under a pointed blue cap; low: squat and broad under a flat plum cap.
     f 0 = still, mouth shut; 1..3 = singing: draws breath (squashed), sings (stretched, mouth wide), sinks back"""
@@ -1041,6 +1138,11 @@ def build():
     S('nest_tree', 18, 60, **{k: nest_tree(k) for k in ('shut', 'open', 'fresh')}); S('thistle', 15, 39, full=(2, [thistle(f=0), thistle(f=1)]), bald=thistle(True))
     S('holt_log', 20, 43, **{k: holt_log(i) for i, k in enumerate(('bare', 'sprout', 'shoot', 'tree'))})
     S('rootbell_tree', 56, 90, shut=rootbell_tree(0), opening=(8, [rootbell_tree(t) for t in (.25, .5, .75, 1)]), open=rootbell_tree(1))
+    S('bog_hat', 12, 18, idle=bog_hat())
+    S('song_seam', 16, 14, still=song_seam(), glimmer=(8, [song_seam(i) for i in (1, 2, 3, 4, 5, 6)] + [song_seam()] * 14), cut=song_seam(0, 1))
+    S('hollow_log', 14, 24, idle=hollow_log(), left=hollow_log(True))
+    S('hollow_root', 16, 16, idle=hollow_root())
+    S('root_gate', 16, 32, shut=root_gate(0), opening=(8, [root_gate(v) for v in (.3, .55, .8, 1)]), open=root_gate(1))
     for k in ('high', 'low'): S('singcap_' + k, 14, 31, still=singcap(k), sing=(7, [singcap(k, f) for f in (1, 2, 2, 3)]))
     S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
     S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))

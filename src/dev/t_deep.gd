@@ -162,3 +162,26 @@ func play() -> void:
 		await to(Vector2i(37, 18))
 		await wait(40)
 		await pic("caps_" + str(s[1]))
+	# the hollow logs: too small for her, not for Cob
+	await begin("start", 3)
+	Game.gain("item", "cob")
+	pl.p = Vector2(53 * 16 + 8, 5 * 16 + 15)
+	pl.face = Vector2.UP
+	Ctl.scr["up"] = true
+	await wait(40)
+	Ctl.scr.erase("up")
+	ok(pl.p.y >= 5 * 16 and pl.p.y < 5 * 16 + 8, "she stops before the log (%s)" % pl.p)
+	await press("a")
+	await wait(110)
+	ok(w.cob != null and Vector2i(w.cob.p / 16) == Vector2i(56, 3) and w.cob.visible, "Cob goes in and comes out of the other")
+	if not w.cob: return
+	await pic("logs")
+	Ctl.scr["down"] = true
+	await wait(20)
+	Ctl.scr.erase("down")
+	ok(w.cob and w.cob.p.y > 4 * 16 or not w.cob, "and he can walk away from it (%s)" % (w.cob.p if w.cob else Vector2.ZERO))
+	Ctl.scr["up"] = true
+	await until(func(): return not w.cob or w.cob.st == "hole", 60)
+	Ctl.scr.erase("up")
+	await wait(80)
+	ok(w.cob and Vector2i(w.cob.p / 16) == Vector2i(53, 4), "up again takes him back through (%s)" % (w.cob.p if w.cob else Vector2.ZERO))
