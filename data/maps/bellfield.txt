@@ -3,7 +3,7 @@
 //   first visit  the square, the fields, the stones in the clearing north-west
 //   seen early   the islet in the river (36,26, Eelskin), the cracked mound north-east (70,8, Burstfish), the ledge south-east (pit 68,29, Bellows)
 //   any time     a hollow wall in the south face of the hill (31,12, between two flowers); the magpie's nest north of the houses (40,3)
-@map bellfield unit=20x12 theme=town music=bellfield title="Bellfield" grey="act>=16"
+@map bellfield unit=20x12 theme=town music=bellfield title="Bellfield" grey="act>=16 act<20"
 @room fields at=0,0 size=4x3
 ##################################~~~~########################::################
 ##################################~~~~########################::################
@@ -84,8 +84,8 @@ H: tile g=grass f=solid
 + 58,20 prop barrel solid=12x8
 + 45,25 npc tibb dir=d if="act<14 | act>=16"
 // Kit's frog keeps its colour in the grey time
-+ 59,20 prop frog anim=sit solid=0 if="act<16" colour=1
-+ 59,20 prop frog anim=open solid=0 if="act>=16" colour=1
++ 59,20 prop frog anim=sit solid=0 if="act<16 | act>=20" colour=1
++ 59,20 prop frog anim=open solid=0 if="act>=16 act<20" colour=1
 // the little bell on its crooked post
 + 53,17 sign bell_bellfield look=smallbell
 + 51,20 sign sign_bellfield
@@ -158,8 +158,8 @@ H: tile g=grass f=solid
 + 40,3 sign magpie_nest look=none
 + 40,3 prop magpie_nest if="!pin_bellfield"
 + 40,3 prop magpie_nest anim=taken if="pin_bellfield"
-+ 42,4 prop magpie anim=shiny solid=0 if="!pin_bellfield act<16"
-+ 42,4 prop magpie anim=peck solid=0 if="pin_bellfield act<16"
++ 42,4 prop magpie anim=shiny solid=0 if="!pin_bellfield act<16 | !pin_bellfield act>=20"
++ 42,4 prop magpie anim=peck solid=0 if="pin_bellfield act<16 | pin_bellfield act>=20"
 + 39,3 bush
 + 39,4 bush
 + 40,4 bush drop=brass:1
@@ -212,10 +212,14 @@ H: tile g=grass f=solid
 + 49,32 prop scarf anim=down solid=0 if="act>=9 act<14"
 + 49,33 prop scarf anim=end_n solid=0 if="act>=9 act<14"
 // act 14: flags between the houses, Odo and Mother Tibb in the square
-+ 50,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 52,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 47,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 49,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 51,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 50,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 52,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 47,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 49,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 51,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
 + 58,17 npc odo dir=l if="act>=14 act<16"
 + 50,16 npc tibb dir=d if="act>=14 act<16"
+// after the ending: Kit's kite on the first stone, Miri's pie for the road, Tibb's needles in the bean bed
++ 14,9 prop kite anim=blue high=1 solid=0 off=-6,-52 if="act>=20"
++ 52,13 sign miri_table look=feast_table:pie if="act>=20"
++ 42,25 sign tibb_beans look=bush:green if="act>=20"

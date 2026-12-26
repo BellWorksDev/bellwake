@@ -3,7 +3,7 @@
 // when all four look at the crow it flies up and leaves what it sat on (shard 3). The furrows in the wheat show how far each one looks.
 //   any time     the scarecrows, five sheep full of burrs (Wenna), brass under the bushes behind the third farm (31..34,2)
 //   seen early   the islet in the duck pond (16,6, Eelskin), the cracked rock in the south-east (35,31, Burstfish)
-@map harrowdown unit=20x12 theme=town music=harrow title="Harrowdown" grey="act>=16"
+@map harrowdown unit=20x12 theme=town music=harrow title="Harrowdown" grey="act>=16 act<20"
 @room hamlet at=0,0 size=2x3
 ########################################
 ########################################
@@ -86,8 +86,8 @@ H: tile g=grass f=solid
 + 33,25 prop sheep anim=sleep solid=22x10
 // one more than the sign says: Crust, acts 9 to 13 among the sheep, then with Ham, and in colour beside him when all is grey
 + 20,30 prop pup anim=sleep solid=0 if="act>=9 act<14"
-+ 7,8 prop pup anim=eat solid=0 if="act>=14 act<16"
-+ 9,8 prop pup anim=idle solid=0 colour=1 if="act>=16"
++ 7,8 prop pup anim=eat solid=0 if="act>=14 act<16 | act>=20"
++ 9,8 prop pup anim=idle solid=0 colour=1 if="act>=16 act<20"
 // things of the yards
 + 4,7 prop hay
 + 3,7 prop hay
@@ -96,7 +96,7 @@ H: tile g=grass f=solid
 + 33,10 prop goose anim=peck solid=14x8 colour=1
 + 35,9 prop hen anim=peck solid=0
 + 16,11 prop goose anim=idle solid=14x8 colour=1
-+ 14,10 prop frog anim=sit solid=0 if="act<16"
++ 14,10 prop frog anim=sit solid=0 if="act<16 | act>=20"
 + 6,10 prop tree anim=oak
 + 5,20 prop tree anim=oak
 + 24,14 prop tree anim=oak
@@ -108,9 +108,11 @@ H: tile g=grass f=solid
 + 13,11 prop flowers anim=pink solid=0 if="act>=3"
 + 22,20 prop flowers anim=pink solid=0 if="act>=3"
 + 28,14 prop flowers anim=pink solid=0 if="act>=3"
-+ 6,5 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 5,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
-+ 34,7 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 6,5 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 5,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
++ 34,7 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16 | act>=20"
+// after the ending: flowers by Miss Linnet's chair
++ 7,15 sign linnet_flowers look=flower_jar if="act>=20"
 // secrets
 + 32,3 bush drop=brass:5
 + 33,3 bush

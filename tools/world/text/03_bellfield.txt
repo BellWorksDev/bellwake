@@ -92,8 +92,12 @@ cob: Four stones. Five notes. Who's the fifth?
 ?
 > call bellfield_verger
 
-## talk hobb name="Reeve Hobb" sheet=merchant voice=text_c hushed="act>=16"
-? act>=16
+## talk hobb name="Reeve Hobb" sheet=merchant voice=text_c hushed="act>=16 act<20"
+? act>=20
+self happy: New notice! *Geese after dark: allowed.* I did ask them first. They'd been doing it anyway.
+again
+self: All the old posters went in my stove. It's the warmest I've been in twelve years.
+? act>=16 act<20
 : The Reeve stands with one finger raised. He had a point to make. It will have to wait.
 ? act>=14
 self happy: By order of the Reeve: noise! As much as you like! I've had it stamped!
@@ -114,8 +118,12 @@ self: I don't like it either. But he asked so *politely*.
 again
 self: The geese have not agreed to it.
 
-## talk miri name=Miri sheet=farmwife voice=text_a hushed="act>=16"
-? act>=16
+## talk miri name=Miri sheet=farmwife voice=text_a hushed="act>=16 act<20"
+? act>=20
+self happy: I'm off to my sister's for a whole week! Kit's minding the shop. He *shouts* the prices. Trade's doubled.
+again
+self: I wrote her four pages, all about me. She'd asked, you see. I hardly knew where to start.
+? act>=16 act<20
 : Miri is halfway through waving at somebody. You wave back.
 ? act>=14
 self happy: I sang in the bakery this morning. The loaves came up twice the size. I'm sure it's the same thing.
@@ -131,8 +139,11 @@ self: *(whispering)* I used to shout that across the square. I had a rhyme for i
 again
 self: *(whispering)* "Hot and brown, best in town." It needs volume, really.
 
-## talk odo name=Odo sheet=farmer voice=text_c hushed="act>=16"
-? act>=16
+## talk odo name=Odo sheet=farmer voice=text_c hushed="act>=16 act<20"
+? act>=20 tunes>=4
+self: Kit wanted to tie his kite to the first one. I said, ask the stone. He asked. It didn't budge.
+self happy: So that's a yes.
+? act>=16 act<20
 : Odo leans on the tallest stone. The stone is humming. Odo is not.
 ? tunes>=4
 self happy: All four! My gran said that when the fourth one opens, you should say thank you. So. Thank you.
@@ -146,8 +157,12 @@ self: I plough round the stones. My dad did, and his. You don't ask a stone to b
 again
 self: Go and stand by them. Go on. Take your hat off. Well, your scarf.
 
-## talk kit name=Kit sheet=boy voice=text_a hushed="act>=16"
-? act>=16
+## talk kit name=Kit sheet=boy voice=text_a hushed="act>=16 act<20"
+? act>=20
+self happy: My cousin says I can *keep* the string! So I made a kite to go on it. It's up at the stones. It's mostly flour sack.
+again
+self: I don't use the barrel now. The frog's moved in. He likes the echo.
+? act>=16 act<20
 : Kit is grey to the tips of his ears. There is a frog in his hand. The frog is fine.
 ? act>=14
 self happy: AAAAAAAAAAH! That's the ones from the barrel. I'd been saving them up.
@@ -160,8 +175,12 @@ self: If you put your head in the rain barrel, you can shout and nobody hears. I
 again
 self: Today I shouted "bum".
 
-## talk tibb name="Mother Tibb" sheet=granny voice=text_b hushed="act>=16"
-? act>=16
+## talk tibb name="Mother Tibb" sheet=granny voice=text_b hushed="act>=16 act<20"
+? act>=20
+self happy: I've put my needles in the bean bed, dear. Look at them go! I never could grow a thing while I was worrying.
+again
+self: That button's still on, I see. Good.
+? act>=16 act<20
 : Her needles have stopped in the middle of a row. She would hate that.
 ? act>=14
 self happy: Finished it! Eleven years, one scarf. I only ever knitted when I was worried, you see.
@@ -241,6 +260,9 @@ again
 : *Please keep quiet. People are resting. A. V.* The handwriting is the loveliest you have ever seen.
 
 ## talk sign_bellfield
+? act>=20
+: *Bellfield.* West: Thornwick. North: the Old Road. East: Harrowdown. South: Millbrook, Saltry.
+: Geese after dark: *allowed.* It has been stamped twice, to be sure.
 ?
 : *Bellfield.* West: Thornwick. North: the Old Road. East: Harrowdown. South: Millbrook, Saltry. No geese after dark.
 
@@ -256,9 +278,19 @@ again
 ?
 : Cut into the smallest stone: "Four of us listen. Say back what we say. We were lonely before you were clever."
 
+## talk tibb_beans
+?
+: Two knitting needles in the earth, with beans going up them. They have dropped a stitch near the top.
+
+## talk miri_table
+?
+: A pie on a table, with a note: "FOR THE ROAD. NOT FOR GEESE." There is a hole in the crust, about the size of a beak.
+
 // seen from the doorstep, until the houses have rooms
 ## talk door_hobb
-? act>=16
+? act>=20
+: The Reeve's office. The deep carpet is gone from the floor. Four geese are asleep on it, out by the stove.
+? act>=16 act<20
 : A grey room, a grey desk. The stamp hangs in the air an inch above the paper.
 ? act>=14
 : The Reeve's desk is empty. A notice on the door says: "OUT. MAKING NOISE. BY ORDER."
@@ -268,7 +300,9 @@ again
 : The Reeve's office. A stamp, a stove, and a carpet laid three deep so that nobody can hear him pace.
 
 ## talk door_miri
-? act>=16
+? act>=20
+: A list hangs over the counter. "KIT. Shout the prices. Do NOT shout the other word."
+? act>=16 act<20
 : The buns on the rack are grey. They still smell very faintly of cinnamon.
 ? act>=5
 : Warm air and cinnamon. On the counter lies a letter that begins "Dear sister, speak up".
@@ -278,7 +312,9 @@ again
 : The bakery. The dough has been covered with four cloths, because it was rising too loudly.
 
 ## talk door_tibb
-? act>=16
+? act>=20
+: The chair has been turned round to face the window. The wool basket is full of beans.
+? act>=16 act<20
 : The needles lie crossed on the chair. The wool on them is grey.
 ? act>=14
 : The basket by the chair is empty. There is not one scrap of wool left in the house.
@@ -288,7 +324,7 @@ again
 : A chair, a lamp and a basket of wool. The knitting has no end yet, and Mother Tibb is in no hurry.
 
 ## talk door_kit
-? act>=16
+? act>=16 act<20
 : Two bowls on a grey table. A third, on the floor, is just the size for a frog.
 ? act>=5
 : On a nail by the door hangs a ball of kite string, wound with great care.
@@ -296,15 +332,19 @@ again
 : Boots by the door, all stuffed with straw so they won't clump. The smallest pair is muddy anyway.
 
 ## talk door_odo
-? act>=16
+? act>=16 act<20
 : A grey kettle over a grey fire. Through the wall you can feel the hill humming.
 ?
 : Odo's kitchen. A row of pebbles on the sill, sorted by size. He taps each one in the evening, to say good night.
 
 // ---------------- Millbrook ----------------
 
-## talk berta name=Berta sheet=miller voice=text_b hushed="act>=16"
-? act>=16
+## talk berta name=Berta sheet=miller voice=text_b hushed="act>=16 act<20"
+? act>=20 mill_bell_back
+self happy: We rode the wheel last night, him and me. All the way round! Forty years I've wanted to.
+again
+self: Don't you tell the sign.
+? act>=16 act<20
 : The wheel turns. The stones grind. Berta does not. There is flour on her eyelashes.
 ? act>=14
 self happy: Listen to that wheel! She squeaks in *tune* today!
@@ -329,14 +369,25 @@ again
 self: *Clonk*, it said.
 
 ## talk sign_millbrook
+? act>=20 mill_bell_back
+: *Millbrook.* Do NOT ride the wheel. We mean it this time.
+: Under it, in wet flour: *He didn't. I dared him.*
 ?
 : *Millbrook.* Do not ride the wheel. Do not let your brother ride the wheel. Do not say he dared you.
+
+## talk mill_wash
+?
+: A miller's apron and a fisher's coat, pegged up side by side and dripping. There is pondweed in both pockets.
 
 // The dinner bell: Corin sank it in the pond the night the Vergers came, and does not dare to tell his sister.
 // Lever `mill_pond` empties the pond, talk `mill_bell` picks the bell up, Corin hangs it by the door (`mill_bell_back`).
 
-## talk corin name=Corin sheet=fisher1 voice=text_a hushed="act>=16"
-? act>=16
+## talk corin name=Corin sheet=fisher1 voice=text_a hushed="act>=16 act<20"
+? act>=20 mill_bell_back
+self happy: It was *her* idea. I said, is it safe? She said, is it noon? I still don't know what she meant.
+again
+self: I lost a boot. The fish have got it. That's only fair. I had their bell.
+? act>=16 act<20
 : He holds his rod over the grey water. There is no line on it. There never was.
 ? mill_bell !mill_bell_back
 self shock: That's it! That's the dinner bell! Is she looking? Don't look. Is she looking?
@@ -374,7 +425,7 @@ self sad: Fishing. Just fishing. Nothing in this pond but fish. Why, what have y
 nell: This has *MILL* on it. And under that, scratched in with a nail: *COME AND EAT.*
 
 ## talk mill_bell_door
-? act>=16
+? act>=16 act<20
 : The dinner bell. You touch it. It swings, and there is nothing to hear.
 ? act>=14
 > sfx bell_small
@@ -384,7 +435,7 @@ nell: This has *MILL* on it. And under that, scratched in with a nail: *COME AND
 : *Ting-a-ting.* From the mill: "It is NOT noon!"
 
 ## talk sluice_lever
-? act>=16
+? act>=16 act<20
 : *Down: pond out. Up: pond in.* Somebody has written *thank you* under it, in flour.
 ?
 : *Down: pond out. Up: pond in. The wheel rests while the pond is out, and so may you.*
@@ -394,7 +445,7 @@ nell: This has *MILL* on it. And under that, scratched in with a nail: *COME AND
 : *Please keep quiet. People are resting. A. V.* Somebody wrapped it round a warm bun, then hung it back up.
 
 ## talk door_mill
-? act>=16
+? act>=16 act<20
 : The stones go round behind the door. The flour runs over the edge of the bin, and nobody moves the sack.
 ? act>=5 !galeworks_done | galewick_grey act<=13
 : *Clonk. Clonk.* Sacks to the roof, and in the window a lamp that is lit in broad daylight.
@@ -405,8 +456,8 @@ nell: This has *MILL* on it. And under that, scratched in with a nail: *COME AND
 
 // ---------------- Harrowdown ----------------
 
-## talk ham name="Farmer Ham" sheet=farmer voice=text_c hushed="act>=16"
-? keep:collar !given:collar act>=16
+## talk ham name="Farmer Ham" sheet=farmer voice=text_c hushed="act>=16 act<20"
+? keep:collar !given:collar act>=16 act<20
 : You put the little collar into the grey hand. Slowly, one finger at a time, it closes.
 > call memory_collar
 > return collar
@@ -420,7 +471,14 @@ self sad: He could swim like anything. I kept thinking, he's a dog. He'll just c
 self: He'll have stayed by her, then. He never lost anything in his life but this.
 > return collar
 > give brass 80
-? act>=16
+? act>=20 given:collar
+self: He came in by himself last night and sat down under that low nail. So I took it off, and tried it on him.
+self happy: It fits. I said, it's got another dog's name on it. He didn't mind. He's looking after it.
+again
+self: I told him all about Biscuit. He was asleep by the end. But he'd got the gist.
+? act>=20
+self happy: Crust counts the sheep with me now. We come out right. Every single night.
+? act>=16 act<20
 : Farmer Ham is grey, with one hand low at his side, at the height of a dog's head.
 ? act>=14
 self happy: Found my one over! Small, brown, thinks he's a sheep. He's been at that bowl for *weeks*.
@@ -448,8 +506,8 @@ self: Something eats it. I don't look into it.
 > tint none 60
 > music map
 
-## talk posy name=Posy sheet=girl voice=text_a hushed="act>=16"
-? keep:specs !given:specs act>=16
+## talk posy name=Posy sheet=girl voice=text_a hushed="act>=16 act<20"
+? keep:specs !given:specs act>=16 act<20
 : You fold the grey fingers round the spectacles. They tighten. She always was careful with other people's things.
 > call memory_specs
 > return specs
@@ -462,7 +520,13 @@ self: I'm seventeen now, Nell. I'm small, but I'm seventeen. I teach the little 
 self happy: I'm going to mark it myself. I think I'll give me a good one.
 > return specs
 > give brass 100
-? act>=16
+? act>=20
+self: Vane knocked here. He stood by the blackboard and said it out loud. He tied the bell. It was him.
+self sad: The little ones all looked at me, to see what you do. I didn't know. I said, thank you for telling us.
+self: Then I said, now we'll finish the page. So we did.
+again
+self happy: I've sat in her chair, Nell! It's not as big as I thought.
+? act>=16 act<20
 : Posy is at the blackboard. The sentence stops at "and then the sea".
 ? given:specs
 self happy: Nine out of ten. I spelled "separate" wrong. She'd never have let that go.
@@ -488,8 +552,10 @@ self: She's been away twelve years. I keep her chair free.
 > tint none 60
 > music map
 
-## talk wenna name=Wenna sheet=fisher2 voice=text_b hushed="act>=16"
-? act>=16
+## talk wenna name=Wenna sheet=fisher2 voice=text_b hushed="act>=16 act<20"
+? act>=20 wool
+self happy: Nine! That's what it was! Eight sheep and a dog. I *knew* I was nearly done.
+? act>=16 act<20
 : Wenna is counting sheep. She has been asleep on her feet, or something like it, since "nine".
 ? wool
 self: Wool from me, thistledown from Thornwick, and a *proper* tailor.
@@ -513,7 +579,7 @@ self: Mind the sheep.
 ## talk scarecrow
 ? scarecrow_done
 : The scarecrow has your hat on. You don't own a hat. It suits him, though.
-? act>=16
+? act>=16 act<20
 : The only one in Harrowdown who looks the same as ever.
 ?
 : Four scarecrows, four fields. This one has a slate round its neck: "We all look at what we are afraid of."
@@ -543,15 +609,23 @@ again
 : Below that, smaller: "I am not afraid of the crow. I just never mention it."
 
 ## talk linnet_chair
-? act>=16
+? act>=20
+: Miss Linnet's chair. There is a dent in the cushion, just the size of Posy.
+? act>=16 act<20
 : A chair with a cushion on it. The cushion is still plump.
 ? given:specs
 : Miss Linnet's chair. A page lies on the cushion: *nine out of ten.*
 ?
 : An empty chair with a cushion on it. Somebody plumps it up every morning.
 
+## talk linnet_flowers
+?
+: White flowers in a jar. Nobody saw who left them. The little ones say they did, and that he knocked first.
+
 ## talk ham_nail
-? act>=16
+? act>=20 given:collar
+: A hat, a coat, a lantern. The low nail is empty again. There is a small brown hair on it.
+? act>=16 act<20
 : A row of nails by the door, and everything on them is grey.
 ? given:collar
 : A hat, a coat, a lantern. On the low nail, a little collar: *Biscuit.*
@@ -559,7 +633,9 @@ again
 : A row of nails by the door: a hat, a coat, a lantern. The lowest nail is empty. It has been polished.
 
 ## talk door_harrow
-? act>=16
+? act>=20
+: Inside, somebody is telling a story, very loudly, and two people are telling it back.
+? act>=16 act<20
 : A note on the door, as grey as the door.
 ? act>=14
 : *In the far field, ALL of us, making a noise.*
@@ -569,6 +645,8 @@ again
 : *In the far field. If the goose stands on you, stand still.*
 
 ## talk sign_pasture
+? act>=20
+: *Sheep: eight. Dogs: one. If you count ten, that's Wenna, asleep.*
 ? wool act<9
 : *Sheep: eight. Burrs: none. Thank you.*
 ?

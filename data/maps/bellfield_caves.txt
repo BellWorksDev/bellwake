@@ -3,7 +3,7 @@
 //   c2  three stones, one of them shut in behind rock: a Toll goes through walls, but reaches under 5 cells: two or three Tolls, one after another, before the first goes dark
 //   c3  a hole too small for Nell: Cob goes through and pulls the lever; burrbacks on the way
 //   c4  the four stones of the hill, small, and the fifth: she plays the whole tune. Shard 2
-@map bellfield_caves unit=20x12 theme=cave music=cave amb=drip title="The Humming Hill" grey="act>=16"
+@map bellfield_caves unit=20x12 theme=cave music=cave amb=drip title="The Humming Hill" grey="act>=16 act<20"
 
 @room c1 at=0,0
 ####################
