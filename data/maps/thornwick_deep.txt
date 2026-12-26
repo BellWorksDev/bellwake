@@ -4,7 +4,7 @@
 //   seen early   the shelf over the pit (39,6, Bellows), the cracked hill (9,24, Burstfish), the gate to the Marsh (31,33)
 //   any time     Cob's hole in the hollow logs (thistle ribbon), the split trunk between hill and bog (18,27), the way home
 //   comes back   act 10 songsteel from the hill, act 16 the Vigil of the Rope down the well at the heart (9,7)
-@map thornwick_deep unit=20x12 theme=wood music=thornwick title="Thornwick Deep" grey="!rootbell_done | act>=10 act<=13 | act>=16"
+@map thornwick_deep unit=20x12 theme=wood music=thornwick title="Thornwick Deep" grey="!rootbell_done | act>=10 act<=13 | act>=16 act<20"
 @room deep at=0,0 size=3x3
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -52,43 +52,43 @@
 + 54,19 mark deep_in
 + 37,18 mark deep_fork
 + 55,18 zone deep_enter size=1x4 if="!deep_seen !rootbell_done"
-+ 55,18 zone deep_enter_green size=1x4 if="!deep_seen rootbell_done act<10 | !deep_seen act>=14 act<16"
-+ 55,18 zone deep_enter_late size=1x4 if="act>=10 act<=13 | act>=16"
-+ 34,21 zone deep_low size=7x1 if="deep_seen act<10 | deep_seen act>=14 act<16"
++ 55,18 zone deep_enter_green size=1x4 if="!deep_seen rootbell_done act<10 | !deep_seen act>=14 act<16 | !deep_seen act>=20"
++ 55,18 zone deep_enter_late size=1x4 if="act>=10 act<=13 | act>=16 act<20"
++ 34,21 zone deep_low size=7x1 if="deep_seen act<10 | deep_seen act>=14 act<16 | deep_seen act>=20"
 + 34,21 zone deep_low_late size=7x1 if="act>=10 act<=13"
 // THE MUSHROOMS. In the greys they stand still and silent, only their shape still tells the way
-+ 37,15 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 37,15 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 34,16 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 34,16 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 32,14 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 32,14 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 34,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 34,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 25,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 25,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 24,7 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 24,7 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 20,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 20,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 18,12 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 18,12 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 11,11 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 11,11 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 17,9 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 17,9 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 36,20 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 36,20 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 39,21 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 39,21 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 26,12 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 26,12 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 29,13 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 29,13 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 15,16 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 15,16 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 20,17 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 20,17 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 37,15 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 37,15 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 34,16 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 34,16 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 32,14 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 32,14 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 34,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 34,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 25,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 25,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 24,7 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 24,7 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 20,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 20,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 18,12 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 18,12 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 11,11 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 11,11 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 17,9 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 17,9 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 36,20 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 36,20 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 39,21 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 39,21 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 26,12 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 26,12 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 29,13 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 29,13 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 15,16 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 15,16 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 20,17 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 20,17 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
 + 37,15 sign singcap_high look=none
 + 34,16 sign singcap_high look=none
 + 25,10 sign singcap_high look=none
@@ -116,8 +116,8 @@
 + 33,10 prop snare anim=set solid=0 if="!rootbell_done"
 + 22,12 prop snare anim=set solid=0 if="!rootbell_done"
 + 6,15 prop snare anim=set solid=0 if="!rootbell_done"
-+ 53,14 prop snare anim=sprung solid=0 if="rootbell_done"
-+ 56,16 prop snare anim=sprung solid=0 if="rootbell_done"
++ 53,14 prop snare anim=sprung solid=0 if="rootbell_done act<20"
++ 56,16 prop snare anim=sprung solid=0 if="rootbell_done act<20"
 // THE HOLLOW LOGS: Cob goes through to the lever, the gate lets Nell to the thistle ribbon
 + 53,4 crabhole id=deep_a to=deep_b look=hollow_log
 + 56,3 crabhole id=deep_b to=deep_a look=hollow_log:left
@@ -129,18 +129,18 @@
 + 39,6 chest brass:100 id=deep_shelf
 + 41,5 pot drop=brass:5
 // THE HEART: a ring of high ones round a dry well, the way down to the Vigil of the Rope
-+ 5,6 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 5,6 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 7,4 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 7,4 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 11,4 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 11,4 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 13,6 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 13,6 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 13,8 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 13,8 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
-+ 5,8 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
-+ 5,8 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 5,6 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 5,6 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 7,4 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 7,4 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 11,4 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 11,4 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 13,6 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 13,6 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 13,8 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 13,8 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
++ 5,8 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16 | act>=20"
++ 5,8 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16 act<20"
 + 9,6 prop well solid=20x10
 + 9,6 sign rope_well look=none
 + 8,3 bush
@@ -164,12 +164,12 @@
 + 4,16 prop tree anim=grey if="act>=9 act<10"
 + 38,31 prop tree anim=grey if="act>=9 act<10"
 // green days
-+ 51,16 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 44,16 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 12,10 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 8,26 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 45,28 prop flowers anim=pink solid=0 if="rootbell_done act<16"
-+ 48,16 prop bird_wren anim=hop solid=0 if="rootbell_done act<10 | act>=14 act<16"
++ 51,16 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 44,16 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 12,10 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 8,26 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 45,28 prop flowers anim=pink solid=0 if="rootbell_done act<16 | act>=20"
++ 48,16 prop bird_wren anim=hop solid=0 if="rootbell_done act<10 | act>=14 act<16 | act>=20"
 // bushes and pots
 + 39,16 bush drop=brass:1
 + 13,28 bush drop=brass:1
@@ -186,3 +186,8 @@
 + 33,24 foe snarefern if="act<16"
 + 22,25 foe snarefern if="act<16"
 + 43,29 foe burrback if="act<16"
+// AFTER THE ENDING: no snares at the camp any more, a tall mushroom has come up there and sings, a frog lives beside the hat in the bog
++ 56,15 prop singcap_high anim=sing solid=8x6 if="act>=20"
++ 53,14 prop flowers anim=pink solid=0 if="act>=20"
++ 34,29 prop frog anim=sit solid=0 if="act>=20"
++ 33,8 prop bird_wren anim=sing solid=0 if="act>=20"

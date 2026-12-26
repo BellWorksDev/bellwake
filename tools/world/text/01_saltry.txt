@@ -320,7 +320,11 @@ self: Road's shut after dark. Osk's orders, and Maud's, and mine if anybody asks
 : Skipper Anwen is looking at the horizon as if it owes her money.
 ? act=14
 self happy: Tomorrow I sail for the mainland. Tonight I couldn't find my own feet.
-? act>=16
+? act>=20
+self happy: The mainland's still there! They'd wondered about us. I brought a letter back, and a chicken.
+again
+self: The new hen gets seasick. The old ones stand round her and give advice.
+? act>=16 act<20
 self: Lantern's lit on the Cape. Whoever's up there, they're still up.
 ? act>=9
 self: I've worked it out. He never came by boat. He'd been on my own bench since teatime, *listening*.
@@ -345,7 +349,7 @@ self: Mum says whisper. So I'm whispering. ~Is he coming back?~
 self: Step on the planks that go *bonk*. Not the ones that go *crack*.
 
 ## talk poster_saltry
-? act>=16
+? act>=16 act<20
 : "Thank you for your quiet." The ink is still wet.
 ? act>=3
 : A poster, in beautiful handwriting: *Please keep quiet. People are resting.* It is signed *A. V.*

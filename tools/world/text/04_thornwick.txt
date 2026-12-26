@@ -433,7 +433,9 @@ nell: It's only a bog. You're a crab.
 cob: I am a *harbour* crab.
 
 ## talk singcap_high
-? act>=10 act<=13 | act>=16
+? act>=20
+: A tall, slim mushroom. It has *three* notes now. The third one is a little sharp, and it takes its time over it.
+? act>=10 act<=13 | act>=16 act<20
 : A tall, slim mushroom, grey to the gills. It stands with its cap up, as if waiting for its note.
 ? rootbell_done
 : A tall, slim mushroom. It sings a high note, and then, after some thought, a second one.
@@ -441,13 +443,18 @@ cob: I am a *harbour* crab.
 : A tall, slim mushroom. It is singing, thin and *high*, like a finger on the rim of a glass.
 
 ## talk singcap_low
-? act>=10 act<=13 | act>=16
+? act>=20
+: A squat, broad mushroom. It hums *low*, and the tall ones wait for it before they begin.
+? act>=10 act<=13 | act>=16 act<20
 : A squat, broad mushroom, grey all through. Around its foot the moss is still wet.
 ?
 : A squat, broad mushroom. It hums so *low* that you feel it in your knees. The moss around it is wet.
 
 ## talk chalk_deep
-? act>=16
+? act>=20
+: Chalk on the bark, low down: "THIS WAY TO THE GOOD MUSHROOMS." The line about Tam is rubbed out.
+: Now it says "TAM COMES TOO." And below that, in a neat hand: "Somebody has to carry the basket."
+? act>=16 act<20
 : Chalk on the bark, low down: "THIS WAY TO THE GOOD MUSHROOMS." The arrow has kept its nerve.
 ? wren_grey act<14
 : Chalk on the bark, low down: "THIS WAY TO THE GOOD MUSHROOMS." You check that the rain has not got at it.
@@ -456,6 +463,11 @@ cob: I am a *harbour* crab.
 : Below it, smaller: "TAM DOES NOT KNOW I COME HERE." And below that, in a neat hand: "Yes I do."
 
 ## talk camp_deep
+? act>=20
+: A trapper's fire, cold and swept. One stump has WREN cut into it. Now the other one has TAM.
+: A tall mushroom has come up behind them. Somebody has put a ring of small stones round it.
+again
+: The ash is still raked in straight lines. Some things are not going to change.
 ? act>=16 act<20
 : A trapper's fire, cold and swept. The kettle hangs over it with the lid on, ready for whoever gets back.
 ? rootbell_done
@@ -467,6 +479,8 @@ again
 : The ash is raked in straight lines. Nobody is going to say this camp was left untidy.
 
 ## talk sign_deep
+? act>=20
+: "SNARES" is crossed out. Under it: "MUSHROOMS. Take the tall ones. Leave some. T."
 ? rootbell_done
 : "SNARES." Under it, newer: "Taken up. Mind the bog instead. T."
 ?
@@ -488,7 +502,10 @@ again
 cob: I notice that you are looking at the hole. And now you are looking at me.
 
 ## talk rope_well
-? act>=16
+? act>=20
+: A dry well inside the ring. The bell rope hangs straight down and does not move.
+: When the mushrooms reach the high note, it hums along with them, very softly.
+? act>=16 act<20
 : A dry well inside the ring. The bell rope goes down into the dark, and it is swinging a little.
 nell: Something's down there. We'd want a light.
 ?
@@ -499,7 +516,10 @@ again
 : You give the rope a pull. It is tied to something. Whatever it is, it does not pull back.
 
 ## talk bog_hat
-? act>=16
+? act>=20
+: A tall black hat, sunk to the brim in the mud. The list in the band still says: "Persons in wood: 0."
+: There is a frog next to it. It looks at you as if it had been waiting to be counted.
+? act>=16 act<20
 : A tall black hat, sunk to the brim. It is the only thing out here that looks as it did before.
 ?
 : A tall black hat, sunk to the brim in the mud. There is a list in the band: "Persons in wood: 0."

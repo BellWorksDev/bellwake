@@ -29,7 +29,10 @@ func play() -> void:
 			ok(w.room == r, "room %s stays" % r.name)
 		return
 	await shot(a[0])
-	if with != "": await meet(with, a[0].trim_suffix(".png"))
+	var i := 0
+	for k in with.split(",", false):      # talk=NAME,NAME: the same one again
+		await meet(k, a[0].trim_suffix(".png") + ("" if i == 0 else "_again"))
+		i += 1
 
 func meet(k: String, pic: String) -> void:
 	var who: Actor = null
