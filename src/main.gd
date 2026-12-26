@@ -13,6 +13,7 @@ var ui := CanvasLayer.new()
 var hud: Hud
 var talk: Talk
 var defeat: Defeat
+var pack: Pack
 var plan: MapView
 var post: ShaderMaterial
 var world: World
@@ -59,6 +60,8 @@ func _ready() -> void:
 	ui.add_child(defeat)
 	plan = MapView.new(self)
 	ui.add_child(plan)
+	pack = Pack.new(self)
+	ui.add_child(pack)
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
