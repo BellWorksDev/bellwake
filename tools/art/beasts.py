@@ -1423,7 +1423,187 @@ def b_ringer():
     sheet('ringer', A, 64, 120)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+# ------------------------------------------------------------------ the Keeper of the lamp
+KEEPER = {'1': '#88b0bc', '2': '#507890', '3': '#38486c', '4': '#262448', 'y': '#f8d078', 'g': '#c08838', 'h': '#744038', 'w': '#ece0c4', 'x': '#ac9890', 'r': '#8c4050', 'a': '#fcfce8', 'b': '#f8e078', 'c': '#e09830', 'k': '#181226'}
+KLINE = {'1': '4', '2': '4', '3': 'k', '4': 'k', 'y': 'h', 'g': 'h', 'h': 'k', 'w': '4', 'x': '4', 'r': 'k', 'a': 'c', 'b': 'c', 'c': 'h'}
+K_FIST = ['..kkkkk..', '.kwwwwxk.', 'kwwwwwxxk', 'kwwkwxkxk', 'kwxkwxkxk', 'kxxkxxkxk', '.kkkkkkk.']
+K_OPEN = ['..kkkkk..', '.kwwwxxk.', 'kwwwwwxk.', 'kwwwwwxxk', 'kwwwwxkxk', 'kwkwxkkk.', 'kwkwxk...', 'kxkxxk...', '.k.kk....']
+
+
+def k_glove(p, x, y, s, form):
+    """form: fist, open (fingers down), up; s = -1 left, 1 right in the picture; lit from the left on both"""
+    q = K_FIST if form == 'fist' else K_OPEN
+    if form == 'up': q = q[::-1]
+    if s > 0: q = [''.join(m[::-1] if m[0] not in 'k.' else m for m in re.findall(r'[^k.]+|[k.]+', r[::-1])) for r in q]
+    p.rows(round(x) - 4, round(y) - (3 if form == 'fist' else 4), q)
+
+
+def k_arm(p, a, h, s, form, bend=1.):
+    """sleeve from the shoulder a to the hand h, wide at the cuff, with a brass edge"""
+    d = math.dist(a, h); g = max(0, 24 - d) * .42 * bend; e = ((a[0] + h[0]) / 2 + s * g, (a[1] + h[1]) / 2 + (3 if h[1] < a[1] + 14 else 0)); l = math.dist(e, h) or 1; u, v = (h[0] - e[0]) / l, (h[1] - e[1]) / l
+    w = (h[0] - u * 3.6, h[1] - v * 3.6); z = (a, e, w); O = lambda i, j: P(*[(x + i, y + j) for x, y in z])
+    p.stroke('4', P(*z), 9.6, 13.4, mid=11.4); m = p.stroke('2', P(*z), 7.6, 11.4, mid=9.4); p.stroke('3', O(2, 2.2), 3.6, 5.6, m, mid=4.6); p.stroke('1', O(-1.8, -2), 2, 2.4, m, mid=2.4)
+    p.stroke('4', P((e[0] + s * 1, e[1] + 3), (e[0] - s * 1.4, e[1] - .6)), 1.5, .8, m)
+    c = lambda i, j: (w[0] + u * i - v * j, w[1] + v * i + u * j)
+    q = p.stroke('g', P(c(-1.2, -5.8), c(-.4, 0), c(-1.2, 5.8)), 2.8, None); p.stroke('y', P(c(-1.6, -5.4 if -v < 0 else 5.4), c(-.9, 0)), 1.4, None, q)
+    k_glove(p, *h, s, form)
+
+
+def k_pole(p, h, a):
+    """his long pole with the snuffer that hangs from the hook"""
+    ux, uy = sin(a), -math.cos(a); T = lambda i, j=0: (h[0] + ux * i - uy * j, h[1] + uy * i + ux * j)
+    p.stroke('k', P(T(-24), T(36)), 4.6); p.stroke('h', P(T(-23.6), T(36)), 2.6); p.stroke('g', P(T(-23.4, -.6), T(36, -.6)), 1.3)
+    p.stroke('k', P(T(-26), T(-20)), 5); p.stroke('g', P(T(-25.4), T(-21)), 3); p.stroke('k', P(T(28), T(32)), 5.4); p.stroke('y', P(T(29), T(31)), 3.4)
+    p.stroke('k', P(T(33), T(39, .4), T(42, 4), T(39.6, 8), T(35.6, 8)), 4, 3.4); p.stroke('g', P(T(34), T(39, .4), T(42, 4), T(39.6, 8), T(36.4, 8)), 2.2, 1.6); p.stroke('y', P(T(38, .2), T(41, 2.6)), 1.2)
+    x, y = T(36, 8.4); p.rows(round(x) - 4, round(y) - 1, ['...kkk...', '...kyk...', '..kyghk..', '..kyghk..', '.kyyghhk.', '.kygghhk.', 'kyygghhhk', 'kkkkkkkkk'])
+
+
+def k_lantern(p, x, y, q, v='d', glow=2, shut=0, crack=0):
+    """the lantern he has for a head; x,y = the middle of its foot, q = tilt"""
+    c, s = math.cos(q), sin(q); p.tf = lambda i, j: (x + i * c - j * s, y + i * s + j * c)
+    p.fill('k', P((-11, 1), (-12.4, -4), (-13, -19), (-15, -20), (-13, -24), (13, -24), (15, -20), (13, -19), (12.4, -4), (11, 1), (0, 4)))
+    # the glass is wider at the top; the light in it is a flame and not a lamp
+    m = p.fill(('4', 'c', 'c', 'b')[glow], P((-8.4, -2, 1), (-10.4, -17.6, 1), (10.4, -17.6, 1), (8.4, -2, 1)))
+    if glow:
+        r = (0, .62, .92, 1.06)[glow]; F = lambda *z: P(*[(i * r, -8.6 + (j + 8.6) * r, *k) for i, j, *k in z])
+        if glow == 1: p.fill('h', P((-12, -20), (12, -20), (12, 0), (-12, 0)), m); p.fill('c', F((-7, -8), (0, -18), (7, -8), (0, 0)), m)
+        p.fill('b' if glow < 3 else 'a', F((-6, -6.4), (-4.6, -11), (-1.6, -13), (.6, -17.4, 1), (3, -13), (5.6, -10), (6, -6), (3, -2.4), (-3, -2.4)), m); p.fill('a', F((-3.2, -5.8), (-2, -9), (.4, -12.6, 1), (3, -8.6), (3, -5.4), (0, -3.4)), m)
+    else: p.stroke('3', P((-7, -15), (-6, -6)), 1.6, 1, m); p.stroke('2', P((-3, -15), (-5, -9)), 1, None, m); p.rows(-1, -5, ['kk', 'hh'])
+    if shut:
+        n = 15.6 * shut; z = p.fill('g', P((-10.8, -17.8, 1), (10.8, -17.8, 1), (10.4 - n * .12, -17.8 + n, 1), (-10.4 + n * .12, -17.8 + n, 1)), m); i = 0
+        while i < n: p.stroke('y', P((-10, -17.2 + i), (1, -17.2 + i)), 1, None, z); p.stroke('h', P((-10.6, -15.4 + i), (10.6, -15.4 + i)), 1.2, None, z); i += 3.4
+        p.fill('h', P((6.4, -19, 1), (12, -19, 1), (12, 0, 1), (6, 0, 1)), z, on='yg')
+    for a in ((-9, 9) if v != 'u' else (-9, 0, 9)): p.stroke('k', P((a * .92, -1.6), (a * 1.13, -18)), 3.2, None, on='kabch4gy32'); p.stroke('g' if a < 5 else 'h', P((a * .92, -1.8), (a * 1.13, -18)), 1.5)
+    if v == 'u' and not shut: p.fill('k', P((-3.6, -13, 1), (3.6, -13, 1), (3.6, -6, 1), (-3.6, -6, 1))); p.fill('g', P((-2.6, -12, 1), (2.6, -12, 1), (2.6, -7, 1), (-2.6, -7, 1))); p.rows(-1, -11, ['yh', 'kk'])
+    # foot
+    b = p.fill('g', P((-10.6, -2.6), (0, -1.4), (10.6, -2.6), (10, 1), (6, 2.8), (0, 3.4), (-6, 2.8), (-10, 1))); p.fill('h', P((4, -3), (12, -4), (12, 5), (-3, 5), (3, 2)), b); p.stroke('y', P((-9.8, -1.4), (-4, -.2), (2, 0)), 1.4, None, b)
+    # roof in three steps, vents under the top one, a ring to carry it by
+    p.stroke('k', P((-3, -31), (-3.6, -35), (0, -37.4), (3.6, -35), (3, -31)), 3.6); p.stroke('g', P((-3, -31), (-3.4, -34.8), (0, -36.8), (3.4, -34.8), (3, -31)), 1.6); p.stroke('y', P((-3.2, -33), (-2.4, -36), (0, -36.8)), 1.3)
+    p.fill('k', P((-14.4, -17.6), (-13, -21.6), (-8, -24), (-6.4, -29), (0, -32.6), (6.4, -29), (8, -24), (13, -21.6), (14.4, -17.6), (0, -15)))
+    b = p.fill('g', P((-13.4, -18), (-12, -20.8), (-6, -23), (6, -23), (12, -20.8), (13.4, -18), (0, -16))); p.fill('h', P((3, -24), (14, -24), (15, -15), (-2, -15), (4, -18)), b); p.stroke('y', P((-12.2, -19), (-9, -21), (-3, -21.8)), 1.8, 1, b); p.stroke('k', P((-12.6, -17.2), (0, -15.4), (12.6, -17.2)), .8, None, b)
+    b = p.fill('g', P((-7, -22.4), (-6, -27.6), (-3, -30.4), (0, -31.6), (3, -30.4), (6, -27.6), (7, -22.4), (0, -21.4))); p.fill('h', P((1.6, -32), (8, -30), (8, -20), (0, -20), (2.6, -25)), b); p.stroke('y', P((-5, -25.6), (-4, -28.4), (-1, -30.4)), 1.7, 1, b)
+    for a in (-4, 0, 4): p.stroke('b' if glow > 2 else 'c' if glow == 2 else 'k', P((a, -25.4), (a * 1.1, -23)), 1.7)
+    if crack: p.stroke('k', P((3, -17, 1), (0, -12.6, 1), (4, -9.4, 1), (.6, -5.4, 1), (2.6, -2.4, 1)), 1.4); p.stroke('k', P((0, -12.6, 1), (-5, -10, 1), (-6, -6, 1)), 1.1); p.stroke('k', P((4, -9.4), (7.6, -8)), 1)
+    p.tf = None
+
+
+def lampkeeper(t=0, v='d', L=(-13, 22), R=(17, 12), pole=.06, dx=0, dy=0, lean=0, sway=0, glow=2, shut=0, head=(0, 0, 0), crack=0, sink=0, over=0, flare=0):
+    """a lamplighter's long coat with a great lantern where the head should be; nobody is in it. v: d u r. L, R: hands from the neck, pole: its angle in
+    the right hand (0 upright, clockwise; None = gone). glow 0 out .. 3 blazing, shut 0..1 shutters, sink 0..1 the coat goes down, over: hands before the glass."""
+    X, Y = 72, 104; p = Pic(144, 120, KEEPER, KLINE); nx, ny = X + dx + lean, Y - 45 + dy + S(t) * 1.4 + sink * 26; side = v == 'r'; hl, hr = (nx + L[0], ny + L[1]), (nx + R[0], ny + R[1])
+    lit = glow > 1 and shut < 1; H = Y - 1 + dy * .4 - ny
+    if flare:
+        for k in range(12):
+            a = k * pi / 6 + .26; f = flare * (1 if k % 2 else .55); u, w = sin(a), -math.cos(a); C = (nx + head[0], ny - 15 + head[1]); e = max(2, C[1] + w * (22 + f)); p.stroke('b', P((C[0] + u * 18, C[1] + w * 22), (C[0] + u * (18 + f), e)), 3.6 if k % 2 else 2.8, 1.2)
+    if sink > .3:
+        k_heap(p, nx, ny, Y, sink); c = min(ny, Y - 19)
+        for s, h in ((-1, hl), (1, hr)): k_arm(p, (nx + s * 9, min(c + 9, Y - 9)), (h[0] + s * 5, min(h[1], Y - 4)), s, 'open')
+        p.tf = lambda x, y: (nx + x, c + y * .84); k_cape(p, v, lit); p.tf = None
+    else:
+        # body space: 0,0 = neck, 44 = floor; the hem trails behind the way he moves
+        B = lambda x, y: (nx + x - (lean * .8 + sway * 4.4) * max(0, y / 44) ** 1.6, ny + y * H / 44); W = [S(t + i * 1.2) * 1.1 for i in range(4)]
+        if v == 'u' and pole is not None: k_pole(p, hr, pole)
+        if v == 'u':
+            for s, h in ((-1, hl), (1, hr)): k_arm(p, (nx + s * 11, ny + 8), h, s, 'fist' if s > 0 and pole is not None else 'up' if h[1] < ny + 5 else 'open')
+        if side: k_arm(p, (nx + 3, ny + 8), hl, -1, 'up' if hl[1] < ny + 5 else 'open', .4)
+        p.tf = B; (k_coat_r if side else k_coat)(p, v, W, lit)
+        if not side and v == 'd' and not over:
+            p.tf = None
+            if pole is not None: k_pole(p, hr, pole)
+            for s, h in ((-1, hl), (1, hr)): k_arm(p, (nx + s * 11, ny + 8), h, s, 'fist' if s > 0 and pole is not None else 'up' if h[1] < ny + 5 else 'open')
+        if side:
+            p.tf = None
+            if pole is not None: k_pole(p, hr, pole)
+            k_arm(p, (nx - 1, ny + 9), hr, 1, 'fist' if pole is not None else 'open', -.5)
+        p.tf = B; k_cape(p, v, lit); p.tf = None
+    k_lantern(p, nx + head[0], ny - 2 + head[1], head[2] + lean * .02, v, glow, shut, crack)
+    if over:
+        for s, h in ((-1, hl), (1, hr)): k_arm(p, (nx + s * 12, ny + 9), h, s, 'up')
+    return p
+
+
+def k_coat(p, v, W, lit):
+    """the coat from the front or the back, down to the torn tails"""
+    p.fill('4', P((-13, 30), (13, 30), (14, 41), (6, 42.6), (0, 41.6), (-6, 42.6), (-14, 41)))
+    if v == 'd': p.fill('r', P((-6, 28), (6, 28), (9, 41), (4, 41.4), (0, 34), (-4, 41.4), (-9, 41)))
+    for s in (-1, 1):
+        b, c, d, e = W if s < 0 else W[::-1]; q = 2.2 if v == 'd' else 0
+        m = p.fill('2', P((s * -.4, 6, 1), (s * 11, 6), (s * 11.4, 16), (s * 10.6, 25), (s * 14.6, 33), (s * 20 + b, 42.6, 1), (s * 15.6 + b, 41), (s * 13.4 + c, 44.4, 1), (s * 9.4 + c, 41.4), (s * (5 + q) + d, 44.6, 1), (s * (1 + q) + d, 40, 1), (s * (.4 + q * .6), 34), (s * -.4, 27, 1)))
+        if s < 0:
+            p.stroke('1', P((-9, 26), (-12.4, 34), (-17 + b, 41)), 1.4, 3, m); p.stroke('1', P((-9.4, 9), (-9.6, 16), (-8.4, 23)), 2, 1.4, m); p.stroke('3', P((-6, 27), (-8.4, 35), (-11.6 + c, 43)), 1.2, 3.4, m); p.stroke('3', P((-2, 28), (-3.4, 36), (-4.4 + d, 43)), 1, 2.2, m)
+        else:
+            p.fill('3', P((5, 5), (13, 5), (13, 25), (17, 33), (24, 45), (12, 46), (9, 35), (5.4, 26), (7, 16)), m); p.stroke('4', P((8.4, 26), (12, 35), (15 + b, 43)), 1, 3, m); p.stroke('4', P((3.6, 27), (5.4, 35), (8 + c, 43)), 1, 2.4, m)
+        p.stroke('4', P((s * 3.4, 26), (s * 9, 26.4), (s * 12, 28)), 1.6, 1, m)
+    if v == 'd':
+        p.stroke('4', P((.4, 6), (.4, 28)), 1.7); p.stroke('g', P((-2.8, 30), (-4 + W[2], 41)), 1.2)
+        for y in (18, 22): p.rows(-5, y, ['yg', 'gh']); p.rows(3, y, ['yg', 'hh'])
+    else: p.stroke('4', P((0, 20), (.2, 30), (W[2] * .6, 43)), 1.4, 2.8); p.stroke('1', P((-2, 30), (-2.6, 39)), 1, 1.6)
+    b = p.stroke('h', P((-11, 25.4), (0, 27.2), (11, 25.4)), 3.8, None); p.stroke('g', P((-11, 24.8), (0, 26.6), (6, 26)), 1.8, None, b); p.stroke('k', P((-11, 27.6), (0, 29.4), (11, 27.6)), 1.1, None)
+    if v == 'd': p.rows(-3, 24, ['kkkkkk', 'kyyggk', 'kykkhk', 'kyghhk', 'kkkkkk']); p.rows(-11 + W[1] * .5, 28, ['.kyk...', 'kykhk..', '.kykkk.', '.kgkyhk', '.kgkghk', '.kghkgk', '..kkkhk', '.....k.'])
+    else: p.rows(-5, 23, ['yg', 'hk']); p.rows(4, 23, ['yg', 'hk'])
+
+
+def k_coat_r(p, v, W, lit):
+    """the coat from the side, he looks to the right: the front edge falls straight, the tails stream out behind"""
+    a, b, c, d = W
+    p.fill('4', P((-8, 28), (9, 28), (11, 41), (2, 42.6), (-9, 41))); p.fill('r', P((3, 29), (8, 28), (11.6, 41), (6, 41.6)))
+    m = p.fill('2', P((-6, 5), (6, 5), (8.4, 14), (8, 25), (9.4, 33), (10.4 + d, 43.6, 1), (6 + d, 41), (3 + c, 44.4, 1), (-1.6 + c, 41), (-5.4 + b, 44.2, 1), (-9.4 + b, 40.4), (-16 + a, 42.4, 1), (-12.6, 33), (-8.4, 25), (-9, 14)))
+    p.fill('3', P((3, 5), (10, 5), (10, 25), (12, 45), (6, 45), (4, 34), (2, 26), (4.6, 16)), m); p.stroke('1', P((-7, 9), (-7.2, 16), (-6, 23)), 2, 1.4, m); p.stroke('1', P((-6.6, 27), (-9.4, 34), (-13 + a, 41)), 1.4, 2.8, m)
+    p.stroke('3', P((-3, 27), (-5.4, 35), (-8 + b, 43)), 1.2, 3, m); p.stroke('4', P((1, 27), (.6, 35), (0 + c, 43)), 1, 2.4, m); p.stroke('1', P((-.8, 29), (-2.6, 38)), 1, 1.6, m); p.stroke('4', P((-7, 26.6), (7, 26.6)), 1.4, None, m)
+    p.stroke('g', P((8, 28), (8.8, 34), (9.4 + d, 41)), 1.1, None, m); p.rows(5, 18, ['yg', 'hh']); p.rows(5, 22, ['yg', 'hh'])
+    b = p.stroke('h', P((-8, 25.2), (0, 26.6), (8, 25.2)), 3.8, None); p.stroke('g', P((-8, 24.6), (0, 26), (4, 25.6)), 1.8, None, b); p.stroke('k', P((-8, 27.4), (0, 28.8), (8, 27.4)), 1.1, None); p.rows(4, 23, ['kkkk', 'kygk', 'kykk', 'kghk', 'kkkk'])
+    p.rows(-6 + W[1] * .5, 28, ['.kyk...', 'kykhk..', '.kykkk.', '.kgkyhk', '.kgkghk', '.kghkgk', '..kkkhk', '.....k.'])
+
+
+def k_heap(p, nx, ny, Y, k):
+    """the empty coat folds up on the floor; k .45 half down ... 1 flat"""
+    w = 15 + k * 10; t = min(ny + 9, Y - 13); q = lambda *a: P(*[(nx + x * w, t + (Y - t) * y, *c) for x, y, *c in a])
+    m = p.fill('2', q((-.44, 0), (.44, 0), (.66, .36), (1, .72), (1.24, .9), (1.2, 1.04, 1), (.84, .96), (.6, 1.1, 1), (.26, 1), (-.02, 1.12, 1), (-.32, 1), (-.62, 1.1, 1), (-.86, .97), (-1.22, 1.05, 1), (-1.2, .88), (-.98, .7), (-.66, .36)))
+    p.fill('3', q((.2, -.1), (1.4, .2), (1.5, 1.2), (.5, 1.2), (.46, .7), (.2, .4)), m)
+    for a, b, c, u in ((-.3, -.5, '3', 3), (-.02, -.06, '3', 2.6), (.3, .56, '4', 3.4), (.5, .95, '4', 2.6)): p.stroke(c, q((a, .1), ((a + b) / 2, .6), (b, 1.1)), 1, u, m)
+    for a, b in ((-.5, -.9), (-.16, -.3), (.12, .22)): p.stroke('1', q((a, .2), ((a + b) / 2 - .04, .6), (b, .98)), 1.4, 2.4, m)
+    z = p.stroke('4', q((-.94, .74), (-.5, .62), (0, .74), (.5, .6), (.94, .74)), 1.4, None, m)
+    b = p.stroke('h', q((-.7, .5), (-.3, .56), (.1, .5), (.62, .56)), 3.4, None, m); p.stroke('g', q((-.7, .47), (-.3, .52), (.1, .46)), 1.5, None, b)
+    p.rows(round(nx - w * .8), Y - 6, ['.kyk...', 'kykhk..', '.kykkkk', '.kgkyhk', '.kghkgk', '..kk.k.'])
+
+
+def k_cape(p, v, lit):
+    """two short capes over the shoulders and the brass ring the lantern stands in"""
+    f = .74 if v == 'r' else 1; Q = lambda *a: P(*[(x * f, y, *c) for x, y, *c in a])
+    p.fill('k', Q((-6, -1), (-14, 3), (-19, 11), (-19.4, 17), (-9, 19.6), (0, 20.8), (9, 19.6), (19.4, 17), (19, 11), (14, 3), (6, -1)))
+    m = p.fill('2', Q((-6, 0), (-13.4, 4), (-18, 11), (-18.6, 16.4, 1), (-13, 16.6), (-8.6, 19, 1), (-4, 18), (0, 20, 1), (4, 18), (8.6, 19, 1), (13, 16.6), (18.6, 16.4, 1), (18, 11), (13.4, 4), (6, 0)))
+    p.fill('3', Q((3, 8), (20, 4), (21, 20), (5, 21), (7, 14)), m); p.stroke('1', Q((-16.6, 14), (-15, 8), (-11, 5)), 2.6, 1.4, m)
+    for x in (-9, 0, 9): p.stroke('4', Q((x * .8, 9), (x, 19)), 1, 1.8, m)
+    p.stroke('g', Q((-18.4, 15.8), (-13, 16), (-8.6, 18.2), (-4, 17.2), (0, 19.2), (4, 17.2), (8.6, 18.2)), 1.1, None, m); p.stroke('h', Q((8.6, 18.2), (13, 16), (18.4, 15.8)), 1.1, None, m)
+    p.fill('k', Q((-6, -1), (-12, 3), (-14.6, 10), (-7, 12.6), (0, 13.6), (7, 12.6), (14.6, 10), (12, 3), (6, -1)))
+    m = p.fill('2', Q((-6, 0), (-11, 3), (-13.6, 9.4, 1), (-9, 9.8), (-6, 12, 1), (0, 11.4), (6, 12, 1), (9, 9.8), (13.6, 9.4, 1), (11, 3), (6, 0)))
+    p.fill('3', Q((3, 4), (14, 1), (16, 14), (3, 14), (6, 9)), m); p.stroke('1', Q((-12, 7.6), (-9.6, 3.6), (-5, 2.4)), 2.8, 1.6, m); p.stroke('4', Q((-5, 5), (-6, 12)), 1, 1.6, m); p.stroke('4', Q((5, 5), (6, 12)), 1, 1.6, m)
+    if lit: p.stroke('c', Q((-10.4, 3.6), (-7, 2.4), (0, 4), (7, 2.4), (10.4, 3.6)), 1.6, None, m); p.stroke('b', Q((-9, 2.8), (-5, 2.4)), 1.2, None, m)
+    b = p.fill('g', Q((-8, -1), (0, .6), (8, -1), (8.4, 1.4), (0, 4), (-8.4, 1.4))); p.stroke('y', Q((-7.6, .4), (-3, 1.8), (1, 2)), 1.2, None, b); p.fill('h', Q((4, -1), (9, -2), (9, 4), (1, 5)), b)
+
+
+def b_lamp_keeper():
+    """the boss of the Vigil of the Lamp"""
+    from bosses import faint
+    g = lambda *a, **k: lampkeeper(*a, **k).tidy().edge('k').out(); T = range(4); A = {}
+    R = {'d': {}, 'u': dict(L=(-14, 20), R=(17, 12)), 'r': dict(L=(4, 20), R=(13, 13), pole=.12)}
+    for v in 'dur':
+        A['idle_' + v] = (5, [g(t, v, **R[v]) for t in T])
+        A['move_' + v] = (6, [g(t, v, **{**R[v], 'lean': 5 if v == 'r' else 0, 'sway': 1.4 if v == 'r' else S(t) * .8, 'dy': -2, 'pole': .34 if v == 'r' else .16}) for t in T])
+    A['wind_sweep'] = (0, [g(0, L=(-4, 14), R=(-9, 13), pole=-1., lean=-3, dy=1), g(0, L=(-9, 10), R=(-14, 11), pole=-1.5, lean=-6, dy=2, sway=-1, glow=3)])
+    A['sweep'] = (0, [g(0, L=(-2, 18), R=(4, 20), pole=-2.5, sway=-2, glow=3), g(0, L=(4, 18), R=(14, 18), pole=2.4, lean=4, sway=1, glow=3), g(0, L=(4, 12), R=(18, 9), pole=1.5, lean=6, sway=2, glow=3), g(0, L=(-12, 20), R=(17, 8), pole=.7, lean=2, sway=1)])
+    A['close'] = (0, [g(0, L=(-12, 6), R=(15, 12), shut=.5), g(0, L=(-11, 2), R=(15, 12), shut=1, dy=2, head=(0, 2, 0)), g(0, L=(-11, 2), R=(15, 12), shut=1, dy=3, head=(-1, 2, -.06))])
+    A['blaze'] = (0, [g(0, L=(-18, 2), R=(18, 2), glow=3, dy=-3, head=(0, -2, 0), flare=9), g(0, L=(-19, -2), R=(19, 0), glow=3, dy=-4, head=(0, -3, 0), flare=20), g(0, L=(-19, 0), R=(19, 1), glow=3, dy=-3, head=(0, -2, 0), flare=13)])
+    A['snuff'] = (0, [g(0, L=(-10, 12), R=(12, 2), pole=.1, dy=-2, head=(-1, 0, -.1)), g(0, L=(-6, 2), R=(9, -5), pole=0, dy=-5, head=(-2, 0, -.16), glow=1), g(0, L=(-4, 8), R=(12, 8), pole=.9, lean=3, glow=1)])
+    A['held'] = (6, [g(t, L=(-6 + k, -7), R=(7 + k, -12), over=1, pole=None, dy=4, glow=3, head=(k, 1, k * .05), lean=-k, sway=k * .4) for t, k in ((0, -1), (1.5, 1), (3, -1), (4.5, 1))])
+    A['hurt'] = (0, [g(0, L=(-19, 6), R=(20, 6), pole=.8, lean=-4, dy=-3, head=(-3, -2, -.3), glow=1, sway=-1.5)])
+    A['fall'] = (0, [g(0, L=(-18, 2), R=(18, 0), pole=None, dy=-2, head=(-1, -5, -.25), glow=3, crack=1), g(0, L=(-14, 12), R=(15, 12), pole=None, sink=.45, head=(1, -1, .15), glow=2, crack=1), g(0, L=(-17, 13), R=(18, 13), pole=None, sink=.85, head=(3, 1, .3), glow=1, crack=1)])
+    A['out'] = (0, [g(0, L=(-19, 12), R=(20, 12), pole=None, sink=1, head=(4, 3, .34), glow=0, crack=1)])
+    sheet('lamp_keeper', A, 72, 104)
+    sheet('lamp_keeper_faint', {k: (f, [faint(i) for i in q]) for k, (f, q) in A.items() if k not in ('held', 'hurt', 'fall', 'out')}, 72, 104)
+
+
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer, 'lamp_keeper': b_lamp_keeper}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
 DRAFT = {}  # begun, built only when named
 
 

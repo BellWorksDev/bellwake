@@ -1,6 +1,6 @@
 extends "res://src/dev/t_road.gd"
 ## Portraits in the talk box, one picture per mood. Edit WHO for new ones; run like t_road, with a folder for pictures.
-const WHO := ["aldous"]
+const WHO := ["pim_light"]
 
 func play() -> void:
 	begin("old_road", ["road_pass"], 20)

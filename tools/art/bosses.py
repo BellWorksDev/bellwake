@@ -1,4 +1,4 @@
-"""The later bosses: the Keeper, the Undertow, the First Toll (the others are drawn anew in beasts.py). See docs/ART.md."""
+"""The later bosses: the Undertow, the First Toll, and the faint look of the Keeper (the others are drawn anew in beasts.py). See docs/ART.md."""
 import math, sys
 import numpy as np
 from pix import *
@@ -17,118 +17,7 @@ def dissolve(im, q, rise=0):
     return Canvas(im.w, im.h).blit(o, 0, -rise) if rise else o
 
 
-def star(im, x, y, c, r=2):
-    im.line(x - r, y, x + r, y, c); im.line(x, y - r, x, y + r, c)
-
-
 # ------------------------------------------------------------------ The Keeper
-def keeper(t=0, v='d', L=(-13, 22), R=(17, 12), pole=.06, dx=0, dy=0, lean=0, sway=0, glow=2, shut=0, head=(0, 0, 0), crack=0, sink=0, hz=0, flare=0):
-    """A lamplighter's long coat with a great lantern where the head should be. v: d u r. L, R: hands from the neck. pole: angle of the long
-    snuffer pole in the right hand (0 = upright, grows clockwise; None = no pole). glow 0 out .. 3 blazing. shut: 0..1 shutters over the glass.
-    head: shift and tilt of the lantern. sink: 0..1 the coat goes down. flare: length of the rays."""
-    W, H, X, Y = 144, 120, 72, 104
-    c = Clay(W, H)
-    co = ramp('#40607c', 5); br = ramp('#c08838', 4); gv = ramp('#c8b8a0', 3)
-    bob = S(t) * 1.4
-    nx, ny = X + dx + lean, Y - 45 + dy + bob + sink * 26          # neck
-    hem = Y - 5 + dy * .5
-    side = v == 'r'
-    wd = 11 if side else 14
-    if sink > .4:                                                 # the empty coat folds up on the floor
-        w = 15 + sink * 9
-        c.group().ball(nx, Y - 6, 2, w, 7 + (1 - sink) * 8, 7, co)
-        if ny + 8 < Y - 14: c.cone(nx, ny + 6, Y - 6, 11, w - 3, 1, co)
-        for x, y, a, b in ((-.62, -4, 9, 4), (.6, -4, 10, 4), (.05, -3, 11, 3.4)): c.ball(nx + x * w, Y + y, 7, a, b, 4, co, rot=x * .2)
-        c.limb((nx - 5, Y - 9, 9), (nx - 12, Y - 2, 9), 1, 1.4, co, bias=-.4); c.limb((nx + 6, Y - 9, 9), (nx + 11, Y - 2, 9), 1, 1.4, co, bias=-.4)
-    # coat: a body, then tails that trail behind the movement
-    else:
-        c.group().cone(nx, ny + 2, hem - 5, 8 if side else 10, wd, 0, co, skew=-lean * .6 - sway * 2, curve=.03)
-    for i in range(-2, 3) if sink <= .4 else ():
-        x0 = nx + i * (4 if side else 5.2) - lean * .5 - sway * 1.6
-        x1 = nx + i * (5.4 if side else 6.8) * (1 + sink * .5) - lean * .6 - sway * (5 + abs(i)) + S(t + i * 1.3) * 1.5
-        c.limb((x0, hem - 13, 5 - abs(i)), (x1, hem - (0 if i % 2 else 3), 5 - abs(i)), 4.2, 1.5, co, bias=(-.12 if i % 2 else 0))
-    if v == 'd' and sink <= .4:
-        c.group().limb((nx, ny + 8, 12), (nx - lean * .5 - sway * 2, hem - 8, 13), .8, .8, co, bias=-.5)
-        for k in range(3):
-            for s in (-1, 1):
-                c.group().ball(nx + s * 4 - lean * k * .1, ny + 13 + k * 5, 16, 1.3, 1.3, 1, br)
-    elif v == 'u':
-        c.group().limb((nx, ny + 24, 12), (nx - lean * .5 - sway * 3, hem - 5, 13), 1, 1.4, co, bias=-.5)
-    # belt with a ring of keys
-    by = ny + 27 if v != 'u' else ny + 22
-    if sink <= .4:
-        c.group().limb((nx - (8 if side else 11), by, 11), (nx + (8 if side else 11), by, 11), 1.4, 1.4, br, bias=-.2)
-        if v != 'u':
-            kx = nx - (2 if side else 8)
-            for k in range(3):
-                c.group().limb((kx + k * 2.4 - 2, by + 2, 17), (kx + k * 2.8 - 3 - sway * 2 + S(t) * .6, by + 7 + (k == 1), 17), .8, .9, br)
-    # arms
-    hl, hr = (nx + L[0], ny + L[1]), (nx + R[0], ny + R[1])
-    sh = 5 if side else 10
-    for s, h in ((-1, hl), (1, hr)):
-        a = (nx + s * sh, ny + 5)
-        z = (13 if s > 0 else -4) if side else (15 if v == 'd' else 4)
-        z += hz
-        d = math.dist(a, h); m = ((a[0] + h[0]) / 2 + s * max(0, 20 - d) * .4, (a[1] + h[1]) / 2 + 2)
-        c.group().limb((*a, z), (*m, z + 1), 4.4, 4.6, co); c.limb((*m, z + 1), (*h, z + 3), 4.6, 5.2, co)
-        c.group().ball(h[0] + (h[0] - m[0]) * .14, h[1] + (h[1] - m[1]) * .14, z + 7, 3.8, 3.6, 3.4, gv)
-    # shoulder cape in two layers and the brass collar
-    c.group().ball(nx, ny + 8, 12, 12 if side else 16, 8.5, 9, co, clip=lambda x, y: y < ny + 11 + np.abs(x - nx) * .12)
-    c.group().ball(nx, ny + 4.5, 16, 9.5 if side else 12, 6, 8, co, bias=.08)
-    c.group().ball(nx, ny - .5, 22, 6.5, 2.8, 5, br)
-    # pole with the snuffer
-    if pole is not None:
-        ux, uy = S(pole), -math.cos(pole)
-        px, py = hr[0] + 1, hr[1]
-        z = 17 if v != 'u' else 1
-        top, low = (px + ux * 34, py + uy * 34), (px - ux * 24, py - uy * 24)
-        c.group().limb((*low, z), (*top, z), 1.3, 1.3, br, bias=-.18)
-        c.group().limb((*top, z + 3), (top[0] + ux * 8, top[1] + uy * 8, z + 3), 1.6, 1.4, br)
-        c.limb((top[0] + ux * 2, top[1] + uy * 2, z + 4), (top[0] - uy * 7 + ux * 1, top[1] + ux * 7 + uy * 1, z + 4), 1.3, 1.3, br)
-        q = (top[0] - uy * 7 + ux * 1, top[1] + ux * 7 + uy * 1)      # the snuffer hangs from the hook
-        c.group().limb((*q, z + 5), (q[0], q[1] + 7, z + 5), 1.6, 4.2, br)
-        c.group().ball(hr[0] + 1, hr[1], z + 6, 3.8, 3.4, 3, gv)
-    # the lantern
-    hx, hy = nx + head[0], ny - 3 + head[1]
-    q = head[2] + lean * .02
-    Q = lambda x, y: (hx + x * math.cos(q) - y * S(q), hy + x * S(q) + y * math.cos(q))
-    c.group().ball(*Q(0, 0), 26, 11, 3, 6, br, rot=q)
-    c.group().slab([Q(-8, -2), Q(-10, -17), Q(10, -17), Q(8, -2)], 26, co, bias=-.5)
-    c.group().ball(*Q(0, -18), 30, 13, 3.2, 6, br, rot=q)
-    c.group().ball(*Q(0, -22), 28, 9, 5.5, 7, br, rot=q)
-    c.group().ball(*Q(0, -28), 28, 3.4, 2.6, 3, br, rot=q)
-    im = c.render()
-    # light behind the glass, painted after the clay
-    lt = ['#f8f8e0', '#f8e078', '#e09830']
-    if glow:
-        for py in range(int(hy) - 24, int(hy) + 6):               # from the picture back to the lantern: no holes when it tilts
-            for px in range(int(hx) - 18, int(hx) + 19):
-                u, w = px - hx, py - hy
-                xx, yy = u * math.cos(q) + w * S(q), -u * S(q) + w * math.cos(q)
-                if not -15.5 <= yy <= -3 or abs(xx) > 7.8 - (yy + 2) * .11: continue
-                r = math.hypot(xx * .9, (yy + 8.5) * .85) - (glow - 2) * 2.4
-                im.put(px, py, lt[0] if r < 3 else lt[1] if r < 5.6 else lt[2])
-    for s in (-5, 0, 5) if shut == 0 else ():
-        if s or v == 'u':
-            im.line(*Q(s, -3), *Q(s * 1.15, -15), br[1])
-    if shut:                                                      # slats come down from the roof
-        n = int(round(13 * shut))
-        for k in range(n):
-            a, b = Q(-8.4 - k * -.05, -15 + k), Q(8.4, -15 + k)
-            im.line(*a, *b, br[2] if k % 3 == 0 else br[1] if k % 3 == 1 else INK)
-    if crack:
-        p = [Q(3, -16), Q(0, -12), Q(4, -9), Q(1, -5), Q(3, -3)]
-        for a, b in zip(p, p[1:]): im.line(*a, *b, INK)
-    if flare:
-        ray = Canvas(W, H)
-        for k in range(12):
-            a = k * math.pi / 6 + .26; r0 = 17; r1 = r0 + flare * (1 if k % 2 else .55)
-            cx, cy = Q(0, -9)
-            ray.line(cx + S(a) * r0, cy - math.cos(a) * r0, cx + S(a) * r1, cy - math.cos(a) * r1, lt[1], 2 if k % 2 else 1)
-        im = ray.blit(im)
-    return im
-
-
 def faint(im):
     """The Keeper out of the light: cold blue tones, the hem worn away, only an ember left in the lantern."""
     r = [snap(c) for c in ('#202848', '#304068', '#486090', '#7090b8', '#a0c0d8')]
@@ -139,26 +28,6 @@ def faint(im):
     ys, xs = np.mgrid[0:im.h, 0:im.w]
     o.a[(ys > 82) & (BAYER[ys % 4, xs % 4] < (ys - 82) / 26)] = 0
     return o
-
-
-def build_keeper():
-    A = {}
-    R = {'d': {}, 'u': dict(L=(-14, 20), R=(17, 12)), 'r': dict(L=(4, 20), R=(13, 13), pole=.12)}
-    for v in 'dur':
-        A['idle_' + v] = (5, [keeper(t, v, **R[v]) for t in T4])
-        A['move_' + v] = (6, [keeper(t, v, **{**R[v], 'lean': 5 if v == 'r' else 0, 'sway': 1.4 if v == 'r' else S(t) * .8, 'dy': -2, 'pole': .34 if v == 'r' else .16}) for t in T4])
-    A['wind_sweep'] = (0, [keeper(0, L=(-4, 14), R=(-9, 13), pole=-1.0, lean=-3, dy=1), keeper(0, L=(-9, 10), R=(-14, 11), pole=-1.5, lean=-6, dy=2, sway=-1, glow=3)])
-    A['sweep'] = (0, [keeper(0, L=(-2, 18), R=(4, 20), pole=-2.5, lean=0, sway=-2, glow=3), keeper(0, L=(4, 18), R=(14, 18), pole=2.4, lean=4, sway=1, glow=3), keeper(0, L=(4, 12), R=(18, 9), pole=1.5, lean=6, sway=2, glow=3), keeper(0, L=(-12, 20), R=(17, 8), pole=.7, lean=2, sway=1)])
-    A['close'] = (0, [keeper(0, L=(-12, 6), R=(15, 12), shut=.5), keeper(0, L=(-11, 2), R=(15, 12), shut=1, dy=2, head=(0, 2, 0)), keeper(0, L=(-11, 2), R=(15, 12), shut=1, dy=3, head=(-1, 2, -.06))])
-    A['blaze'] = (0, [keeper(0, L=(-18, 2), R=(18, 2), glow=3, dy=-3, head=(0, -2, 0), flare=9), keeper(0, L=(-19, -2), R=(19, 0), glow=3, dy=-4, head=(0, -3, 0), flare=20), keeper(0, L=(-19, 0), R=(19, 1), glow=3, dy=-3, head=(0, -2, 0), flare=13)])
-    A['snuff'] = (0, [keeper(0, L=(-10, 12), R=(12, 2), pole=.1, dy=-2, head=(-1, 0, -.1)), keeper(0, L=(-6, 2), R=(9, -5), pole=0, dy=-5, head=(-2, 0, -.16), glow=1), keeper(0, L=(-4, 8), R=(12, 8), pole=.9, dy=0, lean=3, glow=1)])
-    A['held'] = (6, [keeper(t, L=(-6 + k, -7), R=(7 + k, -12), hz=22, pole=None, dy=4, glow=3, head=(k, 1, k * .05), lean=-k, sway=k * .4) for t, k in ((0, -1), (1.5, 1), (3, -1), (4.5, 1))])
-    A['hurt'] = (0, [keeper(0, L=(-19, 6), R=(20, 6), pole=.8, lean=-4, dy=-3, head=(-3, -2, -.3), glow=1, sway=-1.5)])
-    A['fall'] = (0, [keeper(0, L=(-18, 2), R=(18, 0), pole=None, dy=-2, head=(-1, -5, -.25), glow=3, crack=1), keeper(0, L=(-14, 12), R=(15, 12), pole=None, sink=.45, head=(1, -1, .15), glow=2, crack=1), keeper(0, L=(-17, 13), R=(18, 13), pole=None, sink=.85, head=(3, 1, .3), glow=1, crack=1)])
-    A['out'] = (0, [keeper(0, L=(-19, 12), R=(20, 12), pole=None, sink=1, head=(4, 3, .34), glow=0, crack=1)])
-    sheet('lamp_keeper', A, 72, 104)
-    solid = ('held', 'hurt', 'fall', 'out')
-    sheet('lamp_keeper_faint', {k: (f, [faint(i) for i in fs]) for k, (f, fs) in A.items() if k not in solid}, 72, 104)
 
 
 # ------------------------------------------------------------------ the Undertow
@@ -473,7 +342,7 @@ def build_toll():
     sheet('toll_ring', dict(ring=(14, [toll_ring(q) for q in (0, .2, .4, .6, .8, 1)])), 64, 36)
 
 
-BUILD = dict(keeper=build_keeper, undertow=build_undertow, toll=build_toll)
+BUILD = dict(undertow=build_undertow, toll=build_toll)
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or BUILD:

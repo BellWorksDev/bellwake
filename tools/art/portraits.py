@@ -180,45 +180,7 @@ def face(name, L, mood='n', talk=False):
             o.rect(x, y - 1, 1, 1, snap('#e0c060')); o.rect(x - 1, y, 3, 3, snap('#90d8f0')); o.put(x - 1, y, white); o.rect(x - 2, y + 3, 5, 1, snap('#5898c0'))
     return o
 
-def verger(mood='n', col='#383050', trim='#8878a8'):
-    c = Clay(W, H); h = ramp(col, 5, light=1.6); c.cone(24, 30, 50, 8, 20, -3, h, depth=.5); c.group()
-    c.ball(24, 22, 0, 15, 17, 13, h); c.group(); dark = [snap('#080810')] * 3 + [snap('#181828')]
-    c.ball(24, 25, 6, 10, 12, 8, dark); o = c.render()
-    for s in (-1, 1):
-        o.rect(24 + s * 4 - 1, 23, 3, 2, '#f8d048'); o.put(24 + s * 4, 23, '#f8f8c0')
-        if mood == 'angry': o.put(24 + s * 4 - s, 22, '#f8d048'); o.put(24 + s * 4 + s, 22, '#080810')
-    return o
-
-def cob(mood='n', talk=False):
-    c = Clay(W, H); br = ramp('#d09838', 6, dark=.35, light=1.6); red = ramp('#d85838', 5)
-    c.cone(25, 8, 34, 8, 16, -4, br, curve=.35); c.ball(25, 9, -4, 8, 5, 8, br); c.group(); c.ball(25, 34, 2, 17.5, 3.6, 12, br); c.group(); c.limb((25, 1, 0), (25, 5, 0), 2.6, 2.6, br)
-    c.group(); dark = [snap('#301820')] * 3; c.ball(25, 37, 12, 13, 5, 3, dark)
-    c.group(); c.ball(25, 40, 14, 11, 7, 7, red)
-    for s in (-1, 1):
-        c.group(); c.limb((25 + s * 9, 42, 14), (25 + s * 17, 44, 16), 2.4, 2.6, red); c.group(); c.ball(25 + s * 18, 40 + (s > 0), 20, 5, 4.4, r=red)
-        c.group(); c.limb((25 + s * 4, 37, 22), (25 + s * 5, 28, 24), 1.6, 1.6, red); c.group(); c.ball(25 + s * 5, 26, 24, 4.4, r=ramp('#e8e8f0', 4, dark=.7, light=1.05))
-    o = c.render()
-    for x, y in ((18, 12), (19, 14), (18, 16), (19, 18), (17, 20), (18, 21)): o.put(x, y, '#402010')
-    for i, r in enumerate(['x..x.x.x', 'xx.x.x.x', 'x.xx.x.x', 'x..x..x.']):
-        for j, p in enumerate(r):
-            if p == 'x': o.put(26 + j, 17 + i, br[1])
-    for s in (-1, 1):
-        x = 25 + s * 5; k = {'shock': 0, 'sad': 1, 'angry': 0}.get(mood, 0)
-        if mood in ('happy', 'shut'):
-            o.rect(x - 4, 22, 8, 4 if mood == 'happy' else 7, red[2]); o.rect(x - 3, 26 if mood == 'happy' else 28, 7, 1, INK)
-        else:
-            o.rect(x - 1, 25 + k, 3 if mood != 'shock' else 2, 4 if mood != 'shock' else 2, INK); o.put(x - 1, 25 + k, '#f8f8f8')
-            if mood in ('angry', 'sad', 'n'):
-                for i in range(-4, 5):
-                    d = {'angry': -i * s * .5, 'sad': i * s * .5, 'n': -1}[mood]
-                    for yy in range(21, int(24 + d)): 
-                        if o.get(x + i, yy)[3]: o.put(x + i, yy, red[2])
-    if talk or mood == 'shock': o.rect(23, 40, 5, 3, INK); o.rect(23, 42, 5, 1, '#f08060')
-    elif mood == 'angry' or mood == 'sad': o.rect(22, 41, 6, 1, INK); o.put(21, 42, INK); o.put(28, 42, INK)
-    else: o.rect(22, 42, 6, 1, INK); o.put(21, 41, INK); o.put(28, 41, INK)
-    return o
-
-CAST = ['nell', 'yesternell', 'pernel', 'osk', 'maud', 'vane', 'tamsin', 'wren', 'aldous', 'hesper', 'marl', 'ione', 'pim', 'dorrit', 'wick', 'crake', 'tailor', 'arena_master', 'bath_keeper', 'pim_older']
+CAST = ['tamsin', 'wren', 'hesper', 'marl', 'ione', 'tailor', 'arena_master', 'bath_keeper']
 def build():
     from busts import DONE
     for n in CAST:
@@ -227,10 +189,6 @@ def build():
         an = {}
         for m in MOODS: an[m] = (1, [face(n, L, m)]); an[m + '_t'] = (1, [face(n, L, m, True)])
         sheet('p_' + n, an, 0, 0, colors=0)
-    an = {}
-    for m in MOODS: an[m] = (1, [cob(m)]); an[m + '_t'] = (1, [cob(m, True)])
-    sheet('p_cob', an, 0, 0, colors=0)
-    sheet('p_verger', {m: (1, [verger(m)]) for m in ('n', 'angry')}, 0, 0, colors=0)
     save_meta()
 if __name__ == '__main__':
     build()
