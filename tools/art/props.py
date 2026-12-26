@@ -70,6 +70,21 @@ def lever(on):
     im = Canvas(16, 18); im.rect(1, 10, 14, 7, INK); im.rect(2, 11, 12, 5, IR[3]); im.rect(2, 11, 12, 1, IR[5]); im.rect(5, 12, 6, 2, INK)
     a = (12, 2) if on else (3, 2); im.line(8, 12, a[0], a[1], INK, 4); im.line(8, 12, a[0], a[1], WD[4], 2); im.ellipse(a[0], a[1] + 1, 3, 3, INK); im.ellipse(a[0], a[1] + 1, 2, 2, '#e85848' if not on else '#58c868'); im.put(a[0] - 1, a[1], '#ffffff'); return im
 
+def callbell(lit=0, sw=0):
+    """the glass bell that works something: it stands on a stone foot, dark blue when silent, amber and beaming when it rings (lit 1, 2)"""
+    c = Clay(20, 26); g = ramp('#f0b038', 5) if lit else ramp('#5888b0', 5); st = ramp('#8c8894', 5)
+    c.cone(10, 19, 23.5, 6.6, 7.6, 0, st)
+    c.group().cone(10 + sw, 8, 18, 3.4, 6, 0, g, curve=-.1, skew=-sw); c.ball(10 + sw, 8.4, 0, 3.4, 2.4, 3, g); c.cone(10, 16.6, 19, 6, 6.8, 1, g)
+    c.group().ball(10 + sw, 5.2, 1, 1.4, 1.4, 1, ramp('#c8a048', 4))
+    im = c.render()
+    if lit:
+        im.ellipse(10 + sw, 13, 2.6, 3.2, '#f8e888'); im.ellipse(10 + sw, 13, 1.3, 1.8, '#fffff0')
+        for x, y, u, v in ((1, 12, -1, 0), (18, 12, 1, 0), (3, 5, -1, -1), (16, 5, 1, -1)):
+            im.put(x, y, '#f8e888')
+            if lit == 2: im.put(x + u, y + v, '#f8e888')
+    else: im.rect(9, 12, 2, 4, '#304868'); im.rect(9, 15, 2, 2, '#8c8894')
+    return im
+
 def plate(on, col='#c8a060'):
     im = Canvas(16, 16); r = ramp(col, 5); im.rect(0, 0, 16, 16, r[0]); 
     if on: im.rect(1, 1, 14, 14, r[1]); im.rect(3, 3, 10, 10, r[2]); im.frame(3, 3, 10, 10, r[0])
@@ -436,6 +451,7 @@ def main():
     S('oldmercy', 46, 93, idle=oldmercy(), grey=oldmercy(lit=False), swing=(8, [oldmercy(s * .7) for s in sw]))
     S('smallbell', 8, 24, idle=small_bell(0), swing=(14, [small_bell(s) for s in sw]), grey=small_bell(0, GY))
     S('tidestone', 12, 30, low=tidestone(0), high=tidestone(1)); S('sounding', 9, 25, off=sounding(0), lit=sounding(1))
+    S('callbell', 10, 23, off=callbell(), on=(3, [callbell(1), callbell(2)]), swing=(12, [callbell(1, 1), callbell(2), callbell(1, -1), callbell(2)]))
     S('lever', 8, 15, off=lever(0), on=lever(1)); S('plate', 8, 8, off=plate(0), on=plate(1), heavy=plate(0, '#7880a0'), heavyon=plate(1, '#7880a0'))
     one('post', post(), oy=20); S('vane_prop', 16, 31, r=vane(0), d=vane(1), l=vane(2), u=vane(3)); one('crabhole', crabhole(), oy=10); S('crackwall', 8, 8, idle=crackwall(), top=crackwall(True)); S('hollow_tree', 11, 29, idle=deadtree()); S('hollow', 8, 8, idle=hollow(), top=hollow(True))
     S('brazier', 8, 27, lit=(8, [brazier(f) for f in range(4)]), out=brazier(0, False), blue=(8, [brazier(f, True, True) for f in range(4)]))

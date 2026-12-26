@@ -71,7 +71,9 @@
 + 19,18 sign poster_oldroad look=poster_post:vane if="act>=9 act<14"
 + 19,18 sign poster_oldroad look=poster_post:torn if="act>=14"
 // ---- the Quiet House ----
-+ 8,7 prop h_gale2 off=8,0 solid=80x20
++ 8,7 prop quiet_house anim=idle off=8,0 solid=80x20 if="act<15"
++ 8,7 prop quiet_house anim=ajar off=8,0 solid=80x20 if="act>=15 act<20"
++ 8,7 prop quiet_house anim=open off=8,0 solid=80x20 if="act>=20"
 + 8,9 gate look=town_gate:shut open="act>=15"
 + 7,10 sign house_gate look=none if="act<15"
 + 7,10 sign house_open look=none if="act>=20"

@@ -673,6 +673,64 @@ def tea_stall(f=0):
     p.edge('k'); steam(p, 23, 26, f); return p.out()
 
 
+def quiet_house(k='idle', f=0):
+    """The Quiet House: a tall-roofed cottage kept too tidy. idle = every window dark and curtained but one upstairs, ajar = the same with the
+    door open, open = every window and the door wide open and the curtains out in the wind (f = 0..3)."""
+    W, x0, wy = 80, 4, 42; R = ramp('#806890', 5); B = ramp('#d8d0c0', 5); FR, FD, SL = '#583828', '#40282c', '#a87848'
+    im = props_nature.house(W, '#806890', '#d8d0c0', 'plank', None, wins=False); foot = im.h
+    air = k == 'open'; wave = [0, 1, 2, 1][f % 4]
+
+    def win(x, y, lit=False, i=0):                       # x, y = the glass, 9 x 10
+        im.rect(x - 1, y - 1, 11, 12, FR)
+        if air:
+            im.rect(x, y, 9, 10, '#f0b858'); im.rect(x, y, 9, 3, '#c88840'); im.rect(x, y + 3, 9, 1, '#e0a048')
+            for sx, a, b in ((x - 5, 0, 1), (x + 10, 1, 0)):          # the two casements folded back against the wall
+                im.rect(sx, y - 1, 4, 12, FR); im.rect(sx + 1, y, 2, 10, '#a8d0e0'); im.rect(sx + 1, y, 2, 3, '#e0f4f8'); im.rect(sx + 1, y + 5, 2, 1, FR)
+            im.rect(x - 2, y + 11, 13, 2, SL); im.rect(x - 2, y + 12, 13, 1, FD)
+            v = (wave + i) % 3                                         # the curtains blow out over the sill
+            for r in range(10):
+                w = 3 if r < 2 else 2; im.rect(x, y + r, w, 1, '#e07868'); im.rect(x + 9 - w, y + r, w, 1, '#e07868'); im.put(x + w - 1, y + r, '#a04858'); im.put(x + 9 - w, y + r, '#f8b8a0')
+            bl = [['hwwws......', 'hwwwwws....', '.hwwwwwwws.', '..shwwwwwws', '....sshwws.', '.......ss..'],
+                  ['hwwws......', 'hwwwwwwws..', '.hwwwwwwwws', '..shwwwwws.', '....sssss..', '...........'],
+                  ['hwwws......', 'hwwwws.....', '.hwwwwws...', '.shwwwwwws.', '..shwwwwwws', '....sssss..']][v]
+            im.stamp(bl, {'h': '#f8b8a0', 'w': '#e07868', 's': '#a04858'}, x + 1, y + 7)
+        elif lit:
+            im.rect(x, y, 9, 10, '#f8d878'); im.rect(x, y, 9, 2, '#f8f0c0'); im.rect(x + 3, y + 3, 3, 5, '#fff8d8')
+            im.rect(x, y, 1, 10, '#e8a850'); im.rect(x + 8, y, 1, 10, '#e8a850')
+            im.rect(x + 4, y, 1, 10, FR); im.rect(x, y + 5, 9, 1, FR); im.rect(x - 2, y + 11, 13, 2, '#e8b868'); im.rect(x - 2, y + 12, 13, 1, SL)
+        else:
+            im.rect(x, y, 9, 10, '#384868')
+            for r in range(10): im.rect(x, y + r, 3, 1, '#7088a8'); im.rect(x + 6, y + r, 3, 1, '#7088a8')      # drawn curtains
+            im.rect(x + 1, y, 1, 10, '#5870a0'); im.rect(x + 7, y, 1, 10, '#5870a0'); im.rect(x, y, 9, 1, '#90a8c0')
+            im.rect(x + 4, y, 1, 10, FR); im.rect(x, y + 5, 9, 1, FR); im.rect(x - 2, y + 11, 13, 2, SL); im.rect(x - 2, y + 12, 13, 1, FD)
+
+    for i, cx in enumerate((24, 64)):                    # two gables in the roof: the rooms upstairs
+        y = 14
+        im.rect(cx - 9, y + 8, 19, 18, INK); props_nature.wallfill(im, cx - 8, y + 8, 17, 17, B, 'plank')
+        for r in range(11):
+            h = r + 1
+            im.rect(cx - h - 1, y + r, 2 * h + 3, 1, INK)
+        for r in range(1, 11):
+            h = r; im.rect(cx - h, y + r, 2 * h + 1, 1, B[3] if r > 4 else R[2])
+            im.rect(cx - h, y + r, min(4, h + 1), 1, R[4] if r < 10 else R[3]); im.rect(cx + max(1, h - 3), y + r, min(4, h), 1, R[2] if r < 10 else R[1])
+        im.rect(cx - 10, y + 11, 3, 1, INK); im.rect(cx + 8, y + 11, 3, 1, INK)
+        win(cx - 4, y + 11, lit=(i == 0), i=i)
+    for i, x in enumerate((14, 65)): win(x, wy + 9, i=i + 1)
+    dx = x0 + W // 2 - 8                                  # the door with its two scrubbed steps
+    im.rect(dx - 2, foot - 23, 20, 23, FD); im.rect(dx - 1, foot - 22, 18, 2, SL); im.rect(dx, foot - 20, 1, 18, SL)
+    if k == 'idle':
+        im.rect(dx + 1, foot - 20, 14, 18, '#486078'); im.rect(dx + 1, foot - 20, 14, 1, '#7090a8'); im.rect(dx + 1, foot - 20, 1, 18, '#7090a8')
+        for px in (dx + 3, dx + 9):
+            for py, ph in ((foot - 18, 6), (foot - 10, 6)): im.rect(px, py, 4, ph, '#304058'); im.rect(px, py + ph - 1, 4, 1, '#7090a8')
+        im.rect(dx + 12, foot - 11, 2, 2, '#f0c850')
+    else:
+        im.rect(dx + 1, foot - 20, 14, 18, '#281c28' if not air else '#a86838')
+        if air: im.rect(dx + 1, foot - 20, 14, 4, '#70402c'); im.rect(dx + 4, foot - 8, 8, 6, '#d89850')
+        im.rect(dx + 1, foot - 20, 3, 18, '#486078'); im.rect(dx + 1, foot - 20, 1, 18, '#7090a8'); im.rect(dx + 4, foot - 20, 1, 18, FD)
+    im.rect(dx - 1, foot - 2, 18, 2, '#c8c0c8'); im.rect(dx - 1, foot - 1, 18, 1, '#888098')
+    return im
+
+
 def pale_crab(k='idle', f=0, legs=0, flip=False):
     """20x14, a very small pale crab, no bigger than Nell's boot. k: idle (f = claws and eyes a little higher), wave (f = claw 0..1), sit (legs folded),
     up (sits, seen from behind), side (sits, looks right; flip = left). legs 0..2 = steps of the walk"""
@@ -1376,6 +1434,7 @@ def build():
     S('brush_bucket', 9, 16, idle=(2, [brush_bucket(), brush_bucket(1)]))
     S('tea_table', 17, 27, idle=(4, [tea_table(i) for i in range(3)]))
     S('tea_stall', 26, 54, idle=(4, [tea_stall(i) for i in range(3)]))
+    S('quiet_house', 44, 69, idle=quiet_house(), ajar=quiet_house('ajar'), open=(5, [quiet_house('open', f) for f in range(4)]))
     # the Sea Cave
     pc = pale_crab; walk = lambda: (9, [pc(legs=1), pc(), pc(legs=2), pc()])
     S('pale_crab', 10, 13, idle=(2, [pc(), pc(f=1)]), walk=walk(), wave=(4, [pc('wave'), pc('wave', 1)]), sit=pc('sit'), sit_u=pc('up'), sit_r=pc('side'), sit_l=pc('side', flip=True))

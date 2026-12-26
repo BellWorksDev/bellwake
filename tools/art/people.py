@@ -267,6 +267,7 @@ PEOPLE = {
     'fisher2': dict(hs='bob', hair='#c0a068', coat='#6090a0', hat='knit', hatc='#406080'),
     'sailor': dict(hs='bald', hat='cap', hatc='#e8e8e8', beard='#c06830', coat='#385088', skin='fair', trim='#e8e8e8'),
     'granny': dict(hs='bun', hair='#e0e0e0', coat='#805878', size=.92, apron='#d8c8b0', glasses=True),
+    'verger_mum': dict(hs='bun', hair='#d8d4dc', coat='#a05868', size=.92, wide=1.06, trim='#5868b0', hat='best', hatc='#e0c070', glasses=True, boots='#483040'),
     'gramps': dict(hs='bald', beard='#f0f0f0', coat='#706850', size=.94, skin='fair'),
     'girl': dict(hs='braid', hair='#382830', coat='#e0a0a0', size=.8, skin='brown'),
     'boy': dict(hs='bob', hair='#603828', coat='#7088c0', size=.8, skin='tan'),

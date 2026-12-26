@@ -131,7 +131,7 @@ self: This is her, Mum. She only looked as if.
 again
 self: I used to measure it, miss. Now I only pour.
 
-## talk verger_mum name="The Verger's mother" sheet=granny voice=text_a here="act>=20"
+## talk verger_mum name="The Verger's mother" sheet=verger_mum voice=text_a here="act>=20"
 ?
 self: He sent me a form, you know. After eleven years. There was one word on it.
 self: I read it standing up. Then I read it sitting down. Then I put my hat on.

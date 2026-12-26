@@ -25,7 +25,7 @@
 "dead_lamp": {"doc": "one of Wick's twelve lamps, by its number: a Toll close by lights it for good (sets lit_N, adds 1 to lamps); reads as text lamp_N", "arg": "lamp", "keys": {"off": "shift"}, "sheet": "dead_lamp", "anim": "dead", "solid": [4, 5]},
 "crackwall": {"doc": "a burstfish opens it; stays open", "arg": "", "keys": {"set": "signal"}, "sheet": "crackwall", "solid": [8, 16], "off": [8, 8]},
 "post": {"doc": "the moorline catches on it", "arg": "", "keys": {}, "sheet": "post", "solid": [5, 7]},
-"switch": {"doc": "glass bell; answers any blow or toll, again to turn it off", "arg": "", "keys": {"set": "signal", "time": "int"}, "sheet": "glassbell", "anim": "empty", "solid": [6, 8]},
+"switch": {"doc": "glass bell; answers any blow or toll, again to turn it off", "arg": "", "keys": {"set": "signal", "time": "int"}, "sheet": "callbell", "anim": "off", "solid": [6, 8]},
 "plate": {"doc": "on while something stands on it; heavy=1: needs a crate or boulder", "arg": "", "keys": {"set": "signal", "time": "int", "heavy": "flag"}, "sheet": "plate", "anim": "off", "off": [8, 8], "flat": 1},
 "waterwheel": {"doc": "the mill wheel, 3x4 cells; stands still while the flag stop= is set; shard=N: a chime shard on its pale board, only the Moorline takes it", "arg": "", "keys": {"shard": "int", "stop": "cond"}, "sheet": "waterwheel", "anim": "turn", "solid": [24, 60]},
 "lever": {"doc": "she pulls it with the use button; again to turn it back", "arg": "", "keys": {"set": "signal", "time": "int"}, "sheet": "lever", "anim": "off", "solid": [6, 7]},

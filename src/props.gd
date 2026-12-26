@@ -15,6 +15,7 @@ static func make(k: String, en := {}) -> Actor:
 		"door": return Door.new()
 		"fall": return Fall.new()
 		"lever": return Lever.new()
+		"switch": return Switch.new()
 		"swap": return Swap.new()
 		"waterwheel": return Wheel.new()
 		"scarecrow": return Scarecrow.new()
@@ -617,6 +618,48 @@ class Take extends Thing:
 		elif w.cob and w.cob.st == "walk" and box().grow(2).intersects(w.cob.box()):
 			if got[0] != "brass" or e.has("scene"): w.cob.home()          # he brings it to her, and she holds it up
 			take()
+
+class Switch extends Thing:
+	## a glass bell on a stone foot: any blow and any Toll turns it on, the next one off. With time= every stroke starts the time anew.
+	## With set=NAME (no @) it stands as she left it when she comes back
+	const REST := 10                          # one stroke counts once
+	const RUN := 34                           # so long a Toll needs to run its whole way
+	var rest := 0
+	var mute := 0                             # deaf to the Toll that ends the very swing which struck it
+	var sw := 0
+	func setup() -> void:
+		super()
+		var k: String = e.get("set", "@")
+		on = not k.begins_with("@") and Game.flag(k)
+		play("on" if on else "off")
+	func on_hit(h: Hit) -> bool:
+		if h.kind in ["body", "hazard"]: return false
+		if rest: return true
+		if h.by == w.pl and h.kind == "clapper": mute = RUN
+		ring()
+		return true
+	func on_toll(_from: Vector2) -> void:
+		if not rest and not mute: ring()
+	func ring() -> void:
+		rest = REST
+		sw = 24
+		var v: bool = not on or int(e.get("time", 0)) > 0
+		if v == on: say()
+		send(v)
+		play("swing" if v else "off")
+		w.add(Fx.Wave.new(), p + Vector2(0, 1))
+	func say() -> void: Snd.sfx("bell_mid", -4.0, 1.5 if on else 1.0)        # a fifth lower when it falls silent
+	func on_send(v: bool) -> void:
+		say()
+		play("on" if v else "off")
+	func tick() -> void:
+		if rest: rest -= 1
+		if w.pl.st in ["swing", "charge"] and mute: mute = RUN
+		elif mute: mute -= 1
+		if sw == 0: return
+		sw -= 1
+		pic.x = 0 if on or sw == 0 else [0, 1, 0, -1][sw / 2 % 4]
+		if sw == 0: play("on" if on else "off")
 
 class Gate extends Thing:
 	## two cells wide, solid until open= is true. A sheet with the pose `opening` plays it once on the way

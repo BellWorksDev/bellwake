@@ -83,4 +83,18 @@ func play() -> void:
 	await stand(9, [], Vector2i(31, 26))
 	ok(seen("culvert").size() == 1, "the culvert is there")
 	await pic("culvert")
-
+	# ---- the Quiet House in its three states, and the Verger's mother
+	for st in [[14, "idle"], [16, "ajar"], [20, "open"]]:
+		await stand(st[0], ["road_pass"], Vector2i(8, 9))
+		var h := seen("quiet_house")
+		ok(h.size() == 1 and h[0].an == st[1] and seen("h_gale2").is_empty(), "act %d: the Quiet House stands there, %s" % st)
+		await pic("house_" + st[1])
+	await stand(20, ["road_pass"], Vector2i(29, 19))
+	pl.inv = 0
+	var mum := seen("verger_mum")
+	ok(mum.size() == 1, "act 20: the Verger's mother has her own figure")
+	await walk("up", 40)
+	await press("a")
+	ok(await until(func() -> bool: return m.talk.busy, 40), "she can be spoken to")
+	await wait(60)
+	await pic("mum_talk")

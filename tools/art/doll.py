@@ -190,6 +190,13 @@ def person(L, view='d', step=0, arm=None, lean=0, dy=0, sq=0, blink=False, extra
         c.group().slab([(hx - q, y - 2), (hx - q - 1.1, y - 8), (hx + q + 1.1, y - 8), (hx + q, y - 2)], 7, hc, n=(-.3, -.2, .9))
         c.slab([(hx - q - 1.1, y - 8), (hx, y - 9.6), (hx + q + 1.1, y - 8), (hx, y - 6.8)], 8, hc, n=(-.5, -.7, .5))
         c.group().limb((hx - q - .2, y - 2.2, 9), (hx + q + .2, y - 2.2, 9), .9, .9, trim or hc)
+    elif ht == 'best':                     # a small straw hat for going out: ribbon in the trim colour, a red flower and two leaves at the side
+        c.group().limb((hx - 5.8, y - 2.4, 8), (hx + 5.8, y - 2.4, 8), 1.2, 1.2, hc)
+        c.ball(hx, y - 5.4, 7, 4.3, 3.4, 4, hc)
+        c.limb((hx - 3.6, y - 4.4, 12), (hx + 3.6, y - 4.4, 12), .8, .8, trim or hc)
+        s = {'d': 3.6, 'u': -3.6, 'r': .6}[view]
+        c.group().ball(hx + s * 1.25, y - 7.4, 12, 1.3, 1.3, 1, ramp('#58a048', 4))
+        c.group().ball(hx + s, y - 5.4, 14, 1.9, 1.9, 1.6, ramp('#e04858', 5))
     elif ht == 'knit':
         c.group().ball(hx, y - 2.4, 3, 6.0, 4.6, 5.2, hc, clip=lambda X, Y: Y < y - .8)
         c.ball(hx, y - 7, 4, 1.7, 1.7, 2, ramp('#e8e0d0', 4))
