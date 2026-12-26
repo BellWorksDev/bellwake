@@ -1,6 +1,6 @@
 extends Bot
 ## Puts figures side by side in the real world, one picture. Args after the name: PICTURE, then SHEET:ANIM ...
-## MAP@X,Y anywhere among them: on that map, Nell on that tile, the figures below her
+## MAP@X,Y anywhere among them: on that map, Nell on that tile, the figures below her; "-" leaves a gap (wide figures)
 
 func play() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -14,6 +14,9 @@ func play() -> void:
 	var i := 0
 	for x in a.slice(3):
 		if "@" in x: continue
+		if x == "-":
+			i += 1
+			continue
 		var q := x.split(":")
 		var b := Actor.new()
 		w.add(b, pl.p + Vector2(i % 8 * 26 - 96, 28 + i / 8 * 34))

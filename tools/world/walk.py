@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Walks through a map without Godot: can Nell get to everything, at every stage of the story?
-Run: python tools/world/walk.py MAP [STAGE ...]     (no stages: all of them; --at x,y starts there instead of `start`)
+Run: python tools/world/walk.py MAP [STAGE ...]     (no stages: all of them; --at x,y starts there instead of `start`; --doors: also from every door, for rooms that are not joined;
+     --tools: as if she had every later tool: cracked walls open, deep water and pits can be crossed)
 Uses the reader of tools/mapcheck.py, the boxes in data/kinds.json and her own box (10 x 7 at the feet), on a grid of 4 pixels.
 Prints what cannot be reached or stands inside a wall. A plain check: no jumping, no dash, no pushing, tide low.
-From the stage "lost" on she has the clapper and Cob: `clear` holds (she can fight), `hollow` walls break, and Cob fetches what lies
+From the stage "lost" on she has the clapper and Cob: `clear` holds (she can fight), `hollow` walls, bushes and pots break, and Cob fetches what lies
 behind a crabhole. What only the Moorline (`post`) or a later tool reaches is still listed: check those by hand."""
 import re, sys
 from collections import deque
@@ -18,9 +19,10 @@ S0 = "started"
 S1 = S0 + " clapper_lost"
 S2 = S1 + " cave_done"
 S3 = S2 + " bell_hung osk_taken"
-STAGES = {"new": (0, ""), "morning": (0, S0), "lost": (0, S1), "evening": (1, S2), "taken": (1, S3), "act3": (3, S3), "act7": (7, S3 + " tidefork_found"),
-          "act9": (9, S3 + " tidefork_found"), "act14": (14, S3 + " tidefork_found osk_awake"), "hushed": (14, S3 + " tidefork_found osk_awake saltry_hushed"),
-          "act16": (16, S3 + " tidefork_found osk_awake saltry_hushed pim_moved maud_moved")}
+T4 = " stones_heard tune_1 tune_2 tune_3 tune_4"  # the stones of Bellfield, all played back
+STAGES = {"new": (0, ""), "morning": (0, S0), "lost": (0, S1), "evening": (1, S2), "taken": (1, S3), "act3": (3, S3 + T4), "act7": (7, S3 + T4 + " tidefork_found"),
+          "act9": (9, S3 + T4 + " tidefork_found"), "act14": (14, S3 + T4 + " tidefork_found osk_awake"), "hushed": (14, S3 + T4 + " tidefork_found osk_awake saltry_hushed"),
+          "act16": (16, S3 + T4 + " tidefork_found osk_awake saltry_hushed pim_moved maud_moved")}
 
 def holds(c, act, fl):
     def term(t):
@@ -58,21 +60,26 @@ def feet(e):
     o = M.KINDS.get(e["k"], {}).get("off", [8, 13])
     return e["x"] * 16 + o[0], e["y"] * 16 + o[1]
 
-def walk(name, stage, at=None):
+def walk(name, stage, at=None, doors=False, tools=False):
     act, fl = STAGES[stage][0], set(STAGES[stage][1].split())
     _, rooms = M.read(name)
     cells, ents, boxes = {}, [], []
     for r in rooms:
         for y, row in enumerate(r.rows):
             for x, c in enumerate(row):
-                cells[r.x + x, r.y + y] = solid_tile(r, c)
+                cells[r.x + x, r.y + y] = solid_tile(r, c) and not (tools and c in "~o")
                 for e in r.leg.get(c, []):
                     if e["k"] != "tile": ents.append(dict(e, x=r.x + x, y=r.y + y))
         ents += r.ents
     ents = [e for e in ents if holds(e["o"].get("if", ""), act, fl)]
     for e in ents:
+        if e["k"] == "swap" and holds(e["o"].get("open", ""), act, fl) and "@" not in e["o"].get("open", ""):
+            w, h = map(int, e["o"].get("size", "1x1").split("x"))
+            for i in range(w):
+                for j in range(h): cells[e["x"] + i, e["y"] + j] = solid_tile(rooms[0], e["a"])
         b = box(e)
-        if e["k"] == "hollow" and stage not in ("new", "morning"): continue
+        if e["k"] in ("hollow", "bush", "pot") and stage not in ("new", "morning"): continue
+        if e["k"] == "crackwall" and tools: continue
         if b and not ("open" in e["o"] and holds(e["o"]["open"], act, fl)):
             x, y = feet(e); boxes.append((x - b[0], y - b[1], x + b[0], y, e))
     def free(x, y):
@@ -85,7 +92,8 @@ def walk(name, stage, at=None):
     else:
         st = [e for e in ents if e["k"] == "start"] or [e for e in ents if e["k"] == "door"]
         sx, sy = feet(st[0]) if st[0]["k"] == "start" else (st[0]["x"] * 16 + 8, st[0]["y"] * 16 + 13)
-    seen, q = {(sx, sy)}, deque([(sx, sy)])
+    first = [(sx, sy)] + ([(e["x"] * 16 + 8, e["y"] * 16 + 13) for e in ents if e["k"] == "door"] if doors else [])
+    seen, q = set(first), deque(first)
     out = [] if free(sx, sy) else [f"start {sx // 16},{sy // 16} is blocked"]
     while q:
         x, y = q.popleft()
@@ -108,7 +116,7 @@ def walk(name, stage, at=None):
     seen |= cob
     for e in ents:
         x, y = feet(e); b = box(e); where = f'{e["at"]}: {e["k"]} {e["a"]} at {e["x"]},{e["y"]}'
-        if e["k"] in ("prop", "start", "light"): continue
+        if e["k"] in ("prop", "start", "light", "swap", "tune"): continue
         if b: ok = any(x - b[0] - 11 < sx < x + b[0] + 11 and y - b[1] - 6 < sy < y + 13 for sx, sy in seen)
         elif e["k"] in ("zone", "door"): ok = any(e["x"] * 16 - 4 <= sx <= e["x"] * 16 + 20 and e["y"] * 16 - 4 <= sy <= e["y"] * 16 + 20 for sx, sy in seen)
         else: ok = any(abs(x - sx) <= 8 and abs(y - sy) <= 8 for sx, sy in seen)
@@ -116,11 +124,11 @@ def walk(name, stage, at=None):
     return out, len(seen)
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; at = None
+    a = sys.argv[1:]; at = None; doors = "--doors" in a; tools = "--tools" in a; a = [x for x in a if x not in ("--doors", "--tools")]
     if "--at" in a: i = a.index("--at"); at = M.v2(a[i + 1]); del a[i:i + 2]
     bad = {}
     for s in a[1:] or STAGES:
-        o, n = walk(a[0], s, at)
+        o, n = walk(a[0], s, at, doors, tools)
         print(f"{s}: {n} places reached, {len(o)} out of reach")
         for l in o: bad.setdefault(l, []).append(s)
     for l, s in bad.items(): print(f"{l}  [{' '.join(s)}]")

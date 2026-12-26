@@ -112,6 +112,7 @@ class Person extends Thing:
 		if e.has("anim") and Art.has_anim(sheet, e.anim): a = e.anim
 		if not Art.has_anim(sheet, a): a = "idle" if Art.has_anim(sheet, "idle") else an
 		play(a, dir == "l", 0 if grey else -1)
+	func coloured() -> bool: return not grey
 	func can_use() -> bool: return not away
 	func use() -> void:
 		var o := dir

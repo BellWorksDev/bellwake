@@ -5,18 +5,20 @@ var S: Dictionary = {}
 var _tex := {}
 var flash_mat: ShaderMaterial
 var grey_mat: ShaderMaterial
+var keep_mat: ShaderMaterial          # marks its pixels (alpha 0) so that a grey place spares them, see post.gdshader
 var add_mat: CanvasItemMaterial
 
 func _enter_tree() -> void:
 	S = JSON.parse_string(FileAccess.get_file_as_string("res://art/sprites.json"))
 	flash_mat = _mk("COLOR = vec4(mix(COLOR.rgb, vec3(1.0, 0.97, 0.88), 0.85), COLOR.a);")
 	grey_mat = _mk("float l = dot(COLOR.rgb, vec3(0.3, 0.55, 0.15)); COLOR = vec4(mix(vec3(l), vec3(0.55, 0.58, 0.68), 0.35), COLOR.a);")
+	keep_mat = _mk("if (COLOR.a < 0.5) discard; COLOR.a = 0.0;", ", blend_disabled")
 	add_mat = CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
-func _mk(code: String) -> ShaderMaterial:
+func _mk(code: String, mode := "") -> ShaderMaterial:
 	var s := Shader.new()
-	s.code = "shader_type canvas_item;\nrender_mode unshaded;\nvoid fragment() { %s }" % code
+	s.code = "shader_type canvas_item;\nrender_mode unshaded%s;\nvoid fragment() { %s }" % [mode, code]
 	var m := ShaderMaterial.new()
 	m.shader = s
 	return m

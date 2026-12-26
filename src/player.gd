@@ -25,6 +25,8 @@ var moved := false
 var foot := 0                         # the walking frame that was heard last
 var arm := Node2D.new()
 
+func coloured() -> bool: return true
+
 func setup() -> void:
 	team = 1
 	hw = 5; bh = 7; wide = 5; tall = 15

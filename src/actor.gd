@@ -83,9 +83,14 @@ func done() -> bool:          # has a one-shot animation run to its end?
 	var a: Dictionary = Art.S[sheet].a[an]
 	return at * float(a.fps) / 60.0 >= a.f.size()
 
+func coloured() -> bool: return e.get("colour", "0") == "1"      # keeps its colour where the place is grey
+
 func show_now() -> void:
 	position = p.round()
 	if spr:
+		var c := w != null and w.greyed and coloured()
+		if c and spr.material == null: spr.material = Art.keep_mat
+		elif not c and spr.material == Art.keep_mat: spr.material = null
 		spr.region_rect = Art.frame(sheet, an, fi) if fi >= 0 else Art.frame_t(sheet, an, at / 60.0)
 		spr.position = pic - Vector2(0, roundf(z))
 

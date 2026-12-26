@@ -24,6 +24,7 @@ var files := {}                       # bucket -> solid actors
 var room: Maps.Room
 var awake := {}                       # room name -> {number of the entity: its actor}
 var sigs := {}                        # room name -> {"@name": {actor id: true}}, forgotten when the room goes to sleep
+var greyed := false                   # the hush lies on this place (grey= on the map or room)
 var stale := false                    # a flag or signal changed: check if= and open= again
 var vs := Vector2(320, 180)
 var cam := Vector2.ZERO
@@ -210,6 +211,7 @@ func enter(r: Maps.Room, slide: bool) -> void:
 	if scroll: _near()
 	Game.s.seen[map.id + "/" + r.name] = 1
 	song()
+	mood()
 	room_changed.emit(r)
 
 func _near() -> void:
@@ -273,6 +275,11 @@ func step_sound(q: Vector2) -> String:
 	if STEPS.has(g): return "step_" + STEPS[g]
 	return "step_stone" if g.begins_with("d") and g != "dirt" or g.begins_with("v") or g.begins_with("cave") else "step_soft"
 
+func mood() -> void:
+	## grey="COND" on the map or room: colourless while it is true, except Nell, people who are awake and things with colour=1
+	greyed = room != null and Game.when(str(room.o.get("grey", map.o.get("grey", "never"))))
+	Main.me.post.set_shader_parameter("place", 1.0 if greyed else 0.0)
+
 func song() -> void:
 	## the track of this place: what the story asks for, else the room's `music`, else the map's; `none` = silence
 	if Main.me.talk and Main.me.talk.scene: return              # a scene says itself what is heard
@@ -334,6 +341,7 @@ func tick() -> void:
 		if stale:
 			stale = false
 			for n: String in awake.keys(): check(map.by[n])
+			mood()
 		if pl.st != "door": _edge()
 		if sl == 0: cam = aim()
 		_zones()

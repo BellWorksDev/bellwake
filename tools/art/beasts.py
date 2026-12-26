@@ -1,5 +1,6 @@
 """Bosses drawn by hand (docs/ART.md, "the drawing standard"): one body with pose and weight, light from the upper left, every movement drawn anew."""
 import sys
+import math
 from math import sin, pi
 from draw import Pic, curve, pts
 from pix import sheet, save_meta
@@ -372,8 +373,273 @@ def b_knot():
     sheet('knot', {'idle': (0, [knot()]), 'strain': (8, [knot(1), knot()])}, 8, 16)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
-DRAFT = {}  # begun, built only when named
+def anvilhead(t=0, low=0., over=0, ps=None, eat=0, seed=0, shut=0):
+    """an anvil that got up and walks: iron head with horn and heel, eyes in its waist, its foot is the jaw; a squat clay body with stone fists.
+    low: head down for the charge; over: thrown back on its seat, the soft belly bare"""
+    p = Pic(58, 52, {'1': '#e4f0f0', '2': '#a0b4c8', '3': '#687890', '4': '#404868', '5': '#282844', 'a': '#e8a068', 'b': '#b86840', 'c': '#803c34', 'd': '#4c2034',
+                     'y': '#f8e868', 'o': '#f08030', 'w': '#f8d0a8', 'v': '#e09078', 'k': '#160c1a'},
+            {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'a': 'd', 'b': 'd', 'c': 'd', 'd': 'k', 'y': 'd', 'o': 'd', 'w': 'd', 'v': 'd'})
+    st = S(t); b = abs(st) * 1.; ps = ps or (1, 1, 0); p.at(5, 5); pose = lambda x, y, *a: p.pose(x + 5, y + 5, *a)
+
+    def foot(x, y, w=5.6):
+        p.fill('d', P((x - w - 1, y + 1, 1), (x - w - .4, y - 5.4), (x - 1, y - 8.2), (x + w, y - 5.4), (x + w + 1, y + 1, 1)))
+        k = p.fill('b', P((x - w, y, 1), (x - w + .6, y - 4.6), (x - 1, y - 6.6), (x + w - 1, y - 4.6), (x + w, y, 1)))
+        p.fill('a', P((x - w, y - 2), (x - w + 1, y - 5), (x - 1, y - 7), (x + 1.4, y - 5.6), (x - 2.6, y - 3.6)), k); p.fill('c', P((x + 1.6, y + 1), (x + 3.4, y - 7), (x + w + 1, y - 6), (x + w + 1, y + 1)), k)
+        for i in (-2, 1.8): p.stroke('d', P((x + i, y), (x + i, y - 2.4)), .8, .8, k)
+
+    def fist(x, y, r=5.2):
+        z = r + 1.2; p.fill('d', P((x - z, y - 1), (x - z * .6, y - z * .9), (x + z * .5, y - z * .9), (x + z, y - 1), (x + z * .8, y + z * .7), (x, y + z * .9), (x - z * .8, y + z * .7)))
+        k = p.fill('b', P((x - r, y - 1), (x - r * .6, y - r * .9), (x + r * .5, y - r * .9), (x + r, y - 1), (x + r * .8, y + r * .7), (x, y + r * .9), (x - r * .8, y + r * .7)))
+        p.fill('a', P((x - r, y), (x - r * .6, y - r), (x + r * .4, y - r), (x - r * .1, y - r * .3), (x - r * .5, y + r * .2)), k); p.fill('c', P((x + r * .5, y - r), (x + r * .5, y + r * .2), (x - r * .5, y + r * .7), (x, y + r + 1), (x + r + 1, y + r), (x + r + 1, y - r)), k)
+        for i in (-.45, .05, .5): p.stroke('d', P((x + r * i, y + r * .95), (x + r * i, y + r * .2)), .8, .8, k)
+
+    def arm(q, w0=5.4, w1=4.6):
+        p.stroke('d', P(*q), w0 + 1.6, w1 + 1.4); k = p.stroke('b', P(*q), w0, w1)
+        p.stroke('c', P(*[(x + 1.5, y + 1) for x, y in q]), w0 * .5, w1 * .5, k); p.stroke('a', P(*[(x - 1.2, y - 1.4) for x, y in q]), 1.6, 1.2, k)
+
+    def head(x, y):
+        """the anvil; x,y: middle of its flat face"""
+        f = lambda *a: P(*[(x + q[0], y + q[1], *q[2:]) for q in a])
+        w = p.fill('3', f((-9, 6, 1), (-7, 9.4), (-7.4, 14), (-13.6, 18, 1), (-13, 23.4, 1), (13, 23.4, 1), (13.6, 18, 1), (7.4, 14), (7, 9.4), (9, 6, 1)))  # waist and foot
+        p.fill('4', f((3.4, 5), (3, 12), (6, 17), (6.4, 25), (16, 25), (16, 5)), w); p.fill('4', f((-10, 5), (-10, 9), (0, 10), (10, 9), (10, 5)), w)
+        p.fill('2', f((-14, 17.4), (-7, 13.6), (-3, 14), (-6, 18.6), (-14, 20.4)), w); p.stroke('1', f((-12.6, 18.4), (-7.4, 15.4)), .8, .8, w)
+        p.stroke('5', f((-10, 21), (-4, 20), (4, 20), (10, 21)), .9, .9, w, mid=1.5); p.stroke('2', f((-9, 22.4), (0, 21.6)), .8, .8, w)  # a mouth like a cold weld
+        k = p.fill('3', f((-22.4, 1.4, 1), (-15, 0), (-10, 0), (-10, -1), (20.4, -1, 1), (20.4, 6.4, 1), (12, 7.6), (-8, 7.6), (-15, 6), (-20, 3.6)))  # face block, horn to the left, heel to the right
+        p.fill('4', f((-23, 3), (-15, 4), (-8, 5.4), (12, 5.4), (21, 4), (21, 9), (-14, 9)), k); p.fill('4', f((14, -2), (14, 9), (22, 9), (22, -2)), k)
+        g = p.fill('2', f((-22.4, 1.4, 1), (-15, -2), (-9.4, -3), (-7, -4.6, 1), (16.4, -4.6, 1), (20.4, -.6, 1), (-9.6, -.6, 1), (-14, .6)))
+        p.fill('1', f((-20, 1), (-14, -1.6), (-8, -2.4), (-6, -4.2), (7, -4.2), (3, -2.4), (-8, -1.6), (-14, -.4)), g)
+        p.stroke('2', f((-9, .6), (13, .6)), .8, .8, k); p.rows(round(x + 11), round(y - 3), ['55', '55'])  # the square hole
+        for q in (((-3, 3), (-1, 5), (-1.6, 7)), ((7, 1), (9, 3.4), (8, 5))): p.stroke('5', f(*q), .8, .8, k)  # dents and cracks
+        for i in (-1, 1):  # eyes deep in the waist, under the block
+            ex, ey = round(x + i * 3.9), round(y + 11)
+            if over: p.rows(ex - 2 + (i > 0), ey - 2, ['5555', 'y55y', '5yy5', '5yy5', 'y55y'])
+            elif shut: p.rows(ex - 2, ey, ['5555', '.oo.'])
+            else: p.rows(ex - 2, ey - 2, ['5555', '5yyo', 'oyyo', '.oo.'] if i < 0 else ['5555', 'oyy5', 'oyyo', '.oo.'])
+
+    if over:
+        w = st * 1.; pose(24, 43, *ps)
+        arm(((13, 27), (7, 30), (5.6, 35 + w))); arm(((35, 27), (41, 30), (42.4, 35 - w)))
+        pose(24, 24, ps[0], ps[1], ps[2] - .2 + .03 * w); head(24.4, 9.4)
+        pose(24, 43, *ps)
+        k = p.fill('b', P((10, 33), (13, 25), (24, 22.6), (35, 25), (38, 33), (35, 41), (24, 43), (13, 41))); p.fill('c', P((34, 23), (34, 33), (30, 39), (18, 41), (20, 45), (40, 45), (40, 23)), k); p.stroke('a', P((12, 32), (14.6, 27), (21, 24.6)), 1, 1, k, mid=2)
+        m = p.fill('v', P((15.4, 34), (17.6, 28.4), (24, 26.6), (30.6, 28.4), (32.6, 34), (30, 39.4), (24, 41), (18, 39.4)), k)
+        p.fill('w', P((16, 34), (18, 29), (24, 27.2), (28.6, 29), (28, 33.6), (23, 37.4), (18, 37.6)), m); p.stroke('c', P((23.6, 35.6), (24.8, 35)), 1, 1, m)
+        fist(6, 38 + w, 4.8); fist(42, 38 - w, 4.8)
+        for x, i in ((13.4, 1), (34.6, -1)):  # soles towards us
+            y = 37.4 + w * i; p.fill('d', P((x - 6.2, y), (x - 4.2, y - 6.2), (x + 4.2, y - 6.2), (x + 6.2, y), (x + 4.4, y + 6), (x - 4.4, y + 6))); q = p.fill('b', P((x - 5, y), (x - 3.4, y - 5), (x + 3.4, y - 5), (x + 5, y), (x + 3.6, y + 5), (x - 3.6, y + 5))); p.fill('c', P((x + 2, y - 5), (x + 3, y), (x - 2, y + 3.6), (x - 4, y + 3), (x - 3, y + 6), (x + 6, y + 6), (x + 6, y - 5)), q); [p.stroke('d', P((x + j, y - 5), (x + j, y - 2.6)), .8, .8, q) for j in (-1.6, 1.8)]
+            p.stroke('a', P((x - 4.4, y - 1), (x - 3, y - 4.2), (x + 2, y - 4.4)), 1, 1, q)
+    else:
+        pose(24, 43, *ps)
+        l = low * 3
+        k = p.fill('b', P((11, 31), (13, 25 + l), (24, 23 + l), (35, 25 + l), (37, 31), (34, 37), (24, 39), (14, 37))); p.fill('c', P((32, 22), (33, 31), (28, 36), (14, 37), (14, 42), (42, 42), (42, 22)), k); p.fill('c', P((8, 27 + l), (24, 31 + l), (40, 27 + l), (40, 20), (8, 20)), k)
+        z = p.fill('v', P((19.4, 31, 1), (28.6, 31, 1), (27.4, 34.4), (24, 35.8), (20.6, 34.4)), k); p.fill('w', P((19, 30), (25.4, 30), (25, 33), (21, 34)), z)  # the soft bit just shows
+        foot(17, 43 - max(0, st) * (1.6 + low * 1.4)); foot(31, 43 - max(0, -st) * (1.6 + low * 1.4)); u = st * (1 + low * 1.4)
+        arm(((12.6, 26 + l), (7, 27.4 + l), (6, 32 + l * .8 - u))); arm(((35.4, 26 + l), (41, 27.4 + l), (42, 32 + l * .8 + u)))
+        fist(6.2, 33.6 + l * .8 - u, 4.6); fist(41.8, 33.6 + l * .8 + u, 4.6)
+        pose(24, 30, ps[0], ps[1], ps[2] + st * .025 * (1 + low) - low * .13); head(24, 6.6 + b + low * 5.4)
+    if eat: p.eat(eat, seed)
+    return p.tidy().edge('k').out()
+
+
+def b_anvilhead():
+    g = anvilhead
+    sheet('anvilhead', {'idle': (6, [g(t) for t in range(4)]), 'charge': (14, [g(t, 1) for t in range(4)]), 'stun': (6, [g(t, 0, 1) for t in range(4)]),
+                        'hurt': (12, [g(0, .5, shut=1, ps=(1.02, .95, -.05)), g(0, .2, shut=1, ps=(.99, .98, .04))]),
+                        'die': (8, [g(0, .4, shut=1, ps=(1, .97, .08)), g(0, 0, 1), g(0, 0, 1, ps=(1, .94, 0)), g(0, 0, 1, ps=(1, .88, 0), eat=.3, seed=1), g(0, 0, 1, ps=(1, .8, 0), eat=.65, seed=2)])}, 29, 50)
+
+
+def gallowind(t=0, wing=0., blow=0, down=0, shut=0, ps=None, tear=0., lost=0, slack=0., bare=0, fly=()):
+    """every lost kite sewn into one: a kite for a hood with torn eye holes, wings of patched sails on snapped spars, a body of wound string, a tail of bows.
+    wing: turn of the wings (radians, + = tips down); blow: 1 cheeks full, 2 mouth wide open; down: lies on the ground; tear: how deep the rags go;
+    lost: how many of the six sails are gone; slack: the string runs out (0..1); bare: the hood's cloth is gone too; fly: loose sails in the air (x, y, size, colour, turn)"""
+    p = Pic(124, 98, {'e': '#f0e4c0', 'f': '#c8b088', 'g': '#8c7068', 'r': '#d86858', 's': '#a83848', 't': '#682840', 'b': '#78a8b8', 'c': '#487090', 'l': '#343c68',
+                      'o': '#e0a848', 'q': '#a86838', 'h': '#704030', 'd': '#2c1834', 'y': '#f8e868', 'k': '#160c1a'},
+            {'e': 'h', 'f': 'h', 'g': 'd', 'r': 't', 's': 't', 't': 'd', 'b': 'l', 'c': 'l', 'l': 'd', 'o': 'h', 'q': 'h', 'h': 'd', 'd': 'k', 'y': 'd'})
+    st = S(t); p.at(62, 50); ps = ps or (1, 1, 0); hy = down * 15 + st * (.4 if down else 1.2); p.pose(62, 92, *ps)
+    HUE = {'e': 'efg', 'r': 'rst', 'b': 'bcl', 'o': 'oqh'}
+    mix = lambda a, b, u: (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+
+    def sail(root, a, b, hue, n, fold=.5):
+        """one sail between two spars: lit along the upper one, in shadow above the lower one, its free edge in rags"""
+        hi, md, lo = HUE[hue]; e = []
+        for i, d in enumerate(((.1, .2, .06, .16), (.18, .05, .2, .1), (.06, .19, .12, .2))[n]):
+            u = (i + 1) / 5; e.append((*mix(mix(a, b, u), root, d + .07 * (1 - abs(2 * u - 1)) + tear * (.55 if i % 2 else .2)), 1))
+        k = p.fill(md, P((*root, 1), (*a, 1), *e, (*b, 1)))
+        p.fill(hi, P((*root, 1), (*a, 1), (*mix(a, b, .34), 1), mix(root, mix(a, b, .3), .55)), k)
+        p.fill(lo, P((*root, 1), mix(root, mix(a, b, .62), .5), (*mix(a, b, .8), 1), (*b, 1)), k)
+        return k
+
+    def side(s):
+        w = (wing + st * .1) * 1.; cw, sw = math.cos(w), math.sin(w); rx, ry = 7, -6 + hy
+        f = lambda x, y: (s * (rx + x * cw - y * sw), ry + x * sw + y * cw)
+        root = f(0, 0); A, B, C, D = f(40, -20), f(42, 4), f(29, 23), f(9, 27)
+        hue = 'rbe' if s < 0 else 'ber'
+        gone = lambda n: ((-1, 1), (1, 3), (1, 1), (-1, 2), (1, 2), (-1, 3)).index((s, n)) < lost
+        if not gone(3): sail(root, C, D, 'o' if s < 0 else 'r', 2)
+        k2 = None if gone(2) else sail(root, B, C, 'e' if s < 0 else 'o', 1); k1 = None if gone(1) else sail(root, A, B, 'b' if s < 0 else 'e', 0)
+        # patches with their stitches
+        for k, (x, y), hu in ((k1, (25, -7), 'r' if s < 0 else 'b'), (k2, (21, 9), 'b' if s < 0 else 'r')):
+            if k is None: continue
+            q = p.fill(HUE[hu][1], P((*f(x - 4, y - 3.6), 1), (*f(x + 3.4, y - 4.4), 1), (*f(x + 4.4, y + 3), 1), (*f(x - 3, y + 4), 1)), k)
+            p.fill(HUE[hu][0], P((*f(x - 4, y - 3.6), 1), (*f(x + 3.4, y - 4.4), 1), (*f(x - 3, y + 2), 1)), q)
+            for a, b in (((-5, -1), (-3, -1)), ((0, -5), (0, -3)), ((3.4, 0), (5.4, 0)), ((1, 2.6), (1, 4.6))): p.stroke('d', P(f(x + a[0], y + a[1]), f(x + b[0], y + b[1])), .8, .8, k)
+        for tip, u in ((D, 1.02), (C, 1.05), (B, 1.04), (A, 1.07)):  # spars, a little longer than the cloth
+            e = mix(root, tip, u); p.stroke('d', P(root, e), 2.6, 1.8); p.stroke('q', P(root, e), 1.4, 1.); 
+        z = mix(root, A, .62); p.stroke('e', P((z[0] - 1.6, z[1] - 2), (z[0] + 1.6, z[1] + 2)), 2.2, 2.2); p.stroke('g', P((z[0] - .6, z[1] - 2), (z[0] + 1, z[1] + 1.6)), .8, .8)  # broken once, bound with string
+
+    # tail
+    if down: q = ((4, 34), (14, 39), (26, 38), (34, 40.4)); bows = ((14, 38.6), (25, 38), (34, 40))
+    else: q = ((0, 20), (st * 2, 27), (-st * 3 + 1, 34), (st * 3, 40)); bows = ((st * 2, 27), (-st * 2.4 + 1, 33.4), (st * 3, 39.4))
+    p.stroke('g', P(*q), 1.4, 1.2)
+    side(-1); side(1)
+    for i, (x, y) in enumerate(bows):
+        hi, md, lo = HUE['rbo'[i]]; r = 5 - i * .6
+        for s in (-1, 1): k = p.fill(md, P((x, y, 1), (x + s * r, y - 2.6, 1), (x + s * r, y + 2.6, 1))); p.fill(hi if s < 0 else lo, P((x, y - 1), (x + s * r, y - 3), (x + s * r, y)), k)
+        p.stroke('d', P((x, y - 1), (x, y + 1)), 1.4, 1.4)
+    # body: a ball of string
+    y = 14 + hy + slack * 7; z = 1 - slack * .5; w = 1 + slack * .5
+    if slack: p.stroke('g', P((-16, 32), (-9, 28), (0, 31), (10, 28), (17, 33), (9, 37), (-4, 35), (-13, 38)), 1.4, 1.4)
+    k = p.fill('f', P((-9 * w, y), (-6 * w, y - 8 * z), (6 * w, y - 8 * z), (9 * w, y), (6 * w, y + 7 * z), (0, y + 9 * z), (-6 * w, y + 7 * z)))
+    p.fill('g', P((3, y - 9), (5, y), (-2, y + 5), (-9, y + 5), (-4, y + 11), (11, y + 9), (11, y - 9)), k)
+    for a in (((-9, y + 1), (-2, y + 3), (8, y - 3)), ((-8, y + 4), (0, y + 6), (8, y + 1)), ((-3, y - 7), (-5, y), (-1, y + 8)), ((3, y - 7), (4, y + 2), (1, y + 9))): p.stroke('h', P(*a), .9, .9, k)
+    p.stroke('e', P((-7, y - 1), (-1, y + 1), (5, y - 3)), .9, .9, k); p.stroke('e', P((-6, y + 4), (-4, y - 4)), .9, .9, k)
+    # hood: one great kite, bent forward over the ball
+    hx = st * .6; Y = lambda y: y + hy - 8 + (3 if down else 0); T, L, R, B, M = (hx, Y(-28), 1), (hx - 19, Y(-7), 1), (hx + 19, Y(-7), 1), (hx, Y(22 + (blow == 2) * 2), 1), (hx, Y(-8), 1)
+    for a, b, hue, sh in () if bare else ((T, L, 'e', 0), (T, R, 'r', 1), (L, B, 'r', 1), (R, B, 'e', 1)):
+        hi, md, lo = HUE[hue]; out = ((a[0] + b[0]) / 2 * (1.1 if blow else .96), (a[1] + b[1]) / 2 + (1 if b is B else 0))
+        k = p.fill(hi if (a is T and not sh) else md, P(M, a, out, b))
+        if a is T: p.fill(md if not sh else hi, P(a, (*mix(a, b, .5), 1), (*mix(M, b, .5), 1), (*M[:2], 1)) if sh else P((*mix(M, a, .1), 1), (*mix(M, b, 1), 1), (*mix(a, b, .8), 1), (*mix(M, a, .25), 1)), k)
+        else: p.fill(lo, P((*mix(M, b, .5), 1), (*mix(a, b, .5), 1), b, (*mix(M, b, .4), 1)), k)
+    p.stroke('h', P(L[:2], M[:2], R[:2]), 2.2, 2.2); p.stroke('q', P((L[0], L[1] - .6), (M[0], M[1] - .6), (R[0], R[1] - .6)), .9, .9)
+    p.stroke('h', P(T[:2], B[:2]), 2.2, 2.); p.stroke('o', P((hx - .5, T[1]), (hx - .5, Y(-9))), .9, .9)
+    for s in (-1, 1):  # torn eye holes and what glows in them
+        x = hx + s * 8; y = Y(-1.6)
+        if bare: continue
+        if shut or down: p.stroke('d', P((x - 4, y + (s > 0) * 2 - 1), (x, y + 1), (x + 4, y + (s < 0) * 2 - 1)), 2.4, 2.4); continue
+        k = p.fill('d', P((x - s * 5.4, y + 2.4, 1), (x + s * 5.6, y - 5, 1), (x + s * 6, y, 1), (x + s * 2.6, y + 4.6), (x - s * 3, y + 4.6)))
+        p.fill('y', P((x - s * 2.6, y + 1.8), (x + s * 2.8, y - 1.6), (x + s * 3, y + 1.6), (x, y + 3.2)), k); p.stroke('d', P((x - s * .3, y - 1), (x - s * .3, y + 4)), 1., 1.)
+    y = Y(9)
+    if bare: pass
+    elif blow == 2: k = p.fill('d', P((hx - 5.4, y + 1), (hx - 2, y - 3), (hx + 2, y - 3), (hx + 5.4, y + 1), (hx + 3, y + 6), (hx - 3, y + 6))); p.fill('t', P((hx - 3, y + 4), (hx, y + 2.4), (hx + 3, y + 4), (hx, y + 7)), k)
+    elif blow: k = p.fill('d', P((hx - 2.4, y + 2), (hx, y), (hx + 2.4, y + 2), (hx, y + 4)))
+    else:
+        p.stroke('d', P((hx - 7, y - 1), (hx - 3, y + 2), (hx + 3, y + 2), (hx + 7, y - 1)), 1.4, 1.4)
+        for i in (-5, -1.8, 1.8, 5): p.stroke('d', P((hx + i, y - 1.4), (hx + i, y + 3.6)), .9, .9)
+    p.pose(62, 92)
+    for x, y, r, hue, a in fly:  # small sails, free again
+        c, d = math.cos(a), math.sin(a); f = lambda u, v: (x + (u * c - v * d) * r, y + (u * d + v * c) * r); hi, md, lo = HUE[hue]
+        p.stroke('g', P(f(0, 1.2), f(.5, 1.8), f(-.1, 2.3)), 1., 1.)
+        p.fill(hi, P((*f(0, -1), 1), (*f(-.8, -.1), 1), (*f(0, 1.3), 1))); p.fill(md, P((*f(0, -1), 1), (*f(.8, -.1), 1), (*f(0, 1.3), 1))); p.stroke('d', P(f(-.7, -.1), f(.7, -.1)), .8, .8)
+    return p.tidy().edge('k').out()
+
+
+def b_gallowind():
+    g = gallowind
+    sheet('gallowind', {'idle': (6, [g(t) for t in range(4)]), 'gust': (6, [g(0, -.3, 1), g(1, -.4, 1), g(0, .35, 2), g(1, .3, 2)]), 'stun': (6, [g(t, .42, down=1) for t in range(4)]),
+                        'hurt': (12, [g(0, .15, shut=1, ps=(1.02, .97, -.05)), g(0, -.1, shut=1, ps=(.98, 1, .04))]),
+                        'die': (7, [g(0, .1, shut=1, tear=.3, lost=1, fly=((-40, -34, 6, 'b', -.4),)),
+                                    g(1, .3, shut=1, tear=.4, lost=2, slack=.2, ps=(1, .97, .05), fly=((-30, -42, 5, 'b', .3), (42, -18, 6, 'r', .4))),
+                                    g(0, .42, down=1, tear=.4, lost=4, slack=.5, fly=((36, -34, 5.4, 'r', -.2), (46, -8, 6, 'e', .5), (-44, -12, 6, 'e', -.5))),
+                                    g(0, .42, down=1, lost=6, slack=.8, fly=((38, -38, 5, 'e', .2), (-36, -30, 5.4, 'e', .3), (48, -6, 6, 'o', .5), (-46, -2, 6, 'o', -.4))),
+                                    g(0, .42, down=1, lost=6, slack=1, bare=1, ps=(1, .7, .03), fly=((-22, -36, 5, 'o', -.3), (40, -30, 5.4, 'o', .2), (-9, -14, 6.4, 'e', -.4), (14, -20, 6.4, 'r', .4))),
+                                    g(0, .42, down=1, lost=6, slack=1, bare=1, ps=(1.02, .42, .02), fly=((-14, -40, 5, 'e', .3), (20, -39, 5, 'r', -.3)))])}, 62, 94)
+
+
+def barnking(t=0, op=.5, small=0., spit=0, lean=0., ps=None, crown=(0, 0, 0), shut=0, dead=0, look=0):
+    """a heap of barnacles that sat down on a locker and stayed: one great shell with a face behind its two doors, a crowd of small shells round it, on top the ship's chandelier.
+    op: how far the great doors stand open; small: the small ones (each has one eye); crown: how far the chandelier is off (x, y, turn); dead: how many small shells have shut for good"""
+    p = Pic(108, 88, {'1': '#f4e8dc', '2': '#c4b0cc', '3': '#9480a8', '4': '#64547c', '5': '#3c3058', 'i': '#241430', 'p': '#e88c94', 'q': '#a44c70',
+                      'y': '#f8e060', 'o': '#d89030', 'n': '#84482c', 'f': '#fffce0', 'g': '#54987c', 'h': '#2c5c60', 'k': '#160c1a'},
+            {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'i': 'k', 'p': 'q', 'q': '5', 'y': 'n', 'o': 'n', 'n': 'k', 'f': 'o', 'g': 'h', 'h': 'k'})
+    st = S(t); p.at(54, 81); ps = ps or (1, 1, 0); base = lambda: p.pose(0 + 54, 81, *ps); base()
+
+    def shell(x, y, W, R, H, rot=0., o=0., eye=1, seed=0):
+        """one barnacle: a cone of fluted plates with two doors in its top"""
+        c, s = math.cos(rot), math.sin(rot); f = lambda *a: P(*[(x + u * c + v * s, y + u * s - v * c, *q) for u, v, *q in a]); r = R * .62
+        p.fill('5', f((-W - 1.2, -1.4), (-W * .86 - 1, H * .4), (-R - 1.4, H), (0, H + r + 1), (R + 1.4, H), (W * .86 + 1, H * .4), (W + 1.2, -1.4), (0, -2.6)))
+        k = p.fill('3', f((-W, -.4), (-W * .8, H * .4), (-R, H), (0, H + r), (R, H), (W * .8, H * .4), (W, -.4), (0, -1.6)))
+        p.fill('2', f((-W - 1, -1), (-W, H * .5), (-R - 1, H + 2), (-R * .2, H + 2), (-W * .3, -2)), k); p.fill('4', f((R * .45, H), (W * .42, -3), (W + 2, -3), (W + 2, H * .5), (R + 2, H + 1)), k)
+        p.stroke('1', f((-R * .9, H - 1), (-W * .78, H * .3)), 1.3, .8, k)
+        for u in (-.42, .12, .6): p.stroke('5' if u > .5 else '4', f((R * u, H - r * .6), (W * u * 1.05, -2)), .8, 1.5 if W > 9 else 1, k)
+        p.fill('1', f((-R - .3, H), (-R * .6, H + r * .85), (0, H + r + .5), (R * .6, H + r * .85), (R + .3, H), (R * .6, H - r * .85), (0, H - r - .3), (-R * .6, H - r * .85)))
+        p.fill('2', f((0, H + r + 1), (R + 1, H + r), (R + 1, H - r - 1), (0, H - r - 1), (R * .5, H)), None, '1')
+        a = R - 1.1; b = r - .8; m = p.fill('i', f((-a, H), (-a * .6, H + b * .85), (0, H + b), (a * .6, H + b * .85), (a, H), (a * .6, H - b * .85), (0, H - b), (-a * .6, H - b * .85)))
+        if o > .3 and eye:
+            q = p.fill('y', f((-a * .62, H), (0, H + b * .8), (a * .62, H), (0, H - b * .8)), m); p.stroke('k', f((look * .8, H + b * .5), (look * .8, H - b * .5)), 1.1, 1.1, q)
+        if o < .95:
+            z = a * o; p.fill('2', f((-a - 1, H + r, 1), (-z, H + r, 1), (-z, H - r, 1), (-a - 1, H - r, 1)), m); p.fill('4', f((a + 1, H + r, 1), (z, H + r, 1), (z, H - r, 1), (a + 1, H - r, 1)), m)
+            if o < .15: p.stroke('k', f((.4, H + r), (-.3, H), (.4, H - r)), 1, 1, m)
+
+    def feather(q, w=1.8, c='p'):
+        """a barnacle's feathery leg"""
+        p.stroke('q', P(*q), w + 1.2, 1.4); p.stroke(c, P(*q), w, .8)
+
+    def lamp(x, y, rot, part):
+        """the chandelier; part 0: what is behind the shell, 1: what is in front"""
+        c, s = math.cos(rot), math.sin(rot); f = lambda *a: P(*[(x + u * c - v * s, y + u * s + v * c, *q) for u, v, *q in a])
+        def candle(u, v, h=5.4):
+            p.stroke('n', f((u, v + .6), (u, v - h)), 3.4, 3.4); p.stroke('1', f((u, v), (u, v - h)), 2, 2); p.stroke('o', f((u - 2.2, v + .4), (u + 2.2, v + .4)), 1.6, 1.6)
+            if not dead or part and dead < 4: w = .5 * S(t + u); p.fill('y', f((u - 1.5, v - h - 1), (u + w, v - h - 5.4), (u + 1.5, v - h - 1), (u, v - h + .6))); p.stroke('f', f((u, v - h - .4), (u, v - h - 2.4)), 1, 1)
+        if not part:
+            p.stroke('n', f((-15, 0), (-10, -4), (0, -5.4), (10, -4), (15, 0)), 3, 3, mid=3); p.stroke('o', f((-15, 0), (-10, -4), (0, -5.4), (10, -4), (15, 0)), 1.4, 1.4)
+            for u in (-8, 8): candle(u, -4.4)
+            p.stroke('n', f((0, -4), (0, -14)), 3.6, 2.6); p.stroke('o', f((-.4, -4), (-.4, -14)), 1.6, 1.2); p.fill('n', f((-3, -16), (0, -19), (3, -16), (0, -13))); p.fill('o', f((-2, -16), (0, -18), (1.4, -16.4), (-.4, -14)))
+            for i in (-1, 1): p.stroke('n', f((0, -12), (i * 8, -9), (i * 14.6, -1)), 2, 1.6)
+        else:
+            q = ((-15.4, -.6), (-10, 3.6), (0, 5.2), (10, 3.6), (15.4, -.6)); p.stroke('n', f(*q), 4.6, 4.6); p.stroke('o', f(*q), 3, 3); p.stroke('y', f((-14, -.4), (-9, 2.6), (0, 4.2), (5, 3.6)), 1, 1)
+            for u, v in ((-15, 0), (0, 4.4), (15, 0)): candle(u, v, 6)
+            for u, v in ((-11, 6), (-5, 7.6), (5, 7.6), (11, 6)): p.fill('n', f((u - 2, v - 1), (u, v + 5), (u + 2, v - 1))); p.fill('f', f((u - 1, v - .6), (u, v + 3.6), (u + 1, v - .6)))
+
+    e = lambda i: 0 if i < dead else max(0., min(1., small + (.18 * S(t + i) if 0 < small < 1 else 0)))
+    b = st * .7; X, Y, Z = crown
+    p.pose(54, 81, ps[0], ps[1], ps[2] + lean * .5)
+    shell(-19, -27, 9, 5, 14, -.62, e(7)); shell(20, -26, 10, 5.4, 14, .66, e(4)); shell(-30, -10, 10, 5.4, 13, -.95, e(2)); shell(31, -10, 9.4, 5, 12, .98, e(6))
+    if not X: lamp(X, -56 + b + Y, lean * .6 + Z, 0)
+    # the great shell
+    f = lambda *a: P(*[(q[0], q[1] + b * (q[1] < -12), *q[2:]) for q in a])
+    p.fill('5', f((-27, 0), (-24.6, -20), (-19, -44), (-11, -56), (0, -58.4), (11, -56), (19, -44), (24.6, -20), (27, 0)))
+    k = p.fill('3', f((-25.6, 0), (-23.2, -20), (-17.6, -43.4), (-10, -54.6), (0, -57), (10, -54.6), (17.6, -43.4), (23.2, -20), (25.6, 0)))
+    p.fill('2', f((-28, 0), (-26, -22), (-18, -46), (-9, -58), (0, -58), (-7, -48), (-14, -24), (-15, 0)), k); p.fill('4', f((8, -58), (13, -44), (13, -20), (15, 2), (30, 2), (30, -30), (20, -56)), k)
+    p.stroke('1', f((-9, -54), (-15.6, -43), (-20.6, -24)), 1.4, 1, k, mid=2.2)
+    for q in (((-5, -56), (-14, -40), (-17, -4)), ((5, -56), (14, -42), (16, -4)), ((13, -50), (20, -32), (22, -8)), ((-2, -20), (-3, -4)), ((7, -20), (8, -4))): p.stroke('5' if q[0][0] > 4 else '4', f(*q), .8, 1.7, k)
+    for q in (((-21, -24), (-16, -22.6)), ((15, -46), (18, -44)), ((17, -22), (22, -23.4))): p.stroke('5', f(*q), 1, 1, k)
+    # the doorway
+    cy = -34 + b; el = lambda a, c, y=0.: P((-a, cy + y), (-a * .72, cy - c * .74 + y), (0, cy - c + y), (a * .72, cy - c * .74 + y), (a, cy + y), (a * .72, cy + c * .74 + y), (0, cy + c + y), (-a * .72, cy + c * .74 + y))
+    p.fill('5', el(16.4, 13.2, .6)); r = p.fill('1', el(15.2, 12)); p.fill('2', P((3, cy - 14), (18, cy - 14), (18, cy + 14), (-6, cy + 14), (6, cy + 6)), r); m = p.fill('i', el(12.8, 9.8))
+    if spit:
+        p.fill('q', el(10.6, 8, 1), m); z = p.fill('p', el(9.4, 6.6, 1.6), m); p.fill('i', el(6.4, 4.4, 1.6), z)
+        for i in (-1, 1): p.stroke('y', P((i * 9, cy - 7), (i * 4, cy - 5)), 1.6, 1.2, m)
+    elif op > .3:
+        for i in (-1, 1):
+            u, v = round(i * 4.4 - 2.5), round(cy - 4)
+            if shut: p.rows(u, v + 1, ['y...y', '.yyy.'] if op < .9 else ['y..y.', '.yy..', 'y..y.'])
+            else: p.rows(u, v, (['oo...', 'yyyo.', 'ykky.', 'ykky.', '.yy..'] if i < 0 else ['...oo', '.oyyy', '.ykky', '.ykky', '..yy.']) if op < .9 else ['.yyy.', 'yyyyy', 'yykyy', 'yykyy', '.yyy.'])
+    if op < .95 and not spit:
+        z = 12.8 * op; p.fill('2', P((-15, cy - 12, 1), (-z - .6, cy - 12, 1), (-z + .8, cy, 1), (-z - .6, cy + 12, 1), (-15, cy + 12, 1)), m); p.fill('4', P((15, cy - 12, 1), (z + .6, cy - 12, 1), (z - .8, cy, 1), (z + .6, cy + 12, 1), (15, cy + 12, 1)), m)
+        for i in (-1, 1): [p.stroke('4' if i < 0 else '5', P((i * u, cy - 11), (i * (u + .6), cy + 11)), .8, .8, m) for u in (z + 4, z + 8) if u < 12]
+        if op < .1: p.stroke('k', P((0, cy - 11), (.9, cy - 4), (-.6, cy + 3), (0, cy + 11)), 1.2, 1.2, m)
+    if op > .3 or spit:  # his beard and moustache: the feathery legs
+        w = st * 1.2; l = 1 if op < .9 and not spit else 1.35
+        for i in (-1, 1):
+            feather(((i * 4, cy + 7), (i * 8 * l, cy + 12 + w * i), (i * 10 * l, cy + 19), (i * 7 * l, cy + 21 + w))); feather(((i * 5, cy + 5), (i * 12 * l, cy + 7 - w), (i * 18 * l, cy + 5 + w * i), (i * 18.6 * l, cy + .6)))
+        feather(((0, cy + 7), (-1 + w, cy + 14), (1.4, cy + 21), (-1.6 + w, cy + 24)), 2.2)
+    if not X: lamp(X, -55 + b + Y, lean * .6 + Z, 1)
+    base()
+    shell(-35, 0, 9, 4.8, 9, -.3, e(1)); shell(36, 0, 8.4, 4.4, 8, .3, e(8)); shell(-19, 1, 12, 6.6, 13, -.14, e(3)); shell(20, 1, 12.4, 6.8, 14, .12, e(5)); shell(1, 2, 9, 5, 7.4, 0, e(0))
+    p.stroke('h', P((-29, -3), (-31, -9), (-27.6, -14)), 2.6, 1.4); p.stroke('g', P((-29, -3), (-31, -9), (-27.6, -14)), 1.4, .8)
+    p.stroke('h', P((9, 0), (10.6, -5), (8, -10)), 2.4, 1.2); p.stroke('g', P((9, 0), (10.6, -5), (8, -10)), 1.2, .8)
+    if X: p.tf = None; lamp(X, Y, Z, 0); lamp(X, Y, Z, 1)
+    return p.tidy().edge('k').out()
+
+
+def b_barnking():
+    g = barnking
+    sheet('barnking', {'idle': (5, [g(t, .55, look=(0, 1, 0, -1)[t]) for t in range(4)]), 'shut': (5, [g(t, 0) for t in range(4)]),
+                       'spit': (8, [g(0, .2, ps=(1.05, .92, 0)), g(1, 1, spit=1, ps=(.96, 1.05, 0))]), 'open': (6, [g(t, 1, 1, look=(0, 1, 0, -1)[t]) for t in range(4)])}, 54, 81)
+
+
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+DRAFT = {'barnking': b_barnking}  # begun, built only when named
 
 
 def build(names=None):

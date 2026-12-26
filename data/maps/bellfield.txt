@@ -2,8 +2,8 @@
 // One idea: the stones on the hill hum a tune; whoever rings it back opens the hill.
 //   first visit  the square, the fields, the stones in the clearing north-west
 //   seen early   the islet in the river (36,26, Eelskin), the cracked mound north-east (70,8, Burstfish), the ledge south-east (pit 68,29, Bellows)
-// WRITTEN SO FAR: ground, doors, houses, marks, people and signs. Stones, scenes, secrets, foes: plan in docs/handoff/world.md
-@map bellfield unit=20x12 theme=town music=bellfield title="Bellfield"
+//   any time     a hollow wall in the south face of the hill (31,12, between two flowers); the magpie's nest north of the houses (40,3)
+@map bellfield unit=20x12 theme=town music=bellfield title="Bellfield" grey="act>=16"
 @room fields at=0,0 size=4x3
 ##################################~~~~########################::################
 ##################################~~~~########################::################
@@ -16,8 +16,8 @@
 ##...%%.....,,,,,,,,,,,,,,,,,..%%.~~~~..............*.....*...::..%%%%,%%%%...##
 ##...%%.....,,,,,,,,,,,,,,,,,..%%.~~~~........................::..ww.........###
 ##...%%.....,,,,,,,,,,,,,,,,,..%%~~~~........HHHHH...HHHHH.www::.............###
-###..%%%%..........::........%%%%~~~~........HHHHH...HHHHH....::..............##
-##...%%%%..........::........%%%%~~~~....*..*HHcHH...HcHHH....::HHHHH.........##
+###..%%%%..........::........%%,%~~~~........HHHHH...HHHHH....::..............##
+##...%%%%..........::........%%,%~~~~....*..*HHcHH...HcHHH....::HHHHH.........##
 ###............*...::...www......~~~~.........ccccccccccccccc.::HHHHH.........##
 ##.................::...www.......~~~~.....*..ccccccccccccccc.::H:HHH........###
 ###................::.............~~~~........ccccccccccccccc.::.:............##
@@ -49,7 +49,6 @@ H: tile g=grass f=solid
 // + 0,17 door thornwick/east id=west dir=l how=edge size=1x2
 // + 79,17 door harrowdown/west id=east dir=r how=edge size=1x2
 // + 14,35 door millbrook/north id=mill dir=d how=edge size=2x1
-// + the caves in the hill (bellfield_caves/c1 to c4), one for each stone tune
 // h_log2 has its door 14 px left of its middle, off=14,0 puts the door on the door cell
 // houses: Hobb the reeve, Miri's bakery, Tibb, Kit, Odo. Their doors stay shut until the interiors are made
 + 47,12 prop h_log1 solid=0
@@ -80,13 +79,13 @@ H: tile g=grass f=solid
 + 52,15 npc verger_b dir=d if="act<=2 !verger_gone"
 + 48,14 npc hobb dir=d
 + 55,14 npc miri dir=d
-+ 25,10 npc odo dir=l
++ 28,10 npc odo dir=l if="act<14 | act>=16"
 + 57,20 npc kit dir=r
 + 58,20 prop barrel solid=12x8
-+ 45,25 npc tibb dir=d
++ 45,25 npc tibb dir=d if="act<14 | act>=16"
 // Kit's frog keeps its colour in the grey time
-+ 59,20 prop frog anim=sit solid=0 if="act<16"
-+ 59,20 prop frog anim=open solid=0 if="act>=16"
++ 59,20 prop frog anim=sit solid=0 if="act<16" colour=1
++ 59,20 prop frog anim=open solid=0 if="act>=16" colour=1
 // the little bell on its crooked post
 + 53,17 sign bell_bellfield look=smallbell
 + 51,20 sign sign_bellfield
@@ -97,13 +96,13 @@ H: tile g=grass f=solid
 + 57,13 sign poster_bellfield look=poster_post:vane if="act<5"
 + 47,25 sign poster_bellfield look=poster_post:vane if="act<5"
 + 53,25 sign poster_bellfield look=poster_post:vane if="act<5"
-+ 67,15 sign poster_bellfield look=poster_post:vane if="act<5"
-+ 47,18 sign poster_bellfield look=goose:hat if="act>=14"
++ 68,15 sign poster_bellfield look=poster_post:vane if="act<5"
++ 47,18 sign poster_bellfield look=goose:hat if="act>=14" colour=1
 // geese
-+ 47,18 prop goose anim=idle solid=14x8 if="act<14"
-+ 49,19 prop goose anim=peck solid=14x8
-+ 57,16 prop goose anim=idle solid=14x8
-+ 42,20 prop goose anim=peck solid=14x8
++ 47,18 prop goose anim=idle solid=14x8 if="act<14" colour=1
++ 49,19 prop goose anim=peck solid=14x8 colour=1
++ 57,16 prop goose anim=idle solid=14x8 colour=1
++ 42,20 prop goose anim=peck solid=14x8 colour=1
 // small things and trees
 + 60,13 prop flowers anim=pink solid=0
 + 50,13 prop flowers anim=red solid=0
@@ -114,3 +113,92 @@ H: tile g=grass f=solid
 + 28,15 prop tree anim=oak
 + 41,10 prop tree anim=oak
 + 55,31 prop tree anim=oak
+// ---- step 3: scenes, the stones and the caves ----
+// arriving: the way up from the road, the bridge, the north road, the east road. The Verger only once she has seen the square
++ 47,22 zone bellfield_arrive size=6x1 if="!bellfield_seen"
++ 44,17 zone bellfield_arrive size=1x2 if="!bellfield_seen"
++ 61,14 zone bellfield_arrive size=1x7 if="!bellfield_seen"
++ 46,13 zone bellfield_verger size=15x6 if="bellfield_seen act<=2 !verger_gone"
+// the four stones: n=1 D, 2 B, 3 A, 4 E (the first four bells of the Tidebell). They hum a tune, she rings it back in the same order
++ 9,12 zone stones_hum size=20x1 if="!stones_heard"
++ 20,10 mark goal_stones
++ 14,9 sounding n=1
++ 18,9 sounding n=2
++ 22,9 sounding n=3
++ 26,9 sounding n=4
+// the second is the opening of Nell's lullaby (E D B A); the fourth ends in the Tidebell's own D B A E, and the hill adds the note that is missing
++ 20,8 tune notes="1 2 3" set=tune_1 if="stones_heard !tune_1"
++ 20,8 tune notes="4 1 2 3" set=tune_2 if="tunes>=1 !tune_2"
++ 20,8 tune notes="3 2 1 2 4" set=tune_3 if="tunes>=2 !tune_3"
++ 20,8 tune notes="3 4 1 2 3 4" set=tune_4 if="tunes>=3 !tune_4"
++ 10,6 swap d open="tune_1" size=2x1
++ 10,6 door bellfield_caves/c1 id=cave1 dir=u how=edge size=2x1 if="tune_1"
++ 10,7 mark hill_1
++ 7,7 zone stones_open_1 size=24x5 if="tune_1"
++ 16,6 swap d open="tune_2" size=2x1
++ 16,6 door bellfield_caves/c2 id=cave2 dir=u how=edge size=2x1 if="tune_2"
++ 16,7 mark hill_2
++ 7,7 zone stones_open_2 size=24x5 if="tune_2"
++ 22,6 swap d open="tune_3" size=2x1
++ 22,6 door bellfield_caves/c3 id=cave3 dir=u how=edge size=2x1 if="tune_3"
++ 22,7 mark hill_3
++ 7,7 zone stones_open_3 size=24x5 if="tune_3"
++ 28,6 swap d open="tune_4" size=2x1
++ 28,6 door bellfield_caves/c4 id=cave4 dir=u how=edge size=2x1 if="tune_4"
++ 28,7 mark hill_4
++ 7,7 zone stones_open_4 size=24x5 if="tune_4"
+
+// ---- step 4: secrets ----
+// the magpie's nest: feathers lead from the bell between the two houses to a stump behind bushes; the pin mends the bell
++ 52,16 prop bit anim=feather solid=0 if="!pin_bellfield"
++ 51,12 prop bit anim=feather solid=0 if="!pin_bellfield"
++ 50,9 prop bit anim=feather solid=0 if="!pin_bellfield"
++ 47,6 prop bit anim=feather solid=0 if="!pin_bellfield"
++ 43,5 prop bit anim=feather solid=0 if="!pin_bellfield"
++ 40,3 sign magpie_nest look=stump
++ 39,3 bush
++ 39,4 bush
++ 40,4 bush drop=brass:1
++ 41,4 bush
++ 41,3 bush
+// hollow wall in the south face of the hill, a flower on each side
++ 30,13 prop flowers anim=blue solid=0
++ 32,13 prop flowers anim=blue solid=0
++ 31,12 hollow id=bellfield_hollow keep=1
++ 31,11 chest brass:30 id=bellfield_hollow_chest
+// the cracked mound (Burstfish)
++ 70,8 crackwall id=bellfield_mound
++ 70,6 chest brass:100 id=bellfield_mound_chest
++ 69,5 pot drop=brass:1
++ 71,5 pot drop=brass:5
+// the islet (Eelskin)
++ 36,26 chest brass:50 id=bellfield_islet
+// the shelf behind the gap (Bellows)
++ 73,29 chest shard big=1 id=shard_8
+
+// ---- step 4: foes; none by the south road and none in the square ----
++ 10,19 foe thimble if="act<16"
++ 25,16 foe thimble if="act<16"
++ 72,18 foe thimble if="act<16"
++ 11,27 foe burrback if="act<16"
++ 23,29 foe burrback if="act<16"
++ 74,19 foe burrback if="act<16"
++ 7,14 foe murmur if="act<16"
++ 73,10 foe murmur if="act<16"
+
+// ---- step 4: later stages ----
+// from act 3: green comes in at the western edge, from Thornwick
++ 3,15 prop bush anim=green solid=0 if="act>=3"
++ 2,19 prop bush anim=berry solid=0 if="act>=3"
++ 4,20 prop bush anim=green solid=0 if="act>=3"
++ 4,14 prop flowers anim=pink solid=0 if="act>=3"
++ 5,19 prop flowers anim=red solid=0 if="act>=3"
++ 3,13 prop flowers anim=blue solid=0 if="act>=3"
+// act 14: flags between the houses, Odo and Mother Tibb in the square
++ 50,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 52,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 47,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 49,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 51,24 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 58,17 npc odo dir=l if="act>=14 act<16"
++ 50,16 npc tibb dir=d if="act>=14 act<16"

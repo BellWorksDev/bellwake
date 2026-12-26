@@ -41,6 +41,51 @@ nell: I know how it ends, too.
 > cam nell 40
 > set stones_heard
 
+// one for each tune played back; the map starts them (zone over the clearing), they count the tunes
+## scene stones_open_1
+> wait 30
+> cam hill_1 60
+> sfx stone
+> wait 40
+: The hill clears its throat. Where there was rock, there is a doorway, with a cold draught in it.
+cob: You were *polite* to a rock, and it let you in.
+nell: It asked first.
+> cam nell 40
+> add tunes 1
+
+## scene stones_open_2
+> wait 30
+> cam hill_2 60
+> sfx stone
+> wait 40
+: A second door. The turf over it has not been cut. It has simply made room.
+nell: That one was Gran's. The song for when I couldn't sleep. It starts just like that.
+cob: Then who taught it to the stones?
+nell: Or who taught it to Gran?
+> cam nell 40
+> add tunes 1
+
+## scene stones_open_3
+> wait 30
+> cam hill_3 60
+> sfx stone
+> wait 40
+: A third door, lower than the others. Something inside it scuttles, and then pretends it did not.
+cob: After you.
+> cam nell 40
+> add tunes 1
+
+## scene stones_open_4
+> wait 30
+> cam hill_4 60
+> sfx stone
+> wait 60
+: The stones finish, and wait. Then, from inside the hill, comes one more note. High, and very small.
+nell: *That's* how it ends.
+cob: Four stones. Five notes. Who's the fifth?
+> cam nell 40
+> add tunes 1
+
 // ---------------- Bellfield ----------------
 
 ## talk verger_b name=Verger sheet=verger portrait=p_verger voice=text_c here="act<=2 !verger_gone"
@@ -171,6 +216,20 @@ nell: That one's done, Osk.
 again
 : The pin is gone. There are magpie feathers on the post.
 
+## talk magpie_nest
+? mended_bellfield
+: The nest again. There's a new button in it already. Business is good.
+? pin_bellfield
+: Buttons, a spoon, a thimble. Your own button lies on top, in the best place.
+?
+: A magpie's nest in a hollow stump. Buttons, a spoon, a thimble. And an iron pin with a tiny hammer on its head.
+> sfx pickup
+> set pin_bellfield
+nell: That's Osk's mark. It's the pin of the market bell!
+: You leave a button in its place. Fair is fair.
+again
+: Buttons, a spoon, a thimble. Somewhere above you, somebody is counting them.
+
 ## talk poster_bellfield
 ? act>=14
 : The poster has been folded into a very good hat, and is on the goose.
@@ -182,6 +241,14 @@ again
 ## talk sign_bellfield
 ?
 : *Bellfield.* West: Thornwick. North: the Old Road. East: Harrowdown. South: Millbrook, Saltry. No geese after dark.
+
+## talk cave_verse
+?
+: Scratched low, at a child's height: "Four as they stand outside. Then the small one. She is shy."
+
+## talk cave_sisters
+?
+: Five round shapes, painted in a row, holding hands. The last has been gone over often, so it would not fade.
 
 ## talk stone_verse
 ?

@@ -118,7 +118,7 @@ static func _read(id: String, m: Map, raw: Array, top: bool) -> void:
 			var r := Room.new()
 			r.o = opts(ln.substr(5))
 			r.name = r.o[""][0]
-			for k: String in ["theme", "music", "weather", "dark", "title", "amb"]:
+			for k: String in ["theme", "music", "weather", "dark", "title", "amb", "grey"]:
 				if not r.o.has(k):
 					if o.has(k): r.o[k] = o[k]
 					elif not top and m.o.has(k): r.o[k] = m.o[k]

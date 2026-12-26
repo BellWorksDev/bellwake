@@ -1,4 +1,4 @@
-{"common": {"id": "name", "if": "cond", "look": "look", "dir": "u|d|l|r", "size": "cells", "keep": "flag", "on": "char"},
+{"common": {"id": "name", "if": "cond", "look": "look", "dir": "u|d|l|r", "size": "cells", "keep": "flag", "on": "char", "colour": "flag"},
 "boxes": {"anvil":[10,8],"barrel":[7,8],"bed":[9,26],"nell_bed":[9,26],"boat":[22,14],"buoy":[6,6],"chair":[6,7],"counter":[8,12],"feast_table":[16,14],"fence":[8,6],"gate_bench":[15,8],"grave":[7,7],"hay":[11,10],"hen_crate":[11,9],"lamp":[4,5],"nets":[14,8],"osk_drawer":[16,14],"pot":[6,9],"saltpillar":[8,9],"scarecrow":[4,5],"shelf":[16,10],"smallbell":[6,6],"stall":[23,16],"statue":[10,10],"stool":[5,6],"stools_stacked":[6,8],"stove":[11,12],"stove_out":[11,12],"table":[16,14],"tree":[7,8],"vane":[5,6],"well":[13,13],"crate":[8,14],"tidebell":[22,12]},
 "kinds": {
 "start": {"doc": "where a new game or a plain visit begins", "arg": "name?", "keys": {}, "point": 1},

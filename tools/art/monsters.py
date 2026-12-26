@@ -751,8 +751,6 @@ def build():
                         'hurt': hurt(lambda: lurk(0)), 'die': flop(lambda: lurk(0))})
     sheet('slagling', {'idle': (6, [slag(t) for t in T]), 'cold': (0, [slag(0, True)]),
                        'hurt': hurt(lambda: slag(0)), 'die': smash(lambda: slag(0, True), ramp('#9098a8', 5)[:-1], ramp('#9098a8', 5)[:-1], ramp('#d85020', 5, light=1.6)[:-1], n=9)})
-    sheet('anvilhead', {'idle': (6, [anvil(t) for t in T]), 'charge': (14, [anvil(t) for t in T]), 'stun': (0, [anvil(0, True)]),
-                        'hurt': hurt(lambda: anvil(0)), 'die': flop(lambda: anvil(0))})
     sheet('rimewight', {'idle': (5, [rime(t) for t in T]), 'blow': (6, [rime(t, True) for t in T[:2]]),
                         'hurt': hurt(lambda: rime(0)), 'die': smash(lambda: rime(0), '#90c8e8', '#90c8e8', '#5878b0', n=10)})
     sheet('shardling', {'idle': (6, [shard(t) for t in T]),
@@ -769,10 +767,6 @@ def build():
                          'hurt': hurt(lambda: bat(0)), 'die': flop(lambda: bat(0), z=.85)})
     sheet('barnking', {'idle': (3, [barnaclod(0, 2.4), barnaclod(.3, 2.4)]), 'spit': (0, [barnaclod(1, 2.4)]),
                        'hurt': hurt(lambda: barnaclod(0, 2.4)), 'die': smash(lambda: barnaclod(0, 2.4), *[ramp('#7a7088', 5)[:4]] * 3, '#e8d8b0', *[ramp('#7a7088', 5)[:3]] * 3, n=22, size=8, rx=27, hop=8, ks=BIG)})
-    sheet('gallowind', keep({'idle': (6, [gallowind(t) for t in T]), 'stun': (6, [gallowind(t, 1) for t in T[:2]])}, {
-                        'hurt': hurt(lambda: gallowind(0)),
-                        'die': (7, [posed(lambda: gallowind(a, tear=q), foot=71, rot=o, sx=x, sy=y, lift=u) for a, q, o, x, y, u in
-                                    ((0, .4, .25, .95, .95, 6), (1.6, .7, -.35, .9, .8, 4), (3, .9, .3, .9, .6, 2), (4, 1, .12, .95, .42, 0), (4, 1, .05, 1, .3, 0))])}))
     sheet('unpoured', keep({'idle': (5, [unpoured(t) for t in T]), 'cold': (0, [unpoured(0, 1, 0), unpoured(0, 1, 1), unpoured(0, 1, 2)])}, {
                        'hurt': hurt(lambda: unpoured(0, 1, 1)),
                        'die': smash(lambda: unpoured(0, 1, 2), *[ramp('#686c80', 6)[:5]] * 3, ramp('#d04818', 6, light=1.7)[:4], *[ramp('#686c80', 6)[:4]] * 3, n=26, size=12, rx=30, hop=10, ks=BIG)}))

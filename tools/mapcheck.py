@@ -19,8 +19,8 @@ GD = (ROOT / "src/maps.gd").read_text(encoding="utf8")
 THEMES = set(re.findall(r'^\t"(\w+)": \[', GD, re.M))
 FLAGS = {"tide", "float", "nofoe", "solid"}
 PLAIN = set(".,:;=|c_ingdFWw*~-tfol^>v<# %")
-MAPKEYS = {"unit", "theme", "music", "weather", "dark", "title", "amb", "scroll"}
-ROOMKEYS = {"at", "size", "cells", "off", "theme", "music", "weather", "dark", "title", "amb", "floor"}
+MAPKEYS = {"unit", "theme", "music", "weather", "dark", "title", "amb", "scroll", "grey"}
+ROOMKEYS = {"at", "size", "cells", "off", "theme", "music", "weather", "dark", "title", "amb", "floor", "grey"}
 WALLS = set("#% ")
 
 _t = load("art/tiles.json")
@@ -67,6 +67,7 @@ def read(name, top=None, seen=()):
             if "unit" in o:
                 if v2(o["unit"]): unit = v2(o["unit"])
                 else: bad(at, "unit= must be WxH")
+            if "grey" in o: cond(at, o["grey"])
             if "theme" in o and o["theme"] not in THEMES: bad(at, f"unknown theme '{o['theme']}'")
         elif ln.startswith("@part"):
             rooms += read(ln[5:].strip(), top or o, seen + (name,))[1]
@@ -76,6 +77,7 @@ def read(name, top=None, seen=()):
             r.name, r.at, r.o, r.leg, r.ents, r.file = (w or ["?"])[0], at, ro, {}, [], name
             for k in ro:
                 if k not in ROOMKEYS: bad(at, f"unknown room option '{k}'")
+            if "grey" in ro: cond(at, ro["grey"])
             if ro.get("theme", "town") not in THEMES: bad(at, f"unknown theme '{ro['theme']}'")
             s = v2(ro.get("size", "1x1")) or (1, 1)
             r.w, r.h = v2(ro["cells"]) or (1, 1) if "cells" in ro else (s[0] * unit[0], s[1] * unit[1])

@@ -1,0 +1,100 @@
+// The four caves in the hill of Bellfield. Each opens when one tune of the standing stones is played back (tune_1 to tune_4). Not joined to each other.
+//   c1  one Murmur in the fog of the room; the gate opens when it is gone                       (a short reward)
+//   c2  three stones, one of them shut in behind rock: a Toll goes through walls, but reaches under 5 cells: two or three Tolls, one after another, before the first goes dark
+//   c3  a hole too small for Nell: Cob goes through and pulls the lever; burrbacks on the way
+//   c4  the four stones of the hill, small, and the fifth: she plays the whole tune. Shard 2
+@map bellfield_caves unit=20x12 theme=cave music=cave amb=drip title="The Humming Hill" grey="act>=16"
+
+@room c1 at=0,0
+####################
+####################
+########....########
+########....########
+########....########
+#########..#########
+##................##
+##..,,......,,....##
+##..,,,......,,...##
+##................##
+#########..#########
+#########..#########
++ 9,9 start dir=u
++ 9,11 door bellfield/cave1 id=c1 dir=d how=edge size=2x1
++ 13,7 foe murmur
++ 9,5 gate open="clear" id=c1_gate keep=1
++ 9,3 chest brass:20 id=c1_chest
++ 3,6 pot
++ 16,6 pot drop=brass:1
++ 16,9 pot
+
+@room c2 at=2,0
+####################
+####################
+##...####....###..##
+##...####....###..##
+##...####....###..##
+##...#####..####..##
+##...#####..########
+##................##
+##......,,........##
+##.....,,,,.......##
+#########..#########
+#########..#########
++ 9,11 door bellfield/cave2 id=c2 dir=d how=edge size=2x1
++ 3,3 sounding set=@three time=240
++ 16,3 sounding set=@three time=240
++ 14,8 sounding set=@three time=240
++ 10,6 gate open="@three>=3" id=c2_gate keep=1
++ 10,3 chest brass:20 id=c2_chest
++ 12,3 sign cave_sisters look=none
++ 2,9 pot drop=brass:5
++ 17,9 pot
+
+@room c3 at=0,2
+####################
+####################
+##.....##........###
+##.....##........###
+##.....##........###
+#########....#######
+#########..#########
+##................##
+##..,,.......,,...##
+##...,,...........##
+#########..#########
+#########..#########
++ 9,11 door bellfield/cave3 id=c3 dir=d how=edge size=2x1
++ 4,7 crabhole id=c3_a to=c3_b
++ 4,4 crabhole id=c3_b to=c3_a
++ 3,2 lever set=@crab
++ 6,3 take brass:5 id=c3_brass
++ 9,6 gate open="@crab" id=c3_gate keep=1
++ 14,8 foe burrback
++ 12,3 chest brass:50 id=c3_chest
++ 16,3 pot drop=brass:1
++ 2,9 pot
++ 17,7 pot
+
+@room c4 at=2,2
+####################
+####################
+#######......#######
+#######......#######
+#######......#######
+#########..#########
+####............####
+###..............###
+###..............###
+####............####
+#########..#########
+#########..#########
++ 9,11 door bellfield/cave4 id=c4 dir=d how=edge size=2x1
++ 4,8 sounding n=1
++ 7,8 sounding n=2
++ 12,8 sounding n=3
++ 15,8 sounding n=4
++ 12,6 sounding n=5
++ 6,6 sign cave_verse look=none
++ 9,7 tune notes="1 2 3 4 5" set=@whole
++ 9,5 gate open="@whole" id=c4_gate keep=1
++ 9,3 chest shard big=1 id=shard_2
