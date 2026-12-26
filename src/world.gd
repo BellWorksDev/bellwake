@@ -22,6 +22,7 @@ var acts: Array[Actor] = []
 var ys := Node2D.new()                # the actors, sorted by their feet
 var fx := Node2D.new()                # above them
 var fog := Fog.new()                  # the banks of the Murk
+var rain := Rain.new()                # rain= on the map or room
 var waking := false                   # a room is being filled: what stands in it was there before
 var mask := Node2D.new()              # black around the room
 var veil := Node2D.new()              # dark over everything but her, when she has fallen
@@ -62,6 +63,8 @@ func open(id: String, view: Vector2, mark := "start", spot := Vector2.INF) -> vo
 	add_child(ys)
 	fog.setup(self)
 	add_child(fog)
+	rain.setup(self)
+	add_child(rain)
 	fx.z_index = 10
 	add_child(fx)
 	mask.z_index = 20
@@ -256,7 +259,7 @@ func enter(r: Maps.Room, slide: bool) -> void:
 	if scroll: _near()
 	Game.s.seen[map.id + "/" + r.name] = 1
 	song()
-	mood()
+	mood(true)
 	room_changed.emit(r)
 
 func _near() -> void:
@@ -320,10 +323,12 @@ func step_sound(q: Vector2) -> String:
 	if STEPS.has(g): return "step_" + STEPS[g]
 	return "step_stone" if g.begins_with("d") and g != "dirt" or g.begins_with("v") or g.begins_with("cave") else "step_soft"
 
-func mood() -> void:
-	## grey="COND" on the map or room: colourless while it is true, except Nell, people who are awake and things with colour=1
+func mood(now := false) -> void:
+	## grey="COND" on the map or room: colourless while it is true, except Nell, people who are awake and things with colour=1.
+	## rain="COND": it rains while it is true; in a place she has just come to it already does (now)
 	greyed = room != null and Game.when(str(room.o.get("grey", map.o.get("grey", "never"))))
 	Main.me.post.set_shader_parameter("place", 1.0 if greyed else 0.0)
+	rain.turn(room != null and Game.when(str(room.o.get("rain", map.o.get("rain", "never")))), now)
 
 func song() -> void:
 	## the track of this place: what the story asks for, else the room's `music`, else the map's; `none` = silence
@@ -369,6 +374,7 @@ func tide(high: bool) -> void:
 func tick() -> void:
 	t += 1
 	fog.tick()
+	rain.tick()
 	if quake > 0: quake -= 1
 	if stop > 0:
 		stop -= 1
