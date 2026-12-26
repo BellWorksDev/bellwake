@@ -1,0 +1,109 @@
+// Millbrook (DESIGN, act 2 on; "How the world changes" in docs/WORLD.md). North: Bellfield. East: Saltry road. West: Marshgate. South: South Shore.
+// One idea: the sluice lever behind the mill lets the pond out. The bed becomes a way to the orchard; the dinner bell lies in the mud.
+//   any time     the lever (24,14), the bell (26,9; back at the mill once Corin has it), the orchard east of the pond, brass under the bushes in the meadow (22..24,30)
+//   seen early   the shard on the wheel (Moorline), the cracked rock north-west (6,5, Burstfish), the islet in the pool (Eelskin), the ledge south-west (pit 6,30, Bellows)
+// WHEEL: place 3x4 cells, x 31..33, y 17..20 (48x64 px), its face to the south, the lower quarter in the race. She stands on the bank 31..32,22.
+@map millbrook unit=20x12 theme=town music=bellfield title="Millbrook" grey="act>=16"
+@room mill at=0,0 size=2x3
+##############::##########~~~~##########
+##############::##########~~~~##########
+##%%%%%%%%%%#.::##..#...##~~~~#.....####
+##%%%*..%%%%%.::.........#~~~~........##
+##%%%...%%%%%.::..........~~~~...*....##
+##%%%%.%%%%%%.::.ww.......~~~~.....ww.##
+##............::.w....~~~~~~~~~.....w.##
+###.........*.::.....~~~~~~~~~~~.....###
+##.FWWWWWWWF..::.....~~~~~~~~~~~*.....##
+##.FWWWWWWWF..::.....~~~~~~~~~~~......##
+##.FWWWWWWWF..::.....~~~~~~~~~~~..*...##
+##.FWWWWWWWF..::.....~~~~~~~~~~~......##
+##.FFFFFFFFF..::.*...~~~~~~~~~~~.....###
+###...........::......~~~~~~~~~#%%%%%%##
+##...........*::.....~~~.......#%%%%%%##
+##.FFFFFFFFF..::.....~~~.HHHHH####%%%%##
+##.FWWWWWWWF..::.....~~~.HHHHH####%%%%##
+##.FWWWWWWWF..::..ww.~~~.HHcHH.~~~%%%%##
+##.FWWWWWWWF..::..www~~~cccccc.~~~%%%%##
+##.FWWWWWWWF..::.....~~~cccccc.~~~%%%%##
+##.FWWWWWWWF..::..*..~~~~~~==~~~~~~~~###
+##............::.....~~~~~~==~~~~~~~~###
+###...........::.........*.::....~~~~###
+:::::::::::::::::::::::::::::::::====:::
+:::::::::::::::::::::::::::::::::====:::
+##........::.....................~~~~###
+##........::.*............*......~~~~###
+##%%%%%%%.::..........*.......~~~~~~~###
+##%%%%%%%.::..ww.............~~~~~~~~###
+##%ddd%%%.::..www............~~..~~~~###
+##%dddood.::.................~~..~~~~###
+##%ddd%%%.::...........ww....~~~~~~~~###
+##%%%%%%%.::............w.....~~~~~~~###
+##%%%%%%%.::##.....##.....###....~~~~###
+##########::#####################~~~~###
+##########::#####################~~~~###
+H: tile g=grass f=solid
++ 37,23 start
++ 14,0 door bellfield/mill id=north dir=u how=edge size=2x1
++ 39,23 door saltry_road/west id=east dir=r how=edge size=1x2
+// waiting for their maps (give the other map's door the id written here, or change it here)
+// + 0,23 door marshgate/east id=west dir=l how=edge size=1x2
+// + 10,35 door south_shore/north id=south dir=d how=edge size=2x1
+// waiting for its kind (the picture is there: sheet waterwheel, 52x58, anims turn, still, dry): the wheel. It turns unless mill_pond is set
+// + 32,20 waterwheel shard=5 stop="mill_pond"
+// the mill; its door stays shut until the interior is made
++ 27,17 prop h_log1 solid=0
++ 27,17 sign door_mill look=none
++ 27,17 prop shutters off=-19,-15 solid=0 anim=closed if="act<3"
++ 27,17 prop shutters off=15,-15 solid=0 anim=closed if="act<3"
++ 25,18 prop lamp anim=lit if="act>=5 !galeworks_done | galewick_grey act<=13" colour=1
++ 25,18 prop lamp anim=off if="act<5 | galeworks_done !galewick_grey | act>=14"
++ 30,17 prop fence anim=v
++ 30,18 prop fence anim=v
++ 30,19 prop fence anim=v
++ 32,22 sign sign_millbrook
+// the sluice: the pond runs out while the lever is down
++ 24,14 lever set=mill_pond id=mill_lever
++ 25,14 sign sluice_lever
++ 22,6 swap d open="mill_pond" size=9x1
++ 21,7 swap d open="mill_pond" size=11x6
++ 22,13 swap d open="mill_pond" size=9x1
++ 26,9 sign mill_bell look=smallbell:grey if="mill_pond !mill_bell"
++ 23,11 prop frog anim=sit solid=0 if="mill_pond act<16"
++ 29,18 sign mill_bell_door look=smallbell if="mill_bell_back"
+// people
++ 26,19 npc berta dir=d
++ 20,9 npc corin dir=r
++ 17,22 sign poster_millbrook look=poster_post:vane if="act<5"
+// animals and things of the yard
++ 29,19 prop barrel solid=12x8
++ 18,14 prop clothes solid=0
++ 18,26 prop goose anim=peck solid=14x8 colour=1
++ 20,27 prop goose anim=idle solid=14x8 colour=1
++ 13,22 prop hay
++ 7,17 prop scarecrow
++ 19,7 prop tree anim=oak
++ 34,6 prop tree anim=oak
++ 34,8 prop tree anim=oak
++ 36,9 prop tree anim=oak
++ 17,30 prop tree anim=oak
+// after the Tidebell: flowers; at the fair: flags on the mill
++ 18,11 prop flowers anim=pink solid=0 if="act>=3"
++ 12,25 prop flowers anim=pink solid=0 if="act>=3"
++ 26,22 prop flowers anim=pink solid=0 if="act>=3"
++ 27,17 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
+// secrets
++ 35,10 chest brass:50 id=mill_orchard
++ 6,5 crackwall id=mill_rock
++ 6,3 chest brass:50 id=mill_rock_chest
++ 32,29 chest brass:50 id=mill_islet
++ 4,30 chest brass:100 id=mill_ledge
++ 22,30 bush
++ 23,30 bush drop=brass:5
++ 24,30 bush
++ 22,4 pot drop=brass:1
++ 23,4 pot drop=brass:5
+// foes
++ 7,13 foe thimble if="act<16"
++ 16,31 foe burrback if="act<16"
++ 25,28 foe thimble if="act<16"
++ 35,7 foe murmur if="act<16"

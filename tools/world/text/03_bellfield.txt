@@ -312,6 +312,10 @@ self sad: Galewick's mills are turning and there's nobody to stop for lunch. So 
 self happy: All six of them, turning! I felt it through the floor. I've put the lamp out. Oil's not free.
 again
 self: *Clonk*, says mine. That's her saying hello to the others.
+? mill_bell_back
+self happy: I ring it at noon and the whole valley comes to lunch. Even Corin. *Especially* Corin.
+again
+self: He put it in the pond to save it. He's told me so eleven times. I let him. It was a good idea.
 ? act>=5
 self: Six mills over in Galewick, and all of them stopped. I've left a lamp in my window. For the flour of it.
 ? act>=3
@@ -325,6 +329,77 @@ self: *Clonk*, it said.
 ## talk sign_millbrook
 ?
 : *Millbrook.* Do not ride the wheel. Do not let your brother ride the wheel. Do not say he dared you.
+
+// The dinner bell: Corin sank it in the pond the night the Vergers came, and does not dare to tell his sister.
+// Lever `mill_pond` empties the pond, talk `mill_bell` picks the bell up, Corin hangs it by the door (`mill_bell_back`).
+
+## talk corin name=Corin sheet=fisher1 voice=text_a hushed="act>=16"
+? act>=16
+: He holds his rod over the grey water. There is no line on it. There never was.
+? mill_bell !mill_bell_back
+self shock: That's it! That's the dinner bell! Is she looking? Don't look. Is she looking?
+nell: She's waving.
+self: ... I'll hang it by the door. I'll say I meant to all along.
+> set mill_bell_back
+> sfx bell_small
+: *Ting-a-ting.* Up in the mill, a chair is pushed back.
+self happy: Here. It's what I'd saved for a new one. You've saved me the walk to Saltry, and the telling.
+> give brass 80
+? mill_bell_back act>=14
+self happy: Three bowls, I had today. One for each time she rang. She likes ringing it.
+? mill_bell_back
+self happy: Lunch at noon. On the dot. Do you know how long I've been guessing at noon?
+again
+self: I rode that wheel once, you know. All the way round. She dared me. The sign's got it the wrong way about.
+? act>=3 mill_pond
+self: You've let the pond out! Then it'll be lying there, in the mud. Near the middle. I've a good arm.
+? act>=3
+self sad: Can you keep a secret? The night the Vergers came for the bells, I threw ours in the pond.
+self: They never came to the mill. Berta thinks they took it. She calls us to lunch with a spoon and a pan.
+nell: You could tell her.
+self: I could. Or somebody could pull the sluice lever by the mill, and the pond would run out, and I'd not have to.
+again
+self: The lever's behind the mill. I can't pull it. She'd ask why.
+?
+self sad: Fishing. Just fishing. Nothing in this pond but fish. Why, what have you heard?
+
+## talk mill_bell
+?
+: A dinner bell, up to its shoulders in the mud. A small fish is living in it, or was, until just now.
+> sfx pickup
+> set mill_bell
+: You carry the fish to the river first.
+nell: This has *MILL* on it. And under that, scratched in with a nail: *COME AND EAT.*
+
+## talk mill_bell_door
+? act>=16
+: The dinner bell. You touch it. It swings, and there is nothing to hear.
+? act>=14
+> sfx bell_small
+: *Ting-a-ting.* Six people put their heads out. "Is it noon?" It isn't.
+?
+> sfx bell_small
+: *Ting-a-ting.* From the mill: "It is NOT noon!"
+
+## talk sluice_lever
+? act>=16
+: *Down: pond out. Up: pond in.* Somebody has written *thank you* under it, in flour.
+?
+: *Down: pond out. Up: pond in. The wheel rests while the pond is out, and so may you.*
+
+## talk poster_millbrook
+?
+: *Please keep quiet. People are resting. A. V.* Somebody wrapped it round a warm bun, then hung it back up.
+
+## talk door_mill
+? act>=16
+: The stones go round behind the door. The flour runs over the edge of the bin, and nobody moves the sack.
+? act>=5 !galeworks_done | galewick_grey act<=13
+: *Clonk. Clonk.* Sacks to the roof, and in the window a lamp that is lit in broad daylight.
+? mill_bell_back
+: *Clonk. Clonk.* Two bowls on the sill, side by side, scraped clean.
+?
+: *Clonk. Clonk.* Everything in there is white, and trembles a little. On a nail hang a spoon and a dented pan.
 
 // ---------------- Harrowdown ----------------
 
@@ -443,6 +518,60 @@ self: Mind the sheep.
 again
 : The last line on the slate is smudged: "...and the crow sits where nobody looks."
 
+## talk scarecrow_north
+? scarecrow_done
+: He is looking at an empty post, and he looks pleased about it.
+?
+: The slate round this one's neck says: "I am afraid of the pond. I keep an eye on it."
+again
+: Straw arms, a straw smile, one loose foot. Ring beside him and he turns.
+
+## talk scarecrow_south
+? scarecrow_done
+: He is looking at an empty post. His slate has been wiped clean.
+?
+: The slate round this one's neck says: "I am afraid of sheep. There are more every year."
+
+## talk scarecrow_east
+? scarecrow_done
+: He is looking at an empty post. A sparrow has moved into his sleeve.
+?
+: The slate round this one's neck says: "I am afraid of the hills. They hum."
+again
+: Below that, smaller: "I am not afraid of the crow. I just never mention it."
+
+## talk linnet_chair
+? act>=16
+: A chair with a cushion on it. The cushion is still plump.
+? given:specs
+: Miss Linnet's chair. A page lies on the cushion: *nine out of ten.*
+?
+: An empty chair with a cushion on it. Somebody plumps it up every morning.
+
+## talk ham_nail
+? act>=16
+: A row of nails by the door, and everything on them is grey.
+? given:collar
+: A hat, a coat, a lantern. On the low nail, a little collar: *Biscuit.*
+?
+: A row of nails by the door: a hat, a coat, a lantern. The lowest nail is empty. It has been polished.
+
+## talk door_harrow
+? act>=16
+: A note on the door, as grey as the door.
+? act>=14
+: *In the far field, ALL of us, making a noise.*
+? act>=9
+: Inside, somebody is telling a story, very loudly, to two people who don't answer.
+?
+: *In the far field. If the goose stands on you, stand still.*
+
+## talk sign_pasture
+? wool act<9
+: *Sheep: eight. Burrs: none. Thank you.*
+?
+: *Sheep: eight. If you count nine, count again.*
+
 ## talk sign_harrowdown
 ?
-: *Harrowdown.* Three farms, one school, no nonsense. South: Bellfield.
+: *Harrowdown.* Three farms, one school, no nonsense. West: Bellfield.

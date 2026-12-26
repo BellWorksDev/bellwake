@@ -1,0 +1,150 @@
+// Harrowdown (DESIGN, act 2 on; "How the world changes" in docs/WORLD.md). West: Bellfield. East: the Barrows.
+// One idea: a crow sits on a post in the middle of four fields, and the four scarecrows look everywhere but there. Ring beside one and he turns a quarter;
+// when all four look at the crow it flies up and leaves what it sat on (shard 3). The furrows in the wheat show how far each one looks.
+//   any time     the scarecrows, five sheep full of burrs (Wenna), brass under the bushes behind the third farm (31..34,2)
+//   seen early   the islet in the duck pond (16,6, Eelskin), the cracked rock in the south-east (35,31, Burstfish)
+@map harrowdown unit=20x12 theme=town music=harrow title="Harrowdown" grey="act>=16"
+@room hamlet at=0,0 size=2x3
+########################################
+########################################
+##............................#.......##
+##..HHHHH.....~~~~~...........#.......##
+##..HHHHH....~~~~~~~.FFFFFFFFF#.......##
+##..HHcHH.::.~~~~~~~.FWWWFWWWF#.HHHHH.##
+##....::::::.~~~.~~~.FWWWFWWWF#.HHHHH.##
+##........::.~~~~~~~.FWWWFWWWF#.HHcHH.##
+##.w......::.~~~~~~~.FWWWFWWWF#...:...##
+##.w....*.::..~~~~~..FWWWFWWWF#...:...##
+##........::*........FWWWFWWWF#...:...##
+##........::.........FFFFFFFFF#...:...##
+##.HHHHH..::::::::::::::::::::::::::::##
+##.HHHHH..::........:.........:......:##
+##.HHcHH..::FFFFFFF.:.........:FFFFFF:##
+##...:....::FWWWWWF.:..*......:FWWWWF:##
+##...:....::FWWWWWF.:.........:FWWWWF:##
+::::::::::::FFFFFFF.:.........:FFFFFF:::
+::::::::::::FWWWWWF.:.........:FWWWWF:::
+##........::FWWWWWF.:.........:FWWWWF:##
+##........::FFFFFFF.:......*..:FFFFFF:##
+##........::........:.........:......:##
+##.HHHHH..::::::::::::::::::::::::::::##
+##.HHHHH..::.........FFFFFFFFF........##
+##.HHcHH..::.*.......FWWWFWWWF....*...##
+##...:::::::.........FWWWFWWWF........##
+##........::.........FWWWFWWWF...%%%%%##
+##........::.........FWWWFWWWF...%%%%%##
+##........::.........FFFFFFFFF...%...%##
+##.w......::.....................%...%##
+##.ww.....::................*....%...%##
+##........::..ww..*.....ww.......%%.%%##
+##.............w......................##
+##....................................##
+########################################
+########################################
+H: tile g=grass f=solid
++ 2,17 start
++ 0,17 door bellfield/east id=west dir=l how=edge size=1x2
+// waiting for its map (give the other map's door the id written here, or change it here)
+// + 39,17 door barrows/west id=east dir=r how=edge size=1x2
+// Ham's farm, the school, Wenna's farm, the third farm; their doors stay shut until the interiors are made
++ 34,7 sign door_harrow look=none
++ 7,5 sign ham_nail look=none
++ 6,5 prop h_log1 solid=0
++ 5,14 prop h_inn solid=0
++ 5,24 prop h_log1 solid=0
++ 34,7 prop h_log1 solid=0
++ 2,19 sign sign_harrowdown
+// THE SCARECROWS. Waiting for their kind: a ring beside one turns him a quarter; when all four look the way of to=, scarecrow_done is set.
+// Until then they stand still (delete the prop and the sign when the line above them is opened)
+// + 25,8 scarecrow scarecrow_north dir=l to=d set=scarecrow_done
++ 25,8 prop scarecrow
++ 25,8 sign scarecrow_north look=none
+// + 25,25 scarecrow scarecrow_south dir=d to=u set=scarecrow_done
++ 25,25 prop scarecrow
++ 25,25 sign scarecrow_south look=none
+// + 16,17 scarecrow scarecrow dir=l to=r set=scarecrow_done
++ 16,17 prop scarecrow
++ 16,17 sign scarecrow look=none
+// + 34,17 scarecrow scarecrow_east dir=r to=l set=scarecrow_done
++ 34,17 prop scarecrow
++ 34,17 sign scarecrow_east look=none
+// the crow on its post, then the shard it sat on (waiting for the crow's picture)
+// + 25,17 prop crow anim=idle solid=0 high=1 off=0,-14 if="!scarecrow_done"
++ 25,17 prop post if="!scarecrow_done"
++ 25,17 chest shard big=1 id=shard_3 if="scarecrow_done"
+// people
++ 8,7 npc ham dir=d
++ 6,16 npc posy dir=d
++ 11,26 npc wenna dir=r
+// the dog's bowl (waiting for its picture)
+// + 7,7 prop bowl anim=full solid=0
+// school outside the door: Miss Linnet's chair, and the little ones' chairs (from act 9 two of them are empty: later, when there are children)
++ 7,15 sign linnet_chair look=chair
++ 3,16 prop chair
++ 2,16 prop chair
+// THE FLOCK, eight sheep: five with burrs. Waiting for their kind: a ring near one shakes the burrs off and adds 1 to burrs (only with wool_quest)
++ 12,24 sign sign_pasture
+// + 5,30 burrsheep add=burrs need=wool_quest
++ 5,30 prop sheep anim=burr_d solid=22x10 if="!wool"
++ 5,30 prop sheep anim=graze_r solid=22x10 if="wool"
+// + 15,26 burrsheep add=burrs need=wool_quest
++ 15,26 prop sheep anim=burr_d solid=22x10 if="!wool"
++ 15,26 prop sheep anim=graze_r solid=22x10 if="wool"
+// + 17,29 burrsheep add=burrs need=wool_quest
++ 17,29 prop sheep anim=burr_d solid=22x10 if="!wool"
++ 17,29 prop sheep anim=graze_r solid=22x10 if="wool"
+// + 24,30 burrsheep add=burrs need=wool_quest
++ 24,30 prop sheep anim=burr_d solid=22x10 if="!wool"
++ 24,30 prop sheep anim=graze_r solid=22x10 if="wool"
+// + 30,32 burrsheep add=burrs need=wool_quest
++ 30,32 prop sheep anim=burr_d solid=22x10 if="!wool"
++ 30,32 prop sheep anim=graze_r solid=22x10 if="wool"
++ 19,25 prop sheep anim=graze_r solid=22x10
++ 21,32 prop sheep anim=graze_d solid=22x10
++ 33,25 prop sheep anim=sleep solid=22x10
+// one more than the sign says: Crust, acts 9 to 13 among the sheep, then with Ham, and in colour beside him when all is grey
++ 20,30 prop pup anim=sleep solid=0 if="act>=9 act<14"
++ 7,8 prop pup anim=eat solid=0 if="act>=14 act<16"
++ 9,8 prop pup anim=idle solid=0 colour=1 if="act>=16"
+// things of the yards
++ 4,7 prop hay
++ 3,7 prop hay
++ 8,24 prop clothes solid=0 off=0,-2
++ 13,28 prop hay
++ 33,10 prop goose anim=peck solid=14x8 colour=1
++ 35,9 prop hen anim=peck solid=0
++ 16,11 prop goose anim=idle solid=14x8 colour=1
++ 14,10 prop frog anim=sit solid=0 if="act<16"
++ 6,10 prop tree anim=oak
++ 5,20 prop tree anim=oak
++ 24,14 prop tree anim=oak
++ 36,24 prop tree anim=oak
++ 19,33 prop tree anim=oak
++ 9,33 prop tree anim=oak
+// green over the wood after the Tidebell, flags in act 14
++ 3,11 prop flowers anim=pink solid=0 if="act>=3"
++ 13,11 prop flowers anim=pink solid=0 if="act>=3"
++ 22,20 prop flowers anim=pink solid=0 if="act>=3"
++ 28,14 prop flowers anim=pink solid=0 if="act>=3"
++ 6,5 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 5,14 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
++ 34,7 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
+// secrets
++ 32,3 bush drop=brass:5
++ 33,3 bush
++ 34,3 bush
++ 32,2 bush
++ 33,2 bush drop=brass:5
++ 31,2 chest brass:30 id=harrow_back
++ 16,6 chest brass:50 id=harrow_islet
++ 35,31 crackwall id=harrow_rock
++ 34,28 chest brass:100 id=harrow_rock_chest
++ 36,28 pot drop=brass:5
++ 2,23 pot drop=brass:1
+// foes
++ 14,16 foe thimble if="act<16"
++ 23,6 foe thimble if="act<16"
++ 27,26 foe thimble if="act<16"
++ 35,32 foe clatterbat if="act<16"
++ 33,19 foe clatterbat if="act<16"
++ 23,33 foe clatterbat if="act<16"

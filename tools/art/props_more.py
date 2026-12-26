@@ -498,6 +498,150 @@ def cob_bell(k='stand'):
     return p.edge('k').out()
 
 
+WHEEL = dict(n=48, cx=26, cy=32, r=23.4, deep=8, water=44)   # n frames for one whole turn; water = the water line in front
+
+
+def wheel_shard(f):
+    """middle of the pale board on frame f, from the upper left corner of the frame; None while it is under water"""
+    a = math.radians(195 - f * 360 / WHEEL['n']); x = WHEEL['cx'] + 19 * math.cos(a); y = WHEEL['cy'] - 4 + 19 * math.sin(a)
+    return (round(x), round(y)) if y < WHEEL['water'] - 5 else None
+
+
+def waterwheel(f, dry=False):
+    """the mill wheel of Millbrook, 52x58, seen from the south, its axle running away from us; it turns against the clock (below, to the right).
+    Eight boards between two rims; one board is new, pale and broader. dry: the whole wheel, no water"""
+    n, cx, cy, R, D, W = (WHEEL[k] for k in ('n', 'cx', 'cy', 'r', 'deep', 'water')); im = Canvas(52, 58)
+    yy, xx = np.mgrid[0:58, 0:52].astype(float); turn = -f * 360 / n
+    NEW = ramp('#e0bc78', 5); FOAM, WET = '#f0f8f8', '#a0d0e8'
+
+    def lay(m, c, line=True):
+        if line:
+            o = np.zeros_like(m); o[1:] |= m[:-1]; o[:-1] |= m[1:]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]
+            im.a[o & ~m] = rgb(INK) + (255,)
+        im.a[m] = rgb(c) + (255,)
+
+    def at(d): return xx - cx, yy - (cy - d), (yy < 99) if dry else (yy <= W - d)
+
+    def ring(d, r0, r1):
+        x, y, up = at(d); r = np.hypot(x, y); return (r >= r0) & (r < r1) & up
+
+    def bar(d, a, r0, r1, th):
+        x, y, up = at(d); c, s = math.cos(a), math.sin(a); u = x * c + y * s; v = -x * s + y * c
+        return (u >= r0) & (u <= r1) & (np.abs(v) <= th) & up
+    lay(ring(D, 14.2, 17.4), WD[1])
+    for i in range(1, 9):                                       # the pale board last, so that nothing covers it
+        a = math.radians(195 + i * 45 + turn); new = i == 8; r = NEW if new else WD
+        m = np.zeros((58, 52), bool)
+        for d in range(D + 1): m |= bar(d, a, 11.5, R, 1.3 if new else .9)
+        flat = abs(math.cos(a)); lay(m, r[3 if flat > .75 else 2 if flat > .35 else 1] if new else r[3 if flat > .75 else 2])
+        lay(bar(0, a, 11.5, R, 1.3 if new else .9), r[4] if new else r[5], False)
+    m = ring(0, 14, 17.6)
+    for i in range(4): a = math.radians(195 + i * 90 + turn); m |= bar(0, a, 2, 15, 1.1)
+    lay(m, WD[3]); x, y, up = at(0); r = np.hypot(x, y)
+    lay(ring(0, 16.4, 17.6) & (x + y < 4), WD[5], False); lay(ring(0, 14, 15.2) & (x + y > 0), WD[4], False); lay(ring(0, 16.4, 17.6) & (x + y > 12), WD[2], False)
+    foot = 56 if dry else W + 2                                 # the post that carries the axle
+    lay((np.abs(x) <= 2) & (y >= 0) & (yy < foot), WD[3]); lay((x == -2) & (y >= 0) & (yy < foot), WD[5], False); lay((x == 2) & (y >= 0) & (yy < foot), WD[1], False)
+    lay(r < 4.3, IR[2]); lay((r < 4.3) & (x + y < -2), IR[4], False); lay(r < 1.5, IR[1], False)
+    if not dry:
+        for i in range(8):
+            a = (195 + i * 45 + turn) % 360; c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            if s > 0 and cy + s * R > W - 1:                    # a board in the water: foam where it cuts the line
+                x0 = round(cx + c * min(R, (W - cy) / s)); im.rect(x0 - 3, W, 7, 1, WET); im.rect(x0 - 2, W - 1, 5, 1, FOAM)
+            if 330 < a or a < 30:                               # just out of it on the right: it drips
+                k = (30 - a) % 360
+                for j, dx in enumerate((14, 18, 21)):
+                    y1 = round(cy + dx * math.tan(math.radians(a if a < 90 else a - 360)) + 3 + (k * .35 + j * 4) % 11)
+                    if y1 < W - 1: im.rect(cx + dx, y1, 1, 2, WET)
+        for j, x0 in enumerate((8, 15, 32, 39)): im.rect(x0 + (f + j) % 3, W + 1 + j % 2, 4, 1, WET if (f // 2 + j) % 2 else FOAM)
+    return im
+
+
+# ---------------------------------------------------------------- Bellfield: the magpie and Mother Tibb's scarf
+PIE = {'k': '#181428', 'b': '#30304c', 'u': '#3c6cb4', 'U': '#284880', 'l': '#78b0e0', 'w': '#f8f8f0', 'W': '#c4ccdc', 'g': '#685c74'}
+
+
+def magpie_feather():
+    """one long feather lying still: white vane, black edge and tip with a blue shine (16x9)"""
+    p = Pic(16, 9, PIE)
+    p.rows(1, 1, ['..........uub.', '.......wwwbbub', '....wwwwggbbu.', '...wwgggwwbb..', '..wggWWWWb....', 'ggg.WWW.......'])
+    return p.tidy().edge('k').out()
+
+
+def magpie(y=0, tail=0, head=0, legs=0, shut=0, shiny=0):
+    """facing right, 34x24. tail 0 level, 1 lifted, 2 lowered; head 0 up, 1 forward, 2 pecking at the ground; legs 0 standing, 1 tucked, 2 stretched"""
+    P = lambda *q: [(*c, 0) for c in q]; p = Pic(34, 24, PIE); x = 14; y += 10
+    dy = (2.6, -2.4, 5)[tail]
+    a = p.stroke('b', P((x + 1, y + 4), (x - 5, y + 4 + dy * .5), (x - 12, y + 4 + dy)), 3.6, 2.6); p.stroke('u', P((x - 2, y + 3.4 + dy * .2), (x - 7, y + 3.2 + dy * .6), (x - 11, y + 3.4 + dy)), 1, 1, a)
+    if legs != 1:
+        n = 3 if legs == 0 else 4
+        p.rows(x + 3, y + 8, ['g..g'] * (n - 1) + ['gg.gg'])
+    b = p.fill('w', P((x - 1, y + 2), (x + 4, y), (x + 9, y + 1), (x + 10, y + 5), (x + 6, y + 9), (x + 1, y + 8), (x - 2, y + 5)))
+    p.fill('W', P((x - 1, y + 6), (x + 5, y + 7), (x + 10, y + 5), (x + 7, y + 10), (x, y + 9)), b)
+    hx, hy = ((x + 9, y - 2), (x + 11, y), (x + 12, y + 6))[head]
+    p.fill('b', P((x + 4, y - .4), (hx - 1, hy - 2), (hx + 2, hy + 1), (x + 10.4, y + 4), (x + 7, y + 4)))
+    p.fill('b', P((hx - 3, hy), (hx - 1, hy - 3), (hx + 2, hy - 2.6), (hx + 3, hy), (hx + 1, hy + 2.4), (hx - 2, hy + 2.4)))
+    if head == 2: p.stroke('b', P((x + 4, y + 2), (x + 9, y + 2), (hx, hy)), 5, 4)
+    w = p.fill('b', P((x - 4, y + 4.6), (x, y + .6), (x + 5, y + .6), (x + 6, y + 3), (x + 2, y + 5.8)))
+    p.stroke('u', P((x - 3, y + 4.6), (x + 1, y + 4.6), (x + 4, y + 3)), 1.4, 1, w); p.rows(x + 2, y + 1, ['www', '.ww'])
+    hx, hy = int(hx), int(hy)
+    if head < 2: p.rows(hx + 3, hy - 1, ['gg.', 'ggg'])
+    else: p.rows(hx + 1, hy + 2, ['.gg', '.gg', '..g'])
+    p.rows(hx, hy - 1, ['b' if shut else 'w'])
+    im = p.tidy().edge('k').out()
+    if shiny: im.rect(hx + 5, hy, 4, 4, INK); im.rect(hx + 6, hy + 1, 2, 2, GD[2]); im.put(hx + 6, hy + 1, GD[4])
+    return im
+
+
+def magpie_nest(glint=-1, pin=True):
+    """a hollow stump with a nest of twigs on it, full of shiny things (28x26); glint 0..2: which one flashes; pin: the long bell pin still lies in it"""
+    c = Clay(28, 26); T = ramp('#80583c', 5)
+    c.cone(14, 10, 22, 8.4, 9.8, 0, T)
+    for a, b in (((7, 20), (3, 23)), ((21, 20), (25, 23)), ((14, 21), (15, 24))): c.limb((*a, 0), (*b, 0), 2.4, 1, T)
+    im = c.render(); TW = [*T[1:], '#e8cc90']  # few colours: 15 in all
+    for x0, y0, y1 in ((9, 15, 20), (13, 16, 21), (18, 15, 19)): im.line(x0, y0, x0, y1, T[1])
+    im.ellipse(14, 9, 11.4, 5.6, INK); im.ellipse(14, 8.6, 10.4, 4.8, TW[1]); im.ellipse(14, 7.4, 7.6, 3, INK)
+    for q, k in (((4, 9, 11, 13), 3), ((8, 12, 17, 13), 2), ((13, 13, 22, 11), 3), ((18, 12, 24, 8), 2), ((4, 7, 8, 4), 2), ((9, 4, 15, 3), 3), ((16, 3, 22, 5), 2), ((21, 5, 24, 9), 3), ((6, 11, 13, 11), 4), ((16, 11, 22, 9), 4)): im.line(*q, TW[k])
+    for q in ((2, 6, 5, 8), (23, 4, 26, 2), (25, 10, 27, 11), (3, 12, 5, 11)): im.line(*q, INK)
+    im.rect(8, 7, 3, 3, GD[2]); im.put(8, 7, GD[4]); im.put(10, 9, GD[3])  # a brass button
+    im.rect(12, 8, 4, 2, IR[3]); im.put(12, 8, '#a0d8f0'); im.put(15, 9, IR[3])  # a thimble
+    im.rect(17, 7, 3, 3, '#4888c0'); im.put(17, 7, '#a0d8f0')  # a bit of blue glass
+    if pin: im.line(10, 7, 19, 1, INK, 3); im.line(10, 7, 19, 1, GD[3]); im.rect(18, 0, 3, 3, GD[2]); im.put(18, 0, GD[4])
+    if glint >= 0:
+        gx, gy = ((8, 7), (19, 1) if pin else (13, 8), (17, 7))[glint]
+        for d in (-1, 0, 1): im.put(gx + d, gy, '#f8f8f0'); im.put(gx, max(0, gy + d), '#f8f8f0')
+    return im
+
+
+SCARF = [ramp(c, 5) for c in ('#c04848', '#ecd8a8', '#4c8c88')]
+
+
+def scarf(shape, wave=1):
+    """a piece of Mother Tibb's scarf for one cell, 16x16. across, down; corners by the two sides they join (ne nw se sw);
+    ends by the side where the scarf goes on (end_n end_s end_e end_w). Every piece meets the cell's edge in the middle of a red stripe, so all of them join"""
+    im = Canvas(16, 16); hw = 4.6
+    for y in range(16):
+        for x in range(16):
+            u, v = x + .5, y + .5; stop = False
+            if shape in ('across', 'end_e', 'end_w'): s, d = u, v - 8 - wave * math.sin(u * math.pi / 8) * .8
+            elif shape in ('down', 'end_n', 'end_s'): s, d = v, u - 8 - wave * math.sin(v * math.pi / 8) * .8
+            else:
+                cx, cy = 16 if 'e' in shape else 0, 16 if 's' in shape else 0
+                r = math.hypot(u - cx, v - cy); s = math.atan2(abs(v - cy), abs(u - cx)) / (math.pi / 2) * 16; d = r - 8
+            if shape.startswith('end'):
+                k = s if shape in ('end_e', 'end_s') else 16 - s  # from the open tip to the side where it goes on
+                if k < 3: continue
+                if k < 6:  # the fringe
+                    if abs(d) < hw and int(d + 8) % 2: im.put(x, y, SCARF[1][3 if k > 4 else 2])
+                    continue
+            if abs(d) > hw: continue
+            q = abs((s % 16) - 8); col = SCARF[0] if q > 6 else SCARF[1] if q > 4.4 else SCARF[2] if q > 1.6 else SCARF[1]
+            tone = 2 if (int(s) + int(d + 8) // 2) % 2 else 3  # the stitches
+            im.put(x, y, col[0] if abs(d) > hw - 1 else col[tone])
+    return im
+
+
+SCARVES = ['across', 'down', 'ne', 'nw', 'se', 'sw', 'end_n', 'end_s', 'end_e', 'end_w']
+
 def build():
     d = osk_drawer
     S('osk_drawer', 16, 20, locked=d(), opening=(8, [d(), d(3), d(6), d(8, 'spoon')]), spoon=d(8, 'spoon'), coat=d(8, 'coat'), fork=d(8, 'fork'), empty=d(8))
@@ -526,6 +670,11 @@ def build():
     wag = lambda v: (6, [pup(v, wag=w) for w in (0, 1, 0, -1)])
     S('pup', 13, 21, idle=wag('r'), run=run('r'), sleep=(1.4, [pup(lie=True), pup(lie=True, dy=-.7)]), eat=(5, [pup(head=1), pup(head=.8)]),
       idle_d=wag('d'), run_d=run('d'), idle_u=wag('u'), run_u=run('u'), blink=(1, [pup('d', blink=True)]))
+    S('waterwheel', 26, 47, turn=(6, [waterwheel(f) for f in range(48)]), still=waterwheel(0), dry=(0, [waterwheel(f, True) for f in range(0, 48, 6)]))
+    S('magpie_feather', 8, 6, idle=magpie_feather()); S('magpie_nest', 14, 24, idle=(4, [magpie_nest(g) for g in (-1, -1, 0, -1, -1, 1, -1, -1, 2, -1)]), taken=(4, [magpie_nest(g, False) for g in (-1, -1, 0, -1, -1, -1, 2, -1)]))
+    S('magpie', 17, 21, idle=(3, [magpie(), magpie(), magpie(tail=1), magpie(), magpie(head=1), magpie(shut=1)]), hop=(8, [magpie(y=1, legs=1), magpie(y=-3, tail=2, legs=2), magpie(y=-5, tail=2, legs=1), magpie(tail=1)]),
+      peck=(5, [magpie(head=1), magpie(head=2, tail=1), magpie(head=2, tail=1, shut=1), magpie(head=1)]), shiny=(3, [magpie(shiny=1), magpie(shiny=1), magpie(tail=1, shiny=1), magpie(shiny=1, shut=1)]))
+    S('scarf', 8, 13, **{k: scarf(k) for k in SCARVES}, across2=scarf('across', -1), down2=scarf('down', -1))
     S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
     S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))
     S('poster_post', 10, 30, **{k: poster_post(k) for k in ('bell', 'moustache', 'over', 'thanks', 'torn', 'vane')})

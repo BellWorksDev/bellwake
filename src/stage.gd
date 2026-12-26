@@ -41,10 +41,12 @@ var tint_n := 0
 var tint_from := []
 var tint_to := []
 var held: Sprite2D                  # what she holds up
+var show_: Show                     # the effects of single scenes
 
 func _init(talk: Talk) -> void:
 	t = talk
 	m = talk.m
+	show_ = Show.new(self)
 
 # --- figures
 
@@ -321,14 +323,14 @@ func _cam() -> void:
 
 # --- pictures over everything
 
-func fx(n: String, _who := "") -> void:
+func fx(n: String, who := "") -> void:
 	if n.begins_with("story_"):
 		story = n
 		story_a = 1.0 if t.skip or story_a > 0 else 0.0
 		story_v = 1.0 / 40
 		t.box.close()
 		await pause(40)
-	else: push_error("scene effect not built yet: %s" % n)
+	else: await show_.play(n, who)
 
 func story_out(n: int) -> void:
 	story_v = -1.0 / maxi(1, n)
@@ -383,6 +385,7 @@ func tick() -> void:
 	for a in w.acts:
 		if not a.gone and a.team != 2: a.at += 1
 	_walk()
+	show_.tick()
 	for a: Actor in fading.keys():
 		fading[a] -= 1
 		a.modulate.a = fading[a] / 40.0
@@ -400,11 +403,13 @@ func new_map() -> void:
 	held = null
 	cam_to = null
 	cam_n = 0
+	show_.new_map()
 
 func finish() -> void:
 	## the conversation or scene is over: everybody is again where the story says
 	for o in ways: put(o.a, o.pts[-1])
 	ways.clear()
+	show_.finish()
 	for a in extra: if is_instance_valid(a): a.gone = true
 	extra.clear()
 	_put_down()

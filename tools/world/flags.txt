@@ -3,7 +3,7 @@
 #tunes: each of the 4 Bellfield stone tunes answered correctly adds 1
 pin_bellfield: map pickup, the hanging pin in the magpie's nest at Bellfield
 #burrs: each sheep freed of its burr in Harrowdown adds 1 (5)
-scarecrow_done: map puzzle, the scarecrow facing the crow in Harrowdown
+scarecrow_done: map puzzle, all four scarecrows of Harrowdown look at the crow
 pin_thornwick: map pickup, the hanging pin down the burrback burrow at Thornwick
 pin_galewick: map pickup, the hanging pin rattling in the works of the big clock in the Galewick clock house
 #lamps: each of Wick's 12 dead lamps lit with a Toll adds 1; the map also sets lit_1 to lit_12
@@ -21,3 +21,4 @@ lit_11: map, dead lamp 11 of Wick lit with a Toll
 lit_12: map, dead lamp 12 of Wick lit with a Toll
 #race_out: also the map: when Cob's race on the Strand ends it takes 1 back
 #races: the map adds 1 for each crab race Cob wins (3); the course and rival go by its value: 0 Lord Nip, 1 Thunder, 2 the Widow
+mill_pond: map lever, the sluice behind the mill at Millbrook (pond empty while it is set)

@@ -765,8 +765,6 @@ def build():
                         'hurt': hurt(lambda: fern(0)), 'die': wilt(lambda: fern(0))})
     sheet('clatterbat', {'idle': (12, [bat(t) for t in T]),
                          'hurt': hurt(lambda: bat(0)), 'die': flop(lambda: bat(0), z=.85)})
-    sheet('barnking', {'idle': (3, [barnaclod(0, 2.4), barnaclod(.3, 2.4)]), 'spit': (0, [barnaclod(1, 2.4)]),
-                       'hurt': hurt(lambda: barnaclod(0, 2.4)), 'die': smash(lambda: barnaclod(0, 2.4), *[ramp('#7a7088', 5)[:4]] * 3, '#e8d8b0', *[ramp('#7a7088', 5)[:3]] * 3, n=22, size=8, rx=27, hop=8, ks=BIG)})
     sheet('unpoured', keep({'idle': (5, [unpoured(t) for t in T]), 'cold': (0, [unpoured(0, 1, 0), unpoured(0, 1, 1), unpoured(0, 1, 2)])}, {
                        'hurt': hurt(lambda: unpoured(0, 1, 1)),
                        'die': smash(lambda: unpoured(0, 1, 2), *[ramp('#686c80', 6)[:5]] * 3, ramp('#d04818', 6, light=1.7)[:4], *[ramp('#686c80', 6)[:4]] * 3, n=26, size=12, rx=30, hop=10, ks=BIG)}))

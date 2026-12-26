@@ -61,7 +61,8 @@ def feet(e):
     return e["x"] * 16 + o[0], e["y"] * 16 + o[1]
 
 def walk(name, stage, at=None, doors=False, tools=False):
-    act, fl = STAGES[stage][0], set(STAGES[stage][1].split())
+    stage, *more = stage.split("+")   # act3+mill_pond: the stage and flags that levers have set
+    act, fl = STAGES[stage][0], set(STAGES[stage][1].split()) | set(more)
     _, rooms = M.read(name)
     cells, ents, boxes = {}, [], []
     for r in rooms:

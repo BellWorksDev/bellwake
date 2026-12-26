@@ -163,6 +163,7 @@ func one(s: Array) -> void:
 			moved = true
 			m.start_map(s[1], s[2])
 			m.world.pl.hold(true)
+			stage.show_.on_map()
 		"music":
 			tune = s[1]
 			Snd.music(m.world.map.o.get("music", "") if s[1] == "map" and m.world else s[1], float(s[2]) if s.size() > 2 else 0.6)

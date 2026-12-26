@@ -47,8 +47,8 @@ H: tile g=grass f=solid
 // waiting for their maps (give the other map's door the id written here, or change it here)
 // + 62,0 door old_road/south id=north dir=u how=edge size=2x1
 // + 0,17 door thornwick/east id=west dir=l how=edge size=1x2
-// + 79,17 door harrowdown/west id=east dir=r how=edge size=1x2
-// + 14,35 door millbrook/north id=mill dir=d how=edge size=2x1
++ 79,17 door harrowdown/west id=east dir=r how=edge size=1x2
++ 14,35 door millbrook/north id=mill dir=d how=edge size=2x1
 // h_log2 has its door 14 px left of its middle, off=14,0 puts the door on the door cell
 // houses: Hobb the reeve, Miri's bakery, Tibb, Kit, Odo. Their doors stay shut until the interiors are made
 + 47,12 prop h_log1 solid=0
@@ -150,12 +150,16 @@ H: tile g=grass f=solid
 
 // ---- step 4: secrets ----
 // the magpie's nest: feathers lead from the bell between the two houses to a stump behind bushes; the pin mends the bell
-+ 52,16 prop bit anim=feather solid=0 if="!pin_bellfield"
-+ 51,12 prop bit anim=feather solid=0 if="!pin_bellfield"
-+ 50,9 prop bit anim=feather solid=0 if="!pin_bellfield"
-+ 47,6 prop bit anim=feather solid=0 if="!pin_bellfield"
-+ 43,5 prop bit anim=feather solid=0 if="!pin_bellfield"
-+ 40,3 sign magpie_nest look=stump
++ 52,16 prop magpie_feather solid=0 if="!pin_bellfield"
++ 51,12 prop magpie_feather solid=0 if="!pin_bellfield"
++ 50,9 prop magpie_feather solid=0 if="!pin_bellfield"
++ 47,6 prop magpie_feather solid=0 if="!pin_bellfield"
++ 43,5 prop magpie_feather solid=0 if="!pin_bellfield"
++ 40,3 sign magpie_nest look=none
++ 40,3 prop magpie_nest if="!pin_bellfield"
++ 40,3 prop magpie_nest anim=taken if="pin_bellfield"
++ 42,4 prop magpie anim=shiny solid=0 if="!pin_bellfield act<16"
++ 42,4 prop magpie anim=peck solid=0 if="pin_bellfield act<16"
 + 39,3 bush
 + 39,4 bush
 + 40,4 bush drop=brass:1
@@ -194,6 +198,19 @@ H: tile g=grass f=solid
 + 4,14 prop flowers anim=pink solid=0 if="act>=3"
 + 5,19 prop flowers anim=red solid=0 if="act>=3"
 + 3,13 prop flowers anim=blue solid=0 if="act>=3"
+// acts 9 to 13: Mother Tibb's scarf lies from her door down the lane, over the bridge, to the gate
++ 46,25 prop scarf anim=end_e solid=0 if="act>=9 act<14"
++ 47,25 prop scarf anim=across solid=0 if="act>=9 act<14"
++ 48,25 prop scarf anim=across2 solid=0 if="act>=9 act<14"
++ 49,25 prop scarf anim=sw solid=0 if="act>=9 act<14"
++ 49,26 prop scarf anim=down solid=0 if="act>=9 act<14"
++ 49,27 prop scarf anim=down2 solid=0 if="act>=9 act<14"
++ 49,28 prop scarf anim=down solid=0 if="act>=9 act<14"
++ 49,29 prop scarf anim=down2 solid=0 if="act>=9 act<14"
++ 49,30 prop scarf anim=down solid=0 if="act>=9 act<14"
++ 49,31 prop scarf anim=down2 solid=0 if="act>=9 act<14"
++ 49,32 prop scarf anim=down solid=0 if="act>=9 act<14"
++ 49,33 prop scarf anim=end_n solid=0 if="act>=9 act<14"
 // act 14: flags between the houses, Odo and Mother Tibb in the square
 + 50,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"
 + 52,12 prop bunting anim=wave solid=0 high=1 off=8,-20 if="act>=14 act<16"

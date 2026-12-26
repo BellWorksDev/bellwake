@@ -548,10 +548,10 @@ def b_gallowind():
 def barnking(t=0, op=.5, small=0., spit=0, lean=0., ps=None, crown=(0, 0, 0), shut=0, dead=0, look=0):
     """a heap of barnacles that sat down on a locker and stayed: one great shell with a face behind its two doors, a crowd of small shells round it, on top the ship's chandelier.
     op: how far the great doors stand open; small: the small ones (each has one eye); crown: how far the chandelier is off (x, y, turn); dead: how many small shells have shut for good"""
-    p = Pic(108, 88, {'1': '#f4e8dc', '2': '#c4b0cc', '3': '#9480a8', '4': '#64547c', '5': '#3c3058', 'i': '#241430', 'p': '#e88c94', 'q': '#a44c70',
+    p = Pic(124, 92, {'1': '#f4e8dc', '2': '#c4b0cc', '3': '#9480a8', '4': '#64547c', '5': '#3c3058', 'i': '#241430', 'p': '#e88c94', 'q': '#a44c70',
                       'y': '#f8e060', 'o': '#d89030', 'n': '#84482c', 'f': '#fffce0', 'g': '#54987c', 'h': '#2c5c60', 'k': '#160c1a'},
             {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'i': 'k', 'p': 'q', 'q': '5', 'y': 'n', 'o': 'n', 'n': 'k', 'f': 'o', 'g': 'h', 'h': 'k'})
-    st = S(t); p.at(54, 81); ps = ps or (1, 1, 0); base = lambda: p.pose(0 + 54, 81, *ps); base()
+    st = S(t); p.at(62, 82); ps = ps or (1, 1, 0); base = lambda: p.pose(62, 82, *ps); base()
 
     def shell(x, y, W, R, H, rot=0., o=0., eye=1, seed=0):
         """one barnacle: a cone of fluted plates with two doors in its top"""
@@ -591,10 +591,10 @@ def barnking(t=0, op=.5, small=0., spit=0, lean=0., ps=None, crown=(0, 0, 0), sh
             for u, v in ((-11, 6), (-5, 7.6), (5, 7.6), (11, 6)): p.fill('n', f((u - 2, v - 1), (u, v + 5), (u + 2, v - 1))); p.fill('f', f((u - 1, v - .6), (u, v + 3.6), (u + 1, v - .6)))
 
     e = lambda i: 0 if i < dead else max(0., min(1., small + (.18 * S(t + i) if 0 < small < 1 else 0)))
-    b = st * .7; X, Y, Z = crown
-    p.pose(54, 81, ps[0], ps[1], ps[2] + lean * .5)
+    b = st * .7; X, Y, Z = crown; on = abs(X) < 9
+    p.pose(62, 82, ps[0], ps[1], ps[2] + lean * .5)
     shell(-19, -27, 9, 5, 14, -.62, e(7)); shell(20, -26, 10, 5.4, 14, .66, e(4)); shell(-30, -10, 10, 5.4, 13, -.95, e(2)); shell(31, -10, 9.4, 5, 12, .98, e(6))
-    if not X: lamp(X, -56 + b + Y, lean * .6 + Z, 0)
+    if on: lamp(X, -56 + b + Y, lean * .6 + Z, 0)
     # the great shell
     f = lambda *a: P(*[(q[0], q[1] + b * (q[1] < -12), *q[2:]) for q in a])
     p.fill('5', f((-27, 0), (-24.6, -20), (-19, -44), (-11, -56), (0, -58.4), (11, -56), (19, -44), (24.6, -20), (27, 0)))
@@ -617,29 +617,35 @@ def barnking(t=0, op=.5, small=0., spit=0, lean=0., ps=None, crown=(0, 0, 0), sh
     if op < .95 and not spit:
         z = 12.8 * op; p.fill('2', P((-15, cy - 12, 1), (-z - .6, cy - 12, 1), (-z + .8, cy, 1), (-z - .6, cy + 12, 1), (-15, cy + 12, 1)), m); p.fill('4', P((15, cy - 12, 1), (z + .6, cy - 12, 1), (z - .8, cy, 1), (z + .6, cy + 12, 1), (15, cy + 12, 1)), m)
         for i in (-1, 1): [p.stroke('4' if i < 0 else '5', P((i * u, cy - 11), (i * (u + .6), cy + 11)), .8, .8, m) for u in (z + 4, z + 8) if u < 12]
-        if op < .1: p.stroke('k', P((0, cy - 11), (.9, cy - 4), (-.6, cy + 3), (0, cy + 11)), 1.2, 1.2, m)
+        if op >= .1: p.stroke('1', P((-z - .9, cy - 12), (-z + .3, cy), (-z - .9, cy + 12)), 1.5, 1.5, m); p.stroke('5', P((z + .9, cy - 12), (z - .3, cy), (z + .9, cy + 12)), 1.4, 1.4, m); p.stroke('3', P((z + 2.2, cy - 12), (z + 1, cy), (z + 2.2, cy + 12)), 1.2, 1.2, m)
+        else: p.stroke('k', P((0, cy - 11), (.9, cy - 4), (-.6, cy + 3), (0, cy + 11)), 1.2, 1.2, m)
     if op > .3 or spit:  # his beard and moustache: the feathery legs
         w = st * 1.2; l = 1 if op < .9 and not spit else 1.35
         for i in (-1, 1):
             feather(((i * 4, cy + 7), (i * 8 * l, cy + 12 + w * i), (i * 10 * l, cy + 19), (i * 7 * l, cy + 21 + w))); feather(((i * 5, cy + 5), (i * 12 * l, cy + 7 - w), (i * 18 * l, cy + 5 + w * i), (i * 18.6 * l, cy + .6)))
         feather(((0, cy + 7), (-1 + w, cy + 14), (1.4, cy + 21), (-1.6 + w, cy + 24)), 2.2)
-    if not X: lamp(X, -55 + b + Y, lean * .6 + Z, 1)
+    if on: lamp(X, -55 + b + Y, lean * .6 + Z, 1)
     base()
     shell(-35, 0, 9, 4.8, 9, -.3, e(1)); shell(36, 0, 8.4, 4.4, 8, .3, e(8)); shell(-19, 1, 12, 6.6, 13, -.14, e(3)); shell(20, 1, 12.4, 6.8, 14, .12, e(5)); shell(1, 2, 9, 5, 7.4, 0, e(0))
     p.stroke('h', P((-29, -3), (-31, -9), (-27.6, -14)), 2.6, 1.4); p.stroke('g', P((-29, -3), (-31, -9), (-27.6, -14)), 1.4, .8)
     p.stroke('h', P((9, 0), (10.6, -5), (8, -10)), 2.4, 1.2); p.stroke('g', P((9, 0), (10.6, -5), (8, -10)), 1.2, .8)
-    if X: p.tf = None; lamp(X, Y, Z, 0); lamp(X, Y, Z, 1)
+    if not on: p.tf = None; lamp(X, Y, Z, 0); lamp(X, Y, Z, 1)
     return p.tidy().edge('k').out()
 
 
 def b_barnking():
     g = barnking
-    sheet('barnking', {'idle': (5, [g(t, .55, look=(0, 1, 0, -1)[t]) for t in range(4)]), 'shut': (5, [g(t, 0) for t in range(4)]),
-                       'spit': (8, [g(0, .2, ps=(1.05, .92, 0)), g(1, 1, spit=1, ps=(.96, 1.05, 0))]), 'open': (6, [g(t, 1, 1, look=(0, 1, 0, -1)[t]) for t in range(4)])}, 54, 81)
+    sheet('barnking', {'idle': (5, [g(t, .74, look=(0, 1, 0, -1)[t]) for t in range(4)]), 'shut': (5, [g(t, 0) for t in range(4)]),
+                       'spit': (8, [g(0, .3, ps=(1.05, .92, 0)), g(1, 1, spit=1, ps=(.96, 1.05, 0))]), 'open': (6, [g(t, 1, 1, look=(0, 1, 0, -1)[t]) for t in range(4)]),
+                       'slide': (8, [g(0, 1, .6, lean=.2, crown=(-2, 0, -.2)), g(2, 1, .6, lean=.13, crown=(-1, -1, -.1))]),
+                       'hurt': (12, [g(0, 1, 1, shut=1, ps=(1.03, .95, -.03), crown=(1, -3, .1)), g(0, .8, shut=1, ps=(.98, 1.02, .02), crown=(-1, -1, -.08))]),
+                       'die': (7, [g(0, 1, 1, shut=1, lean=.1, crown=(3, -4, .25)), g(1, .8, 1, shut=1, lean=-.08, dead=3, crown=(8, 0, .5)), g(0, .6, 1, shut=1, dead=5, lean=-.05, crown=(27, -42, 1.)),
+                                   g(0, .3, 1, shut=1, dead=7, ps=(1.02, .97, 0), crown=(38, -15, 1.7)), g(0, 0, dead=9, ps=(1.03, .93, 0), crown=(33, -10, 1.2)), g(0, 0, dead=9, ps=(1.04, .87, 0), crown=(36, -10, 1.45))])}, 62, 82)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
-DRAFT = {'barnking': b_barnking}  # begun, built only when named
+
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+DRAFT = {}  # begun, built only when named
 
 
 def build(names=None):
