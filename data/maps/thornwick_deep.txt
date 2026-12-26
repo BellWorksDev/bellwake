@@ -1,0 +1,188 @@
+// Thornwick Deep, the wood west of the village (DESIGN 226; "Thornwick and the Deep" in docs/WORLD.md). East: Thornwick. South: the Weeping Marsh (wall, shortcut from the far side).
+// One idea: the singing mushrooms. High ones (tall, blue) lead on, low ones (squat, plum) lead to the bog. Three forks: 37,18, then 28,9, then 16,14.
+// The first low path walks down into the bog, the other two end in tall grass over ground that gives way (fall): she lands in the bog and walks home east, never hurt, never shut in.
+//   seen early   the shelf over the pit (39,6, Bellows), the cracked hill (9,24, Burstfish), the gate to the Marsh (31,33)
+//   any time     Cob's hole in the hollow logs (thistle ribbon), the split trunk between hill and bog (18,27), the way home
+//   comes back   act 10 songsteel from the hill, act 16 the Vigil of the Rope down the well at the heart (9,7)
+@map thornwick_deep unit=20x12 theme=wood music=thornwick title="Thornwick Deep" grey="!rootbell_done | act>=10 act<=13 | act>=16"
+@room deep at=0,0 size=3x3
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%..%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%...%%%%%%%%%%%
+%%%%%...*..%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%...%%%%%%%..%%
+%%%%....*....%%%%%%%%%%%%%....%%%%%%%%%%%%%oo%..%%....%%..%%
+%%%...*........%%%%%%%%%%.ww...%%%%%%%.....oo.........%%%%%%
+%%%.............%%%%%%%%%.*ww..%%%%%%......oo......ww.%%%%%%
+%%%......::.....%%%%%.............%%%.....*oo......::....%%%
+%%%%...::::::...%%%%..:::::::::::..%%%.....oo......::...%%%%
+%%%%..::::::::.ww.%%.:::::::..::::.%%%%%%%%oo...*..::.%%%%%%
+%%%%.::::..::::::.%%.:::...::..:::.%%%%%%%%%%%%....::.%%%%%%
+%%%%.:::....:::::....::....::.*.::..%%%%%%%%%%%%...::.%%%%%%
+%%%%.::ww%%....::...:::.%%.::.%%:::...%%%%%%%%%%..:::.%%%%%%
+%%%%.::.%%%....::::::::.%%.::.%%:::::.%%%%%%%%%%.::::.%%%%%%
+%%%%.::.%%%....:::::::..%%.::.%%.::::.%%%%%%%%%%.:::....%%%%
+%%%%.::...%%.*..::.....%%%wwww%%...::.%%%%%%%....::......%%%
+%%%%.::::..%%%%..::..%%%%%%%%%%%%%.::............::......%%%
+%%%%.:::::..%%%%.::..%%%%%%%%%%%%%.:::::::::.....::......%%%
+%%%%.ww:::....%%%.::.%%%%%%%%%%%%%.....:::::::::::::.*.....%
+%%%%%...::....%%%.::.%%%%%....*......::...::::::::::::::::::
+%%%%...####...%%%wwww.%%%%%....%%....::.........::::::::::::
+%%%%..######..%%%%%%%%%%%%%....%%%...::..%%%....::...*.*...%
+%%%...######..%%%%%%%%%%%%.....%%%.......%%%%...::.%%%%%%%%%
+%%%...###.##.%%%%%%%%%%.....*...%%.......%%%%%%.::.%%%%%%%%%
+%%%...###.##.*.%%%...........--..........%%%%%%.::.%%%%%%%%%
+%%%............%%%%.......-..----------..%%%%%..::.%%%%%%%%%
+%%%%........*.*%%%%%.....--........-~~~~-.%%%..:::.%%%%%%%%%
+%%%%..................ww--~.ww.....~~~~~--....::::.%%%%%%%%%
+%%%%%.............%.....-~~~...~~..-~~....:::::::..%%%%%%%%%
+%%%%%........%%%%%%%%%..--~~~.~~~..--.....::::::..%%%%%%%%%%
+%%%%%%....*..%%%%%%%%%%%.--~~~---.......-........%%%%%%%%%%%
+%%%%%%%.....%%%%%%%%%%%%%..------......-.%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%.........ww.%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%.......%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%..%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%..%%%%%%%%%%%%%%%%%%%%%%%%%%%
++ 57,19 start dir=l
+// WAYS OUT. The Marsh and the Vigil have no maps yet: take the // off when they do
++ 59,19 door thornwick/west id=east dir=r how=edge size=1x2
+// + 31,35 door marsh/deep id=marsh dir=d how=edge size=2x1
+// + 9,7 door vigil_rope/top id=vigil dir=d how=hole if="act>=16"
++ 31,33 gate open="marsh_short" id=marsh_gate
+// SCENES
++ 54,19 mark deep_in
++ 37,18 mark deep_fork
++ 55,18 zone deep_enter size=1x4 if="!deep_seen !rootbell_done"
++ 55,18 zone deep_enter_green size=1x4 if="!deep_seen rootbell_done act<10 | !deep_seen act>=14 act<16"
++ 55,18 zone deep_enter_late size=1x4 if="act>=10 act<=13 | act>=16"
++ 34,21 zone deep_low size=7x1 if="deep_seen act<10 | deep_seen act>=14 act<16"
++ 34,21 zone deep_low_late size=7x1 if="act>=10 act<=13"
+// THE MUSHROOMS. In the greys they stand still and silent, only their shape still tells the way
++ 37,15 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 37,15 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 34,16 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 34,16 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 32,14 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 32,14 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 34,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 34,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 25,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 25,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 24,7 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 24,7 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 20,10 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 20,10 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 18,12 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 18,12 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 11,11 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 11,11 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 17,9 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 17,9 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 36,20 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 36,20 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 39,21 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 39,21 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 26,12 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 26,12 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 29,13 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 29,13 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 15,16 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 15,16 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 20,17 prop singcap_low anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 20,17 prop singcap_low anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 37,15 sign singcap_high look=none
++ 34,16 sign singcap_high look=none
++ 25,10 sign singcap_high look=none
++ 18,12 sign singcap_high look=none
++ 36,20 sign singcap_low look=none
++ 26,12 sign singcap_low look=none
++ 15,16 sign singcap_low look=none
+// the second and third low path: tall grass over ground that gives way
++ 26,15 fall thornwick_deep/bog_a size=4x1
++ 28,22 mark bog_a
++ 17,20 fall thornwick_deep/bog_b size=4x1
++ 21,27 mark bog_b
+// Wren's chalk on a trunk before the first fork
++ 41,16 prop tree anim=oak
++ 41,16 sign chalk_deep look=none
+// TAMSIN'S CAMP. Set snares on the paths while the wood is grey for the first time, hung up afterwards
++ 53,16 prop campfire anim=out
++ 53,16 sign camp_deep look=none
++ 52,17 prop stump
++ 55,17 prop stump
++ 55,14 prop barrel
++ 54,14 prop crate
++ 56,18 sign sign_deep
++ 46,18 prop snare anim=set solid=0 if="!rootbell_done"
++ 33,10 prop snare anim=set solid=0 if="!rootbell_done"
++ 22,12 prop snare anim=set solid=0 if="!rootbell_done"
++ 6,15 prop snare anim=set solid=0 if="!rootbell_done"
++ 53,14 prop snare anim=sprung solid=0 if="rootbell_done"
++ 56,16 prop snare anim=sprung solid=0 if="rootbell_done"
+// THE HOLLOW LOGS: Cob goes through to the lever, the gate lets Nell to the thistle ribbon
++ 53,4 crabhole id=deep_a to=deep_b
++ 56,3 crabhole id=deep_b to=deep_a
++ 57,4 lever set=deep_latch
++ 46,4 gate open="deep_latch" id=deep_gate keep=1
++ 47,2 chest thistle id=deep_thistle
++ 52,5 sign logs_deep look=none
+// the shelf over the pit (Bellows)
++ 39,6 chest brass:100 id=deep_shelf
++ 41,5 pot drop=brass:5
+// THE HEART: a ring of high ones round a dry well, the way down to the Vigil of the Rope
++ 5,6 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 5,6 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 7,4 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 7,4 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 11,4 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 11,4 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 13,6 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 13,6 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 13,8 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 13,8 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 5,8 prop singcap_high anim=sing solid=8x6 if="act<10 | act>=14 act<16"
++ 5,8 prop singcap_high anim=still solid=8x6 if="act>=10 act<14 | act>=16"
++ 9,6 prop well solid=20x10
++ 9,6 sign rope_well look=none
++ 8,3 bush
++ 7,3 bush drop=brass:5
++ 7,2 chest brass:50 id=deep_ring
+// THE HILL: cracked in its south face (Burstfish), behind it the songsteel cave
++ 9,24 crackwall id=deep_hill
++ 9,23 door songsteel_cave/mouth id=cave dir=u how=edge
+// the split trunk between hill and bog, a short way both ways once it is open
++ 18,27 hollow id=deep_hollow
+// THE BOG
++ 33,29 sign bog_hat look=none if="rootbell_done"
++ 30,20 pot drop=brass:5
++ 27,20 chest brass:20 id=deep_bog
++ 32,32 sign gate_marsh look=none
+// the grey comes back at the outer edge, acts 7 to 9
++ 5,28 prop tree anim=grey if="act>=7 act<10"
++ 33,32 prop tree anim=grey if="act>=7 act<10"
++ 12,30 prop tree anim=grey if="act>=8 act<10"
++ 25,24 prop tree anim=grey if="act>=8 act<10"
++ 4,16 prop tree anim=grey if="act>=9 act<10"
++ 38,31 prop tree anim=grey if="act>=9 act<10"
+// green days
++ 51,16 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 44,16 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 12,10 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 8,26 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 45,28 prop flowers anim=pink solid=0 if="rootbell_done act<16"
++ 48,16 prop bird_wren anim=hop solid=0 if="rootbell_done act<10 | act>=14 act<16"
+// bushes and pots
++ 39,16 bush drop=brass:1
++ 13,28 bush drop=brass:1
++ 47,9 bush drop=brass:1
+// foes, none on the first steps
++ 32,9 foe snarefern if="act<16"
++ 21,8 foe snarefern if="act<16"
++ 28,7 foe draftmoth if="act<16"
++ 12,27 foe draftmoth if="act<16"
++ 11,9 foe murmur if="act<16"
++ 6,13 foe murmur if="act<16"
++ 49,7 foe burrback if="act<16"
++ 47,5 foe burrback if="act<16"
++ 33,24 foe snarefern if="act<16"
++ 22,25 foe snarefern if="act<16"
++ 43,29 foe burrback if="act<16"

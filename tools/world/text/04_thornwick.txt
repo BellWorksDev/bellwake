@@ -358,3 +358,125 @@ nell: Osk's mark! That's the pin of the bell on the green.
 : You roll a button down the hole, so the trade is fair.
 again
 : Acorns, a bottle stopper, a marble, one button. All of them round. There is a plan here.
+
+// ---------------- Thornwick Deep, the wood west of the village ----------------
+
+// Three first steps: the grey wood of act 3, the green wood after the Rootbell, the grey wood of act 10 and later.
+## scene deep_enter_late
+: The old trapper's wood. It is quite grey, and the quiet goes all the way back.
+cob: The mushrooms used to sing in here. One was to follow the *high* ones.
+nell: Then we go by the tall ones. They can't have changed their shape.
+> set deep_seen
+
+## scene deep_enter_green
+: The old trapper's wood. It is green, and it rustles, and something in it is humming.
+cob: Is that a *tune*? In a wood? With nobody in charge of it?
+nell happy: Mushrooms! Follow the *high* ones, remember?
+> set deep_seen
+
+## scene deep_enter
+: The old trapper's wood. No leaf stirs. A long way off, something small is humming.
+cob: Something is singing in there. I want it noted that nothing else is.
+nell: It's the mushrooms. High is home, low is wet. That's all we need.
+cob: Two words about mushrooms. I have gone to sea on better charts.
+> set deep_seen
+
+## scene deep_low_late
+: The ground gives a little, and gives a little more.
+cob: Low and wet. The mushrooms may be silent, but they were quite right.
+
+## scene deep_low
+: The ground gives a little, and gives a little more. The humming down here is very deep.
+cob: Low, Nell. I believe the other word was *wet*.
+nell: It's only a bog. You're a crab.
+cob: I am a *harbour* crab.
+
+## talk singcap_high
+? act>=10 act<=13 | act>=16
+: A tall, slim mushroom, grey to the gills. It stands with its cap up, as if waiting for its note.
+? rootbell_done
+: A tall, slim mushroom. It sings a high note, and then, after some thought, a second one.
+?
+: A tall, slim mushroom. It is singing, thin and *high*, like a finger on the rim of a glass.
+
+## talk singcap_low
+? act>=10 act<=13 | act>=16
+: A squat, broad mushroom, grey all through. Around its foot the moss is still wet.
+?
+: A squat, broad mushroom. It hums so *low* that you feel it in your knees. The moss around it is wet.
+
+## talk chalk_deep
+? act>=16
+: Chalk on the bark, low down: "THIS WAY TO THE GOOD MUSHROOMS." The arrow has kept its nerve.
+? wren_grey act<14
+: Chalk on the bark, low down: "THIS WAY TO THE GOOD MUSHROOMS." You check that the rain has not got at it.
+?
+: Chalk on the bark, low down: "THIS WAY TO THE GOOD MUSHROOMS." The arrow points at the *tall* ones.
+: Below it, smaller: "TAM DOES NOT KNOW I COME HERE." And below that, in a neat hand: "Yes I do."
+
+## talk camp_deep
+? rootbell_done
+: A trapper's fire, cold and swept. Her snares hang in a row, every one of them sprung shut.
+cob: She has put them away. All of them. Well.
+?
+: A trapper's fire, cold and swept. One stump is worn from sitting. The other has WREN cut into it.
+again
+: The ash is raked in straight lines. Nobody is going to say this camp was left untidy.
+
+## talk sign_deep
+? rootbell_done
+: "SNARES." Under it, newer: "Taken up. Mind the bog instead. T."
+?
+: "SNARES." That is all it says. Whoever wrote it felt that it was enough.
+
+## talk logs_deep
+? deep_latch
+: Hollow trunks, one leaning into the next. From inside comes the smell of old bark and success.
+?
+: Hollow trunks, one leaning into the next. At the bottom is a hole, round and dark, about one crab wide.
+cob: I notice that you are looking at the hole. And now you are looking at me.
+
+## talk rope_well
+? act>=16
+: A dry well inside the ring. The bell rope goes down into the dark, and it is swinging a little.
+nell: Something's down there. We'd want a light.
+?
+: A dry well inside the ring. There is no bucket. What hangs in it is a *bell rope*, and it goes down a long way.
+nell: Who puts a bell at the bottom of a well?
+cob: Somebody who did not want it rung by accident.
+again
+: You give the rope a pull. It is tied to something. Whatever it is, it does not pull back.
+
+## talk bog_hat
+? act>=16
+: A tall black hat, sunk to the brim. It is the only thing out here that looks as it did before.
+?
+: A tall black hat, sunk to the brim in the mud. There is a list in the band: "Persons in wood: 0."
+cob: He followed the low ones.
+nell: Is he under it?
+: You lift it a little. He is not under it. There are bootprints, very far apart, going south.
+
+## talk gate_marsh
+? marsh_short
+: The gate to the Weeping Marsh stands open. The air that comes through it is warm, and smells of reeds.
+?
+: A gate of black posts. The bar is on the *other* side. Beyond it the ground goes down to the Weeping Marsh.
+
+## talk seam_deep
+? ore_got
+: The songsteel seam, one lump shorter than it was. It has gone back to humming.
+? act>=10
+: A seam of blue metal, humming to itself in the grey. It has not lost its note.
+nell: This is it. This is what Marl wants.
+> wait 30
+: You hold the clapper against it until the two hum alike. Then you knock, once, where it is thinnest.
+> sfx pickup
+> set ore_got
+: A lump of *raw songsteel* drops into your hand. It is heavy, and it is still singing.
+cob: I shall not be able to sleep with that in the bag.
+?
+: A seam of blue metal runs through the rock. When you lean close, it hums. So does your clapper.
+nell: It's *songsteel*! I thought that was only a story.
+: You try to break a bit off. It rings, and stays where it is. It would take somebody who knows metal.
+again
+: It hums. Your clapper hums back. They seem to have plenty to say to each other.

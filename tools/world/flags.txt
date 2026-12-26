@@ -23,3 +23,7 @@ lit_12: map, dead lamp 12 of Wick lit with a Toll
 #race_out: also the map: when Cob's race on the Strand ends it takes 1 back
 #races: the map adds 1 for each crab race Cob wins (3); the course and rival go by its value: 0 Lord Nip, 1 Thunder, 2 the Widow
 mill_pond: map lever, the sluice behind the mill at Millbrook (pond empty while it is set)
+deep_seen: scenes deep_enter, _green, _late, first steps into Thornwick Deep
+deep_latch: map lever in Thornwick Deep, Cob's way through the hollow trunks (opens the closet with the thistle ribbon)
+marsh_short: the bar of the gate between the Weeping Marsh and Thornwick Deep (to be set in the Marsh map)
+ore_got: talk seam_deep in the songsteel cave, act>=10: the raw lump for Marl (Marl's scene must read it)

@@ -1,0 +1,25 @@
+// The cave in the hill of Thornwick Deep, behind the cracked rock (Burstfish).
+// Two stones ring together, the gate opens, behind it the humming seam. In act 10 Marl's lump comes from here,
+// so it must work while the wood outside is grey.
+@map songsteel_cave unit=20x12 theme=cave music=cave amb=drip title="Humming Hill"
+@room cave at=0,0
+####################
+#######......#######
+#######......#######
+#######......#######
+#########..#########
+####............####
+###..............###
+###....,,,,......###
+###...,,,,,,.....###
+####....,,......####
+#########..#########
+#########..#########
++ 9,9 start dir=u
++ 9,11 door thornwick_deep/cave id=mouth dir=d how=edge size=2x1
++ 4,6 sounding set=@hum time=200
++ 15,6 sounding set=@hum time=200
++ 9,4 gate open="@hum>=2" id=hum_gate keep=1
++ 9,1 sign seam_deep look=none size=2x1
++ 4,8 pot drop=brass:5
++ 15,8 pot drop=brass:1
