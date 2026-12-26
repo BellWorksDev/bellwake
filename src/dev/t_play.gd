@@ -1,5 +1,5 @@
 extends Bot
-## Plays one scene on a map, pressing A, and says how it ended. Args after the name: DIR (or "-": no pictures) MAP PLACE SCENE [story flags, act=N, tide]
+## Plays one scene on a map, pressing A, and says how it ended. Args after the name: DIR (or "-": no pictures) MAP PLACE(or tile X,Y) SCENE [story flags, act=N, tide]
 ## A picture every 90 ticks; with fx=NAME[,LEN[,STEP]] instead one every STEP (6) ticks for LEN (120) ticks from the start of that effect.
 ## skip=N: from tick N on the scene is skipped.
 
@@ -14,8 +14,9 @@ func play() -> void:
 		elif f.begins_with("skip="): cut = int(f.substr(5))
 		elif f == "tide": Game.s.tide = true
 		else: Game.put(f)
-	m.start_map(a[1], a[2])
-	await wait(10)
+	m.start_map(a[1], "" if "," in a[2] else a[2])
+	if "," in a[2]: pl.p = Vector2(int(a[2].get_slice(",", 0)) * 16 + 8, int(a[2].get_slice(",", 1)) * 16 + 8)
+	await wait(60 if "," in a[2] else 10)          # the view slides to another room first
 	m.talk.play_scene(a[3])
 	var n := 0
 	var left := 0

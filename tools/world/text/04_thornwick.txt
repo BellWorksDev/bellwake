@@ -82,6 +82,7 @@ cob shock: It's a flower! It's a *mouth*! It's a flower that's *mostly* mouth!
 
 ## scene boss_snaremother_end
 > wait 40
+> set snaremother_done
 : Something small comes loose from the leaves: a child's laugh, a wet afternoon, a game of hide and seek.
 cob: Nobody ever found him, that one. He won. He was so pleased.
 
@@ -100,6 +101,7 @@ cob sad: No. That's rather the trouble with hugging.
 ## scene boss_burdock_end
 > wait 60
 : Old Burdock's knots fall open, one by one. He doesn't seem to mind.
+> set burdock_rest
 > cam sorrel 60
 > wait 30
 : She is a small bell for so big a tree. Round her lip, in moss: *Little Sorrel. For the ones who were nearly home.*
