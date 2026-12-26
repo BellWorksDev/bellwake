@@ -2,8 +2,10 @@
 // One idea: a road that is read. Five milestones, from the south to the north, tell what the Vale once was; act by act the grey comes down the same stones.
 //   first visit  the five stones, the checkpoint (saying nothing is the right answer), the locked gate and the lamp upstairs
 //   seen early   the ledge in the old cutting (Moorline), the culvert (Eelskin), the rockfall (Burstfish)
+//   act 14       five bells and rain (rain="act>=14 act<15" on the map line as soon as main has built it)
+//   act 15 on    the garden is open, the people rest in rows;  act>=20 = after the ending: tea, brushes, stacked chairs
 //   never needed before its act: everything north of the ridge
-@map old_road unit=20x12 theme=town music=oldroad title="Old Road" grey="act>=16"
+@map old_road unit=20x12 theme=town music=oldroad title="Old Road" grey="act>=16 act<20"
 @room road at=0,0 size=2x3
 %%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%%%%%%
@@ -59,8 +61,12 @@
 + 22,16 prop fence anim=v solid=6x14 if="road_pass"
 + 22,16 prop fence anim=v solid=6x14 if="!road_pass act>=14"
 + 27,17 prop table anim=book solid=28x12 if="act<14"
-+ 27,17 sign road_table look=table:idle if="act>=14"
++ 27,17 sign road_table look=table:idle if="act>=14 act<20"
++ 27,17 sign road_table look=table:food if="act>=20"
 + 25,17 npc verger_road dir=d if="act<14"
++ 25,17 npc verger_tea dir=d if="act>=20"
++ 29,17 npc verger_mum dir=l if="act>=20"
++ 18,18 npc verger_wash dir=r if="act>=20"
 + 21,17 sign sign_checkpoint if="act<14"
 + 19,18 sign poster_oldroad look=poster_post:bell if="act<9"
 + 19,18 sign poster_oldroad look=poster_post:vane if="act>=9 act<14"
@@ -69,8 +75,32 @@
 + 8,7 prop h_gale2 off=8,0 solid=80x20
 + 8,9 gate look=town_gate:shut open="act>=15"
 + 7,10 sign house_gate look=none if="act<15"
-+ 11,11 npc crake_step dir=d if="act>=16"
++ 7,10 sign house_open look=none if="act>=20"
++ 11,11 npc crake_step dir=d if="act>=16 act<20"
 + 12,8 bush
+// the garden: "people are resting"
++ 3,4 prop chair anim=down if="act>=15 act<20"
++ 3,4 npc rest_1 dir=d if="act>=15 act<20"
++ 3,4 prop blanket off=0,1 if="act>=15 act<20"
++ 5,4 prop chair anim=down if="act>=15 act<20"
++ 5,4 npc rest_2 dir=d if="act>=15 act<20"
++ 5,4 prop blanket off=0,1 if="act>=15 act<20"
++ 13,4 prop chair anim=down if="act>=15 act<20"
++ 13,4 npc rest_3 dir=d if="act>=15 act<20"
++ 13,4 prop blanket off=0,1 if="act>=15 act<20"
++ 3,6 prop chair anim=down if="act>=15 act<20"
++ 3,6 npc rest_4 dir=d if="act>=15 act<20"
++ 3,6 prop blanket off=0,1 if="act>=15 act<20"
++ 5,6 prop chair anim=down if="act>=15 act<20"
++ 5,6 npc rest_5 dir=d if="act>=15 act<20"
++ 5,6 prop blanket off=0,1 if="act>=15 act<20"
++ 13,6 prop chair anim=down if="act>=15 act<20"
++ 13,6 npc rest_6 dir=d if="act>=15 act<20"
++ 13,6 prop blanket off=0,1 if="act>=15 act<20"
++ 4,5 sign garden_line look=clothes if="act>=20"
++ 13,5 sign garden_chairs look=chair:side if="act>=20"
++ 13,5 prop chair anim=side off=0,-7 if="act>=20"
++ 13,5 prop chair anim=side off=0,-14 if="act>=20"
 // ---- the old cutting: over the pit with the Moorline ----
 + 26,5 post
 + 33,5 post
@@ -80,7 +110,10 @@
 + 33,20 chest specs id=culvert_chest
 + 32,21 pot
 + 29,26 sign culvert look=none
-+ 24,26 sign lamp_5 look=dead_lamp:dead
+// when main says the kind murk is built, the Murk stands here, one line per step:
+//   act>=6 act<8  north of mile_5 (rows 2-5, x 14..18) ; act>=8 act<10 down to mile_4 (row 11) ; act>=10 act<16 down to mile_3 (row 17)
+//   act>=16 act<20 both sides of the road, the road itself free from stone to stone
++ 24,26 dead_lamp 5
 // ---- the rockfall ----
 + 35,30 crackwall id=quarry_rock set=quarry_open
 + 33,29 sign rockfall if="!quarry_open"

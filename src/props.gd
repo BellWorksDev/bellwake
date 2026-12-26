@@ -10,6 +10,7 @@ static func make(k: String, en := {}) -> Actor:
 		"drawer": return Drawer.new()
 		"npc": return Person.new()
 		"sign": return Sign.new()
+		"dead_lamp": return DeadLamp.new()
 		"door": return Door.new()
 		"fall": return Fall.new()
 		"lever": return Lever.new()
@@ -119,6 +120,64 @@ class Sign extends Thing:
 	## something to read
 	func can_use() -> bool: return true
 	func use() -> void: Main.me.talk.with(e.a)
+
+class DeadLamp extends Thing:
+	## one of Gaffer Wick's twelve: a Toll close by wakes its flame for good. `dead_lamp 5` reads the text lamp_5, sets lit_5, counts in `lamps`
+	var lit := false
+	var wake := 0                            # ticks since the Toll came, while the flame takes hold
+	var light: Light
+	func setup() -> void:
+		super()
+		lit = Game.flag("lit_" + e.a)
+		light = Light.new()
+		light.position = Vector2(7, -1)
+		add_child(light)
+		if lit:
+			light.k = 1.0
+			play("lit")
+	func can_use() -> bool: return wake == 0
+	func use() -> void: Main.me.talk.with("lamp_" + e.a)
+	func on_toll(_from: Vector2) -> void:
+		if lit or Main.me.talk.busy: return
+		lit = true
+		wake = 1
+		Game.s.bag.lamps = int(Game.s.bag.get("lamps", 0)) + 1      # at once: leaving the room now loses nothing
+		Game.put("lit_" + e.a)
+	func tick() -> void:
+		if wake == 0: return
+		wake += 1
+		pic.x = [0, 1, 0, -1][wake / 2 % 4] if wake < 14 else 0     # the iron hums first
+		if wake == 14:
+			play("catch")
+			Snd.sfx("fire_lit")
+		if wake >= 14: light.k = minf(1.0, (wake - 14) / 30.0)
+		if wake == 32:
+			play("lit")
+			Snd.sfx("bell_small", -3.0, 2.0 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][mini(int(Game.s.bag.lamps), 12) - 1] / 12.0) * 0.7)     # one step up a scale with each lamp
+		if wake >= 44: wake = 0
+
+
+class Light extends Node2D:
+	## the ring of light a flame throws on the ground: three flat steps of colour, no smooth fading
+	var k := 0.0
+	var old := -1
+	func _ready() -> void:
+		z_index = -1
+		material = Art.add_mat
+	func _process(_d: float) -> void:
+		var q := 0 if k <= 0.0 else int(30 * k) + (Main.me.world.t / 16 % 2 if Main.me.world else 0)
+		if q == old: return
+		old = q
+		queue_redraw()
+	func _draw() -> void:
+		for i in 3:
+			var r := old - i * 9
+			if r < 3: return
+			var h := int(r * 0.55)
+			for y in range(-h, h + 1):
+				var x := roundi(r * sqrt(1.0 - float(y * y) / ((h + 0.5) * (h + 0.5))))
+				draw_rect(Rect2(-x, y, x * 2, 1), Color(0.085, 0.055, 0.015))
+
 
 class Person extends Thing:
 	## somebody from talk.json: `here` = is on the map at all, `hushed` = stands grey and still

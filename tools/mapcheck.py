@@ -27,6 +27,7 @@ _t = load("art/tiles.json")
 TILES = {"g": _t["ground"], "w": _t["wall"], "d": _t["deco"]}
 SAMPLES = {"test", "pairs", "themes"}      # tile samples, not places: rooms side by side need not match, no `start` needed
 
+LAMPS = {}                                 # number of a dead lamp: where it stands; each only once in the game
 out = []
 def bad(where, what):
     s = f"{where}: {what}"
@@ -136,6 +137,10 @@ def value(typ, v, at, what, marks):
     elif typ == "int": need(re.fullmatch(r"\d+", v), "must be a number")
     elif typ == "char": need(len(v) == 1, "must be one character")
     elif typ == "signal": need(re.fullmatch(r"@?[a-z][a-z0-9_]*", v), f"'{v}' is not a signal name")
+    elif typ == "lamp":
+        need(re.fullmatch(r"[1-9]|1[0-2]", v), f"'{v}' is not a lamp, 1 to 12")
+        need(f"lamp_{v}" in TALK, f"no 'lamp_{v}' in talk.json")
+        if "dev_" not in str(at): need(LAMPS.setdefault(v, at) == at, f"lamp {v} stands at {LAMPS[v]} already")
     elif typ == "talk": need(v in TALK, f"no '{v}' in talk.json")
     elif typ == "scene": need(v in SCENES, f"no scene '{v}' in scenes.json")
     elif typ == "boss": need(v in BOSSES, f"no boss '{v}' in bosses.json")

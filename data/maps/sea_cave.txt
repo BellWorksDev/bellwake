@@ -124,8 +124,8 @@
 ........####..######
 ############..######
 + 6,7 hollow id=walls_hollow keep=1
-+ 3,3 sounding set=@pair time=180
-+ 16,3 sounding set=@pair time=180
++ 3,3 sounding set=@pair time=240
++ 16,3 sounding set=@pair time=240
 + 14,7 gate open="@pair>=2" id=pair_gate keep=1
 + 9,2 prop seaweed
 + 2,8 pot

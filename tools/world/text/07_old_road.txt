@@ -4,6 +4,9 @@
 // ---------------- the five stones, from the south to the north ----------------
 
 ## talk mile_1
+? act>=20
+: *Five stones to Sunder Vale. Sing, if you like.*
+: The strip of paper is gone, and somebody has scrubbed off the paste. On the road ahead somebody likes.
 ? act>=16
 : The letters glow a little in the grey, like a lamp turned low. *Five stones to the Vale.*
 ?
@@ -12,6 +15,8 @@ again
 : *Sing, if you like.* Someone has pasted a strip of paper over that line. The rain has had it off again.
 
 ## talk mile_2
+? act>=20
+: *Four stones.* The part about the forty oxen has a new line under it, not quite straight: *With thanks to the oxen.*
 ? act>=16
 : The letters glow a little in the grey. *Four stones.* The water beside it makes no sound.
 ?
@@ -19,6 +24,9 @@ again
 : *The bridge held. The founder wept. The oxen were not asked.*
 
 ## talk mile_3
+? act>=20
+: *Aldric Vane, nine years old, walked this far on his own to hear the bells.*
+: The stone has been scrubbed like the others. Whoever did it went round the name with care.
 ? act>=16
 : The letters glow a little in the grey. *He walked home a pupil.*
 ? act>=10
@@ -29,6 +37,9 @@ again
 : *He walked home a pupil.*
 
 ## talk mile_4
+? act>=20
+: *Pernel is this tall.* Under the three old marks there are eleven new ones, in chalk, and two in jam.
+: The children of Bellfield have found out what the stone is for. The lowest mark is a dog.
 ? act>=16
 : Three small marks glow in the grey, one above the other.
 ? act>=8
@@ -40,6 +51,10 @@ self: There's room for lots more.
 : There are no more.
 
 ## talk mile_5
+? act>=20
+: Somebody has begun to cut new letters into the bare place, with more heart than skill.
+: *One stone. Please make some noise. People are aw*
+: The chisel lies on top. He has only gone to have his tea.
 ? act>=16
 : The bare stone glows a little in the grey. It is the only one with nothing to say.
 ? act>=6
@@ -80,14 +95,57 @@ ask self: Volume, spoken, in words per day?
   > set road_pass
   > sfx unlock
 
+## talk verger_tea name=Verger sheet=verger portrait=p_verger voice=text_c here="act>=20"
+? verger_tea_met
+self: Good day, miss! Your table is free. It's the only one.
+?
+self: Good day, miss! One question, and then you may pass, or sit down.
+ask self: Milk?
+- Yes, please.
+  self: Yes, please, she says! That's two words, Mum, and I'm not writing them down.
+- No, thank you.
+  self: No, thank you! Quite right. It's mostly milk already.
+- (Say nothing.)
+  : You say nothing. He waits. Then he laughs so much that he has to put the pot down.
+  self: That was beautifully put, miss. The first time, too.
+verger_mum: Who is this, dear? Is this the one with nothing to say?
+self: This is her, Mum. She only looked as if.
+> set verger_tea_met
+again
+self: I used to measure it, miss. Now I only pour.
+
+## talk verger_mum name="The Verger's mother" sheet=granny voice=text_a here="act>=20"
+?
+self: He sent me a form, you know. After eleven years. There was one word on it.
+self: I read it standing up. Then I read it sitting down. Then I put my hat on.
+self: I've been talking ever since I got here, to catch up. He says I'm at nine thousand a day.
+verger_tea: Nine thousand four hundred, Mum.
+again
+self: Have some cake, love. He cut it with a ruler.
+
+## talk verger_wash name=Verger sheet=verger portrait=p_verger voice=text_c here="act>=20"
+?
+self: Cold water, a brush, and sleeves up to here.
+self: One minute to put a poster up, miss. Forty to get it off.
+self: I did wonder about that good paste, at the time.
+again
+: He scrubs and whistles. The tune is nearly the right one. He knows, and goes on.
+
 ## talk road_table
+? act>=20
+: The checkpoint table, with a cloth on it. There is tea, and a cake with one slice gone.
+: A form is pinned to the cloth. "Volume, spoken, in words per day:" *As you like.*
 ? act>=16
 : The table stands in the grey. The quill has fallen over and nobody has picked it up.
 ?
 : The table is empty. There is a clean square in the dust where the forms lay. The one with *Mum* on it is gone too.
 self happy: He's sent it.
+again
+: Far up the road somebody in uniform is laughing. It sounds like a door that has not been opened for years.
 
 ## talk poster_oldroad
+? act>=20
+: Bare wood, still wet. In one corner a scrap of paper is holding on. It says *PLEASE*.
 ? act>=14
 : The poster hangs by one corner. The paste has run down the post like candle wax.
 ? act>=9
@@ -108,7 +166,50 @@ self happy: He's sent it.
 again
 : One lamp, upstairs. Nobody comes to the window.
 
-## talk crake_step name="Sexton Crake" sheet=crake portrait=p_crake voice=text_c here="act>=16"
+// ---------------- the garden: "People are resting." ----------------
+
+## talk rest_1 name="" sheet=granny hushed="act<20" here="act>=15 act<20"
+?
+: A slip is pinned to her blanket, in beautiful handwriting: *Resting.* They all have the same slip.
+again
+: You tuck the blanket in where the wind has got under it. It is all you can do today.
+
+## talk rest_2 name="" sheet=farmwife hushed="act<20" here="act>=15 act<20"
+?
+: There is flour under her fingernails. Somewhere a dough was left to rise, and rose.
+
+## talk rest_3 name="" sheet=gramps hushed="act<20" here="act>=15 act<20"
+?
+: His hands lie on the blanket, one upon the other. Somebody has put them there.
+
+## talk rest_4 name="" sheet=sailor hushed="act<20" here="act>=15 act<20"
+?
+: His lips are pursed for a whistle. He was in the middle of it.
+
+## talk rest_5 name="" sheet=fisher2 hushed="act<20" here="act>=15 act<20"
+?
+: The blanket has been straightened so often that one stripe has worn away.
+
+## talk rest_6 name="" sheet=miller hushed="act<20" here="act>=15 act<20"
+?
+: His chair faces the wall. You cannot see the road from here. That was the idea.
+
+## talk house_open
+?
+: Every window is wide open, upstairs and down. The curtains have got out and are waving at the road.
+: Inside somebody is sweeping and whistling, out of tune, and nobody tells him so.
+
+## talk garden_line
+?
+: Blankets and sheets from the house, out on the line. They were washed every week for twelve years.
+: This is the first time they smell of outside.
+
+## talk garden_chairs
+?
+: The deck chairs are stacked against the wall. Somebody has counted them and left a slip on top.
+: "Chairs, six. Resting, none." And under it, in pencil: *All up.*
+
+## talk crake_step name="Sexton Crake" sheet=crake portrait=p_crake voice=text_c here="act>=16 act<20"
 ?
 self: Go in, if you like. The keys are in the lock.
 self: All these years I have locked things, miss.

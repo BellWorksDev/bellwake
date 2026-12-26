@@ -95,7 +95,7 @@ func act(id: String) -> Actor:
 	for a in m.world.acts:
 		if not a.gone and a.e.get("a", "") == id and a.e.get("k", "") in ["npc", "sign", "drawer"]: return a
 	for a in m.world.acts:
-		if not a.gone and a.e.get("id", "") == id: return a
+		if not a.gone and (a.e.get("id", "") == id or a is Props.DeadLamp and "lamp_" + a.e.a == id): return a
 	return null
 
 func card(id: String, mood := "n") -> Dictionary:
