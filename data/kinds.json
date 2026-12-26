@@ -44,6 +44,6 @@
 "spikes": {"doc": "hurt while up; open= lowers them; every=ticks: up and down in turn", "arg": "", "keys": {"open": "cond", "every": "int"}, "sheet": "spikes", "anim": "up", "off": [8, 8], "flat": 1},
 "wind": {"doc": "blows along dir= over size=", "arg": "", "keys": {"open": "cond", "force": "int"}},
 "foe": {"doc": "a monster", "arg": "sheet", "keys": {"lv": "int", "drop": "item"}, "sheet": "@arg"},
-"boss": {"doc": "the boss of the map, from bosses.json", "arg": "boss", "keys": {"scene": "scene"}},
+"boss": {"doc": "the boss of the map, from bosses.json; mini=1: a lesser one, no skull on the map screen", "arg": "boss", "keys": {"scene": "scene", "mini": "flag"}},
 "road": {"doc": "bell-road bell: travel point", "arg": "name", "keys": {}, "sheet": "smallbell", "solid": [7, 9]}
 }}

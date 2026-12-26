@@ -6,6 +6,11 @@ func act(k: String) -> Actor:
 		if a.id == "dev_map/" + k and not a.gone: return a
 	return null
 
+func press_down(a: Actor, v: bool) -> void:
+	## as if weight lay on the plate: an empty one comes up again by itself unless time is left
+	a.send(v)
+	a.left = 9999 if v else 0
+
 func cond() -> void:
 	var s := {"act": 3, "brass": 40, "shards": 0, "clapper": 1, "given": [], "flags": {}, "tide": true}
 	s.merge(Game.s)
@@ -40,16 +45,16 @@ func play() -> void:
 	for a in w.acts:
 		if a.e.get("k", "") == "plate": ps.append(a)
 	ok(ps.size() == 2 and ps[0].id == "dev_map/plate@9,4", "two plates, known by their cells")
-	ps[0].send(true)
+	press_down(ps[0], true)
 	await wait(2)
 	ok(not act("both_gate").opened, "one plate is not enough")
-	ps[1].send(true)
+	press_down(ps[1], true)
 	await wait(2)
 	ok(act("both_gate").opened, "both plates open it")
-	ps[0].send(false)
+	press_down(ps[0], false)
 	await wait(2)
 	ok(not act("both_gate").opened, "and it shuts again")
-	ps[0].send(true)
+	press_down(ps[0], true)
 	act("arm").send(true)
 	await wait(2)
 	ok(act("lever_gate").opened and Game.when("hall_lever"), "a flag without @ is saved")

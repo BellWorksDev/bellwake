@@ -13,6 +13,7 @@ var ui := CanvasLayer.new()
 var hud: Hud
 var talk: Talk
 var defeat: Defeat
+var plan: MapView
 var post: ShaderMaterial
 var world: World
 var scale := 4
@@ -47,6 +48,8 @@ func _ready() -> void:
 	ui.add_child(talk)
 	defeat = Defeat.new(self)
 	ui.add_child(defeat)
+	plan = MapView.new(self)
+	ui.add_child(plan)
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
