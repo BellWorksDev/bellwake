@@ -2,7 +2,9 @@
 import re
 import sys
 import math
+import numpy as np
 from math import sin, pi
+from itertools import combinations
 from draw import Pic, curve, pts
 from pix import sheet, save_meta
 
@@ -1845,7 +1847,165 @@ def b_undertow():
     sheet('undertow_burst', {'burst': (0, [F(undertow_burst(n)) for n in T])}, 32, 40); sheet('undertow_wave', {'roll': (9, [F(undertow_wave(t)) for t in T])}, 32, 34)
 
 
-DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer, 'lamp_keeper': b_lamp_keeper, 'undertow': b_undertow}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
+# ------------------------------------------------------------------ the First Toll
+TOLL = {'1': '#f0d078', '2': '#c89848', '3': '#8c6434', '4': '#5c4034', '5': '#38283c', 'g': '#88d0a8', 'h': '#488c80', 'i': '#2c5458', 'w': '#f0fff8', 'e': '#98e8e8', 'f': '#4898b8',
+        'o': '#281c38', 'k': '#160c1a', 'm': '#b09c88', 'n': '#6c5458'}
+TOLL_HOT = {'1': '#fff4b0', '2': '#f8b848', '3': '#e07028', '4': '#a83c28', '5': '#682030', 'g': '#f8d870', 'h': '#c85428', 'i': '#802c30', 'w': '#ffffff', 'e': '#fff4b0', 'f': '#f8b848',
+            'o': '#501828', 'k': '#28101c', 'm': '#80504c', 'n': '#482834'}
+TOLL_R = ((0, .05, .11, .2, .34, .5, .7, .82, .9, .96, 1), (31, 30.6, 28, 25.4, 23, 21.8, 21, 20, 17.4, 12.6, 5))
+TEAR = ((0, -.02), (.1, .11), (-.07, .2), (.1, .33), (-.05, .43), (.12, .56), (-.02, .67), (.12, .78), (.03, .88), (.1, 1))
+
+
+def toll(lift=5, roll=0, pitch=0, yaw=0, glow=1, dx=0, crack=.3, stage=1, pal=None, sway=0, half=0):
+    """a squat bell, green with age, torn from the lip up; on its crown a broken piece of the beam it hung from. Everything on the metal is set as (angle round the bell, height 0 to 1)
+    and laid on by `Q`, so signs, rust and tear turn with it while light and shadow stay. half: -1, 1 = only what is left or right of the tear"""
+    p = Pic(128, 128, pal or TOLL, {'1': '4', '2': '4', '3': '5', '4': '5', '5': 'k', 'g': 'i', 'h': 'i', 'i': 'k', 'o': 'k', 'm': 'n', 'n': '5', 'w': 'f', 'e': 'f', 'f': 'i'})
+    f = .35 - pitch; cf, sf, cr, sr = math.cos(f), sin(f), math.cos(roll), sin(roll); H = 54
+
+    def V(x, y, z):
+        u = y * cf - z * sf; return 64 + dx + x * cr + u * sr, 81 - lift + x * sr - u * cr
+
+    def Y(x, y, z): return V(x * math.cos(yaw) + z * sin(yaw), y, z * math.cos(yaw) - x * sin(yaw))
+
+    def Q(a, h, s=1.):
+        r = float(np.interp(h, *TOLL_R)) * s; return V(r * sin(a), (h - .5) * H, r * math.cos(a))
+
+    def lay(c, q, turn=0, inside=None, on='', s=1.):
+        z = [(a + turn, h) for a, h in curve([(*v[:2], len(v) > 2) for v in q])]; m = sum(a for a, _ in z) / len(z); k = -2 * pi * round(m / (2 * pi))
+        if abs(m + k) > 1.9: return
+        return p._lay(p._mask([[Q(max(-1.55, min(1.55, a + k)), h, s) for a, h in z]]), c, inside, on)
+
+    def line(c, q, turn=0, w=0, w1=None, inside=None, on=''):
+        z = [(a + turn, h) for a, h in curve([(*v[:2], len(v) > 2) for v in q], False)]; m = sum(a for a, _ in z) / len(z); k = -2 * pi * round(m / (2 * pi))
+        z = [Q(a + k, h) for a, h in z if abs(a + k) < 1.5]
+        if len(z) > 2: (p.stroke(c, P(*z), w, w1, inside, on) if w else p.thin(c, P(*z), inside, on))
+    ring = lambda h, s=1., a=0, b=2 * pi: [Q(a + (b - a) * i / 40, h, s) for i in range(41)]
+
+    def crown():
+        # the beam it hung from, broken off at both ends, held by two bronze straps
+        near = 1 if math.cos(yaw) * cf >= 0 else -1
+        for x in (-6, 6): p.stroke('4', P(Y(x, 24, 0), Y(x, 33, 0)), 6)
+        k = p.stroke('3', P(Y(-10, 27.6, 1), Y(10, 27.6, 1)), 6); p.stroke('2', P(Y(-10, 29.4, 1), Y(8, 29.4, 1)), 1.6, None, k); p.stroke('5', P(Y(-9, 25, 1), Y(10, 25, 1)), 1.4, None, k)
+        c = [Y(x, y, z) for x in (-17, 13) for y in (31, 39) for z in (-4.5, 4.5)]
+        b = p._mask([[c[i] for i in q] for q in ((0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5))] +
+                    [[Y(-16, 32, z), Y(-22, 34, z), Y(-16, 35.4, z), Y(-20, 37.6, z), Y(-16, 39, z)] for z in (-3, 3)] + [[Y(12, 31, z), Y(16, 32.4, z), Y(12, 34, z), Y(20, 37, z), Y(12, 39, z)] for z in (-3, 3)])
+        p._lay(b, 'n', None, '')
+        if sf > 0: p._lay(p._mask([[Y(x, 39, z) for x, z in ((-19, -5), (18, -5), (18, 4.5), (-19, 4.5))]]), 'm', b, '')
+        for y, a, d in ((36.6, -15, -3), (34, -9, 9), (36, 3, 12)): p.thin('5', P(Y(a, y, 4.6 * near), Y((a + d) / 2, y - .5, 4.6 * near), Y(d, y, 4.6 * near)), b)
+        for x in (-6, 6):
+            q = [Y(x, 25, 5.4 * near), Y(x, 33, 5.4 * near), Y(x, 40, 5 * near), Y(x, 40.6, -3 * near)]
+            p.stroke('5', P(*q), 7.4, None, b); k = p.stroke('3', P(*q), 5.6); p.stroke('1' if x < 0 else '2', P(*[(X - 1.2, y_) for X, y_ in q]), 1.8, None, k)
+            p.stroke('5', P(*[(X + 2.4, y_) for X, y_ in q]), 1.2, None, k)
+        x, y = Y(-14, 32, 5 * near); p.stroke('n', P((x, y - 1), (x - 1 + sway * .4, y + 7), (x - .5 + sway, y + 15)), 3.4, 2.6); p.stroke('m', P((x - .6, y - 1), (x - 1.6 + sway * .4, y + 7), (x - 1 + sway, y + 15)), 1.4)
+        for e in (-2.6, 0, 2.4): p.stroke('m', P((x + sway - .5, y + 14), (x + sway * 1.3 + e, y + 19 - abs(e) * .6)), 1.2, .8)
+    if f < 0: crown()
+    # body: all rings of the outline
+    hs = np.linspace(0, 1, 34); L = [Q(-pi / 2, h) for h in hs]; R = [Q(pi / 2, h) for h in hs]
+    B = p._lay(p._mask([ring(h) for h in hs] + [[L[i], L[i + 1], R[i + 1], R[i]] for i in range(33)]), '3', None, '')
+    d = roll * .6 if half > 0 else max(-.35, min(.35, -roll * .45))  # the light stays where it is when the bell leans
+    lay('2', ((-1.6, 0), (-.3, 0), (-.42, .14), (-.3, .3), (-.4, .5), (-.24, .7), (-.3, .86), (.5, .95), (.6, 1), (-1.6, 1)), d, B)
+    lay('4', ((.62, 0), (.5, .12), (.66, .3), (.52, .5), (.66, .72), (.5, .84), (.9, .95), (1.8, 1), (1.8, 0)), d, B)
+    lay('5', ((1.12, 0), (1.0, .14), (1.12, .4), (1.02, .66), (1.1, .84), (1.8, .9), (1.8, 0)), d, B)
+    lay('1', ((-1.02, .14), (-.7, .12), (-.74, .26), (-.68, .33), (-.96, .33)), d, B); lay('1', ((-1.0, .41), (-.7, .42), (-.76, .54), (-.66, .62), (-1.0, .62)), d, B)
+    lay('1', ((-1.1, .88), (-.5, .87), (-.2, .93), (-.6, .97), (-1.2, .94)), d, B)
+    # green of age: from the shoulder down in long runs, and from the lower band
+    G = {'1': 'g', '2': 'g', '3': 'h', '4': 'i', '5': 'i'}
+    for q in (((-1.0, .99), (-1.1, .84), (-1.02, .7), (-.9, .62, 1), (-.78, .72), (-.62, .8), (-.5, .7), (-.42, .46, 1), (-.28, .68), (-.1, .78), (.06, .72), (.16, .8), (.3, .86), (.2, .99)),
+              ((.7, .98), (.62, .84), (.74, .7), (.82, .5), (.92, .4, 1), (1.02, .56), (1.12, .76), (1.3, .7), (1.36, .9), (1.2, .99)),
+              ((-1.3, .36), (-1.36, .2), (-1.2, .1, 1), (-1.1, .22), (-.92, .26), (-.8, .12), (-.7, .03, 1), (-.58, .16), (-.36, .24), (-.2, .3), (-.3, .36)),
+              ((.6, .35), (.66, .22), (.8, .16), (.88, .05, 1), (1.0, .16), (1.14, .24), (1.26, .35)),
+              ((2.0, .98), (1.9, .7), (2.1, .5, 1), (2.3, .7), (2.6, .8), (2.8, .4, 1), (3.0, .74), (3.4, .84), (3.7, .56, 1), (3.9, .8), (4.2, .98)), ((2.2, .36), (2.3, .14, 1), (2.6, .22), (3.1, .06, 1), (3.4, .24), (4.0, .1, 1), (4.2, .36))):
+        lay(G, q, yaw, B)
+    # raised bands: light on the upper edge, a shadow below
+    A = lambda h, a=-1.5, b=1.5: [(a + (b - a) * i / 8, h) for i in range(9)]
+    for h, w in ((.36, 2.2), (.66, 2.2), (.85, 1.6)):
+        line('5', A(h - .035), 0, 0, None, B); line('3', A(h), 0, w, None, B); line('4', A(h, .5 + d, 1.5), 0, w, None, B); line('1', A(h + .012, -1.5, -.2 + d), 0, 0, None, B)
+        line('h', A(h, .7, 1.3), yaw, w, None, B); line('h', A(h, -.62, -.3), yaw, w, None, B)
+    line('5', A(.1), 0, 0, None, B); line('1', A(.075, -1.5, .1 + d), 0, 0, None, B); line('2', A(.075, .1 + d, .9), 0, 0, None, B)
+    # old signs between the bands, cut in deep
+    for i, g in enumerate(((((-.12, .58), (0, .62), (.12, .58), (.12, .5), (0, .45), (-.12, .5), (-.12, .57)), ((-.02, .535), (0, .53), (.02, .525))), (((-.1, .6), (-.1, .45)), ((.02, .6), (.02, .5)), ((.14, .6), (.14, .45))),
+                           (((-.14, .5), (-.05, .58), (.04, .5), (.13, .58)),), (((0, .61), (0, .45)), ((-.12, .54), (0, .48), (.12, .54))), (((-.12, .46), (0, .6), (.12, .46)),),
+                           (((-.12, .6), (.1, .6), (-.06, .52), (.12, .46)),), (((-.1, .55), (.1, .55)), ((0, .61), (0, .45))), (((.1, .6), (-.1, .56), (.1, .5), (-.1, .45)),))):
+        for q in g: line('1', [(a + .05, h - .012) for a, h in q], yaw + i * pi / 4 - .42, 0, None, B, '23gh'); line('5', q, yaw + i * pi / 4 - .42, 1.4, None, B)
+    # blows it has taken: bits out of the lip
+    for a, w, h, n in ((-.62, .13, .1, 2), (1.0, .16, .12, 3), (-1.05, .1, .07, 3), (3.4, .2, .12, 2)):
+        if stage >= n: lay('o', ((a - w, -.03, 1), (a - w * .5, h * .7, 1), (a, h * .6, 1), (a + w * .3, h, 1), (a + w, -.03, 1)), yaw, B)
+    # the tear, and the cold light behind it
+    n = np.linspace(0, crack, 14); mid = np.interp(n, [h for _, h in TEAR], [a for a, _ in TEAR]) + .28; wid = (.07 + .2 * crack) * (1 - n / crack) ** .7 + .02
+    n[0] = -.03
+    T = lambda s, e=0: [(a - w * s - e, h, 1) for a, w, h in zip(mid, wid, n)] + [(a + w * s + e, h, 1) for a, w, h in zip(mid, wid, n)][::-1]
+    if glow > 1.2: lay({'5': '4', '4': '3', '3': '2', '2': '1', 'i': 'h', 'h': 'g'}, T(1.8, .1), yaw, B)
+    if stage > 1: line('o', ((.36, .32), (.52, .38), (.56, .46), (.7, .5)), yaw, 1.6, .8, B)
+    if stage > 2: line('o', ((.24, .52), (.06, .56), (.02, .64), (-.14, .7), (-.18, .8)), yaw, 1.8, .8, B); line('o', ((.2, .2), (.04, .26), (-.1, .24)), yaw, 1.6, .8, B)
+    lay('o', T(1, .04), yaw, B)
+    if glow > .6: lay('f', T(.8), yaw, B); lay('e', T(.55), yaw, B)
+    if glow > 1.2: lay('e', T(.9), yaw, B); lay('w', T(.55), yaw, B)
+    if f < 0:  # the open mouth: thick lip, dark hollow, the light far up inside
+        M = p._lay(p._mask([ring(0)]), '3', None, ''); p._lay(p._mask([ring(0, 1.02, -pi * .95, -.1)]), '2', M, '')
+        O = p._lay(p._mask([ring(0, .86)]), 'o', M, ''); p.thin('1', P(*ring(0, .97, -2.9, -.9)[::4]), M)
+        I = lambda h, s, a, b, c, w: p.stroke(c, P(*[V(s * sin(a + (b - a) * i / 8), (h - .5) * H, s * math.cos(a + (b - a) * i / 8)) for i in range(9)]), .8, .8, O, mid=w)
+        I(.2, 24, .3, 2.4, '5', 4); I(.35, 20, .5, 2.2, 'i', 3)
+        if glow > .6: I(.5, 14, -2.6, .4, 'f', 3); I(.62, 9, .6, 3.4, 'f', 3)
+        if glow > 1.2: I(.5, 14, -2.2, 0, 'e', 1.8); I(.62, 9, .9, 3, 'e', 2); I(.8, 4, -3, 1.4, 'w', 3)
+    else: crown()
+    if half:  # one side of the tear only, with the dark of the hollow along the broken edge
+        q = [Q(a + yaw, h) for a, h in zip(mid, n)] + [Y(3, 31, 0), Y(-1, 35, 0), Y(4, 39, 0), Y(1, 48, 0)]
+        far = [V(half * 70, 48, 0), V(half * 70, -70, 0)]; low = [V(8, -70, 0)]
+        keep = lambda e: p._mask([low + [(x + e * cr, y + e * sr) for x, y in q] + far])
+        A = keep(half * 3.4); p._lay(B & ~A, 'o', None, ''); p.a[~keep(0)] = ' '
+        if glow > .6: p.thin('f', P(*[(x + half * 3.6 * cr, y + half * 3.6 * sr) for x, y in q[:14]]), B)
+    return p
+
+
+def toll_halves(q, stage=3):
+    """the bell comes apart along its tear: q 0 = just open, 1 = both halves on the floor, dark"""
+    e = q * q; g = (1.6, 1, .4)[min(2, int(q * 2.5))]
+    p = toll(5 * sin(q * pi) + 2 * e, -1.28 * e - .05, 0, 0, g, -3 - 15 * q, 1, stage, half=-1); r = toll(3 * sin(q * pi) - 5 * e, 1.62 * e + .05, 0, 0, g, 3 + 14 * q, 1, stage, half=1)
+    r.tidy()
+    m = r.a != ' '; E = m.copy(); E[1:] |= m[:-1]; E[:-1] |= m[1:]; E[:, 1:] |= m[:, :-1]; E[:, :-1] |= m[:, 1:]
+    p.a[E & (p.a != ' ')] = 'k'; p.a[m] = r.a[m]
+    for x, y, w, c in ((-6, 0, 4, '3'), (3, 3, 5, 'h'), (10, -2, 3, '2'), (-1, -5, 3, '4')):  # bits that fly out of the break
+        X, Y = 64 + x * (1 + q), 110 + y - 34 * sin(min(1, q * 1.0 + .0) * pi) * (.6 + .1 * w)
+        k = p.fill(c, P((X - w, Y, 1), (X - w * .2, Y - w * .8, 1), (X + w, Y - w * .1, 1), (X + w * .3, Y + w * .6, 1))); p.fill('1' if c != 'h' else 'g', P((X - w, Y, 1), (X - w * .2, Y - w * .8, 1), (X + w * .3, Y - w * .4, 1), (X - w * .3, Y, 1)), k)
+    return p
+
+
+def toll_ring(q):
+    """the blow running out over the floor: a cold wave with a hard bright front that breaks up as it widens, and its fainter echo behind it"""
+    p = Pic(128, 72, TOLL); y, x = np.mgrid[0:72, 0:128] + .5; d = np.hypot(x - 64, (y - 36) * 1.8); a = np.arctan2((y - 36) * 1.8, x - 64); r = 12 + 48 * q
+    wob = np.sin(a * 7 + q * 5) * 1.2 * q; w = 4.8 - 1.2 * q + np.sin(a * 5 - q * 3) * .8 * q; e = d - r - wob
+    p.a[(e < w * .5) & (e > -w)] = 'f'; p.a[(e < w * .5) & (e > -w * .55)] = 'e'; p.a[(e < w * .4) & (e > -w * .2) & ((a < -.6) | (a > 2.2) | (q < .3))] = 'w'
+    p.a[(np.sin(a * 6 + 1) + .6 * np.sin(a * 11 + q * 2) > 2.1 - q * 1.15) & (e < w)] = ' '
+    i = d - r + 10; p.a[(abs(i) < 1.6) & (np.sin(a * 9 + q * 4) > -.1 + q * .5) & (r > 18)] = 'f'
+    return p
+
+
+def b_first_toll():
+    """the First Toll: three states of the same bell, red hot, and its pale answer"""
+    from bosses import faint
+    s = math.sin; T = [i * pi / 2 for i in range(4)]
+
+    def anims(crack, stage, pal=None):
+        F = lambda *a, **k: toll(*a, crack=crack, stage=stage, pal=pal, **k).tidy().edge('k').out(); A = {}
+        A['idle'] = (5, [F(6 + s(t) * 2, s(t + 1) * .05, sway=s(t) * 1.5) for t in T]); A['move'] = (7, [F(7 + abs(s(t)) * 3, s(t) * .16, 0, s(t) * .15, sway=s(t - 1) * 4) for t in T])
+        A['swing_wind'] = (0, [F(8, .12, sway=-1), F(11, .34, dx=-3, sway=-3), F(13, .52, dx=-6, sway=-4), F(13, .5, dx=-5, glow=1.6, sway=-2)])
+        A['swing'] = (0, [F(9, .1, sway=5), F(8, -.45, dx=4, glow=1.6, sway=7), F(10, -.62, dx=6, glow=1.6, sway=2), F(8, -.15, dx=2, sway=-3)])
+        return F, A
+    for n, c, st in (('first_toll', .34, 1), ('first_toll_2', .6, 2), ('first_toll_3', .86, 3)):
+        F, A = anims(c, st)
+        A['hush_wind'] = (0, [F(7, 0, -.15), F(9, 0, .35, sway=2), F(11, 0, .8, sway=3)]); A['hush'] = (8, [F(12 + s(t), s(t) * .06, 1.2, s(t) * .12, 1.6, sway=s(t) * 2) for t in T])
+        A['drop_wind'] = (0, [F(9), F(17, -.05, sway=2), F(22, .06, glow=1.6, sway=-2), F(23, -.05, glow=1.6, sway=1)]); A['drop'] = (0, [F(10, sway=-2), F(-2, 0, .08, sway=5), F(0, sway=-3)])
+        A['stuck'] = (6, [F(0, s(t) * .09, 0, s(t) * .1, 1.6, sway=-s(t) * 3) for t in T]); A['whirl'] = (14, [F(8 + s(i * .785), .1, 0, i * .785, sway=-6) for i in range(8)])
+        A['hurt'] = (0, [F(7, .2, .1, .1, 1.6, 4, sway=-5), F(6, -.1, .05, 0, 1.6, -2, sway=4)])
+        A['stun'] = (4, [F(-2, 1.42 + s(t) * .05, .5, .35 + s(t) * .12, (.4, 1.6)[i % 2], -2) for i, t in enumerate(T)])
+        if st == 3: A['die'] = (0, [F(4, .08, glow=1.6, dx=3, sway=-4), F(2, -.08, glow=1.6, dx=-3, sway=4), F(0, .04, glow=1.6)] + [toll_halves(q).tidy().edge('k').out() for q in (.2, .6, 1)])
+        sheet(n, A, 64, 114)
+    sheet('first_toll_hot', anims(.6, 2, TOLL_HOT)[1], 64, 114)
+    sheet('first_toll_echo', {k: (v[0], [faint(c) for c in v[1]]) for k, v in anims(.6, 2)[1].items()}, 64, 114)
+    sheet('toll_ring', {'ring': (14, [toll_ring(q).out() for q in (0, .2, .4, .6, .8, 1)])}, 64, 36)
+
+
+DONE = {'bigmurmur': b_bigmurmur, 'fathom': b_fathom, 'snaremother': b_snaremother, 'burdock': b_burdock, 'knot': b_knot, 'anvilhead': b_anvilhead, 'gallowind': b_gallowind, 'barnking': b_barnking, 'unpoured': b_unpoured, 'echo_captain': b_echo_captain, 'sexton_crake': b_sexton_crake, 'ringer': b_ringer, 'lamp_keeper': b_lamp_keeper, 'undertow': b_undertow, 'first_toll': b_first_toll}  # finished: move a name here from DRAFT and take its sheet(...) line out of monsters.py / bosses.py
 DRAFT = {}  # begun, built only when named
 
 
