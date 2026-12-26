@@ -46,7 +46,7 @@ H: tile g=grass f=solid
 + 39,19 door bellfield/west id=east dir=r how=edge size=1x2
 // waiting for their maps (give the other map's door the id written here, or change it here)
 + 0,19 door thornwick_deep/east id=west dir=l how=edge size=1x2
-// + 28,0 door moorfoot/south id=north dir=u how=edge size=2x1
++ 28,0 door moorfoot/south id=north dir=u how=edge size=2x1
 // + 22,35 door marshgate/north id=south dir=d how=edge size=2x1
 // + 10,3 door rootbell/out id=roots dir=u how=edge size=2x1
 // houses: the old lodge, Holt, Elsi, Fenn, Corm; the doors stay shut until the interiors are made

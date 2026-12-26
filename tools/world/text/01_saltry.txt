@@ -688,6 +688,11 @@ self: Yes, I'm very handsome. Was there anything else?
 ?
 self: Shh.
 
+// Vane's daughter, for the scenes that show her; her one line here is only the fallback
+## talk pernel name="Pernel" sheet=pernel portrait=p_pernel voice=text_a
+?
+self: Is it morning?
+
 // ---------------- The road west (map saltry_road) ----------------
 
 ## talk sign_road_east

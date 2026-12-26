@@ -1,0 +1,115 @@
+// Moorfoot, the moor above Thornwick, cut in two by a gorge. South: Thornwick. West: Galewick. East: Sunder Vale. North: the gale pass to Frostfoot.
+// One idea: a gap, and the posts across it. The Vergers took the bridge away because it creaked; two old posts and a line do instead.
+//   act 4        the gorge (scene moor_ravine), over by the posts 28,18 and back by 29,24
+//   seen early   the rock in the gorge (a second way over, by three more posts) and the ledge in the east wall, each with a chest
+//   closed       the gale pass (boots), the back gate of Sunder Vale (opens from the far side, with the Vale's map)
+//   act 14 on    Goody Span has a new bridge, 31,20; it creaks, and it stays
+//   grey         act 16 to 19, and as long as Galewick is grey (up to act 13); the mill in the west stands or turns with Bodkin's mills
+// The ring of nine stones is NOT here: it belongs on Highmoor.
+@map moorfoot unit=20x12 theme=moor music=moor title="Moorfoot" grey="act>=16 act<20 | galewick_grey act<=13"
+@room moor at=0,0 size=2x3
+#################::#####################
+#################::#####################
+######..######...::.#####.,######..#####
+..##,,...,,##.,..::...#...,..##.,....###
+%%...............::,,.................%%
+%%%....----......::.......----........%%
+%%....-~~~~--,..:::...*..-~~~~--.....%%%
+%%....-~~~~~~-,.:::.ww..-~~~~~--.*....%%
+%%,.*.,--~~~~-.*::..ww..,-----..,.,...%%
+%%HHH.,..----..,:::..............:::::::
+%%HHH*..........:::...,....:::::::::::::
+%%H.H...:::::::::::::::::::::::::::,..%%
+:::::::::::::::::::::::::::::.....*...%%
+::::::::::.........,,:::::..,.wwww...%%%
+%%%,www.....*wwww....,:::::,..wwwwwww%%%
+%%%.www*...,.wwww..*....::::......www.%%
+%%...,..............*.,..::::....,....%%
+%%..ooooooooooo....,....*.:::::........%
+oooooooooooooooooo.,.....,.::::.....,..%
+ooooooooooooooooooooo.,....::::...oooooo
+oooooooo....oooooooooooooooooooooooooooo
+oooooooo..*.oooooooooooooooooooooooooooo
+oooooooo....ooooooooooooooooooooooo...##
+ooooooooooooooooooooo......::::...o.*.##
+oooooooooooooooo,..........::::,.,######
+%%..oooooooooo,............::::......%%%
+%%..............wwww....*,,::..HHHHH,.%%
+%%%.www...,.....wwww......:::.,HHHHH..%%
+%%%.www.,.....*..,........:::..HHcHH.%%%
+%%%%.....----..*..,..,....:::...,...%%%%
+%%%%.,..-~~~~--...,.wwww...:::..*....%%%
+%%%.,....-~~~--.....wwww...:::.,.....%%%
+%%....%%..---....%%.........::........%%
+%%%..%%%%..%%..%%%%%%...%...::..%%..%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%%%%%%
+H: tile g=moor f=solid
++ 28,33 start
++ 28,35 door thornwick/north id=south dir=d how=edge size=2x1
+// waiting for their maps (give the other map's door the id written here, or change it here)
+// + 0,12 door galewick/east id=west dir=l how=edge size=1x2
+// + 39,9 door sunder_vale/west id=east dir=r how=edge size=1x2
+// + 17,0 door frostfoot/south id=north dir=u how=edge size=2x1
++ 30,32 sign sign_moorfoot
+// THE GORGE: the old crossing, there and back (three cells of drop)
++ 22,25 zone moor_ravine size=9x1 if="act>=4 act<14 !ravine_seen"
++ 28,18 mark ravine_post
++ 28,18 post
++ 29,24 post
++ 26,24 sign verger_ravine if="act<14"
+// Goody Span, who keeps a bridge that isn't there, and her house
++ 33,28 prop h_log1 solid=0
++ 33,28 sign door_span look=none
++ 32,25 prop stool
++ 31,24 npc span dir=l if="act<14"
++ 33,24 npc span dir=l if="act>=14"
+// THE NEW BRIDGE
++ 31,20 swap | open="act>=14" size=2x3
++ 33,19 sign sign_newbridge if="act>=14"
++ 31,21 zone bridge_creak size=2x1 if="act>=14 act<15 !bridge_creaked"
+// THE ROCK IN THE GORGE: from the south by 9,21, on to the north by 10,15, back by 9,21 and 8,27
++ 9,21 post
++ 10,15 post
++ 8,27 post
++ 11,20 chest brass:50 id=stack_chest
+// THE LEDGE in the east wall, seen from the north rim: down by 36,23, up by 37,17
++ 36,23 post
++ 37,17 post
++ 35,22 chest brass:50 id=moor_ledge
+// THE CROSSROADS
++ 20,10 sign sign_moorcross
++ 14,10 sign mile_moor look=milestone:mossy
++ 21,14 sign tamsin_arrow look=snare:sprung if="act>=4 act<6"
++ 10,10 sign flat_moor look=flat_rock
+// THE FIRST OF BODKIN'S SIX MILLS (Galewick has the other five)
++ 3,11 prop windmill anim=stop solid=0 if="!galeworks_done act<14 | galewick_grey act<14 | act>=16 act<20"
++ 3,11 prop windmill anim=idle solid=0 if="galeworks_done !galewick_grey act<14 | act>=14 act<16 | act>=20"
++ 3,11 sign mill_moor look=none
+// THE GALE PASS: the wind sends her back until she has the boots
++ 15,4 sign sign_galepass
++ 17,5 mark pass_foot
++ 17,2 zone gale_pass size=2x1 every=1 if="!gear:boots"
+// THE BACK GATE OF SUNDER VALE: barred from the far side; the Vale's map will open it
++ 37,9 prop fence anim=v
++ 37,10 prop fence anim=v
++ 36,8 sign sign_valeback
+// small things
++ 3,31 pot drop=brass:10
++ 12,28 bush
++ 13,27 bush
++ 21,28 bush
++ 25,30 bush
++ 32,16 bush
++ 13,16 bush
++ 22,8 bush
++ 34,6 bush
+// foes
++ 18,28 foe thimble if="act<16"
++ 14,26 foe gloomgull if="act<16"
++ 19,16 foe gloomgull if="act<16"
++ 32,12 foe gloomgull if="act<16"
++ 22,5 foe thimble if="act<16"
++ 12,5 foe clatterbat if="act<16"
++ 33,5 foe clatterbat if="act<16"
++ 8,16 foe clatterbat if="act<16"

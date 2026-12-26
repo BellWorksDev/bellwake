@@ -1,0 +1,147 @@
+// Moorfoot, the moor above Thornwick (map moorfoot). The scene moor_ravine is in 05_galewick.txt.
+// Cob is away in acts 15 to 18: he only speaks here where the condition ends before 15, or in the scene bridge_creak (act 14).
+
+// ---------------- the bridge ----------------
+
+// Her bridge creaked, so the Vergers took it. The new one (from act 14) creaks on purpose. After the ending the man who took it walks over it.
+## talk span name="Goody Span" sheet=granny voice=text_a hushed="act>=16 act<20 | galewick_grey act<=13"
+? act>=20
+self: I know all their feet. Fenn's, on a Friday. The post girl, running. And there's one who comes at night.
+self: Slow, he is. He gets to the loud board, and he stands on it. Then he stands on it *again*.
+again
+self: He never says who he is. But he wipes his feet after, very neat. So I leave the lamp on.
+? act>=16
+: Goody Span is grey, with a hand on the rail. Her head is on one side. She was listening to the boards.
+? galewick_grey act<=13
+: Goody Span is grey, right at the edge of the gap. She has one hand behind her ear.
+? act>=14 post>=2
+self happy: Old Fenn's been over! *Eek*, awk, *eek*. I had the kettle on before I ever saw his hat.
+again
+self: He held the other end of the rope for my first bridge. Then he saw Toller, and *waved*. We fished it out by dinner.
+? act>=14
+self happy: New boards! I told the carpenter: if it doesn't creak, you're not getting paid.
+again
+self: He brought me a quiet one first. Lovely work. I sent it back.
+? galeworks_done
+self happy: Hear that? That's the mills! Six of them! I'd forgotten the wind did anything *useful*.
+again
+self: If they can start a mill, they can give me my bridge back. I'll write to somebody. In capitals.
+?
+self: Careful, dear. That was a bridge. Sixty years it creaked, and that's how I knew who was coming.
+self: Then the Vergers came and took it away. For *creaking*. Now anybody could turn up.
+again
+self: They left the posts. Posts don't creak. Got a line? Then it's the far one to go, and this one to come home.
+self: There's one on the rock as well, out west. My husband fished from it. In a *gorge*. Forty years.
+
+## talk door_span
+? act>=20
+: Goody Span's door. There's a new mat on the step, worn thin already. A lamp stands in the window.
+? act>=16 | galewick_grey act<=13
+: Goody Span's door. Behind the window, the steam from a kettle has stopped halfway up.
+? act>=14
+: Goody Span's door. Two cups are drying on the sill. One of them has never been used before.
+?
+: *G. Span, Bridge. Toll: one hello.* The word *Bridge* has been crossed out, and then written in again.
+
+## talk verger_ravine
+?
+: *BY ORDER. This bridge has forty-one boards. Forty of them were found to creak.*
+: *It has been taken away for the good of all.*
+again
+: Below it, in round, cross letters: *The other one was new. You should have given it time.*
+
+## talk sign_newbridge
+? act>=20
+: *Toll: one hello.* Someone has paid in writing, very small and very neat: *Hello.*
+? act>=16
+: *Toll: one hello.* There is nobody to pay it to.
+?
+: *THE NEW BRIDGE. It creaks. It is meant to. Toll: one hello.*
+
+// first step on the new bridge, act 14
+## scene bridge_creak
+> sfx ship_creak
+> wait 40
+: The first board goes *eek*. The second goes *awk*. The third thinks it over, and does both.
+cob happy: Oh, that's *horrible*. Do it again!
+> sfx ship_creak
+> wait 30
+span happy: That's a light one! And there's a crab with her!
+nell happy: Hello!
+span: And that's the toll paid. Over you go, dear.
+> set bridge_creaked
+
+// ---------------- the moor ----------------
+
+## talk sign_moorfoot
+? act>=14
+: *MOORFOOT. North, over the gap.* Now *gap* is crossed out too, and *BRIDGE* is back, twice as big.
+?
+: *MOORFOOT. North, over the bridge.* Somebody has crossed out *bridge* and written *gap*.
+
+## talk sign_moorcross
+? act>=20
+: *South, Thornwick. West, Galewick. East, Sunder Vale. North, mind the monkeys.*
+?
+: *South, Thornwick. West, Galewick. East, Sunder Vale. North, if you must.*
+
+// Lark ties one kite string to it for every letter that Nell brings to Thornwick
+## talk mile_moor
+? act>=20 post>=3
+: Three kite strings are tied round the stone, and a fourth one, grey, with a very careful knot.
+: Somebody else has had an answer to send.
+? post>=3
+: Three kite strings are tied round the stone, red, yellow and blue. That's all the letters home.
+? post>=2
+: Two kite strings are tied round the stone, a red one and a yellow one. They pull at it in the wind.
+? post>=1
+: A red kite string is tied round the stone, in a post girl's knot. One letter has got there.
+? act>=14
+: *Galewick, two stones.* The frost has let go of the north side. The moss there is dripping.
+?
+: *Galewick, two stones.* The moss is thick and green. Only on the north side is it white with frost.
+
+// the first of Bodkin's six mills
+## talk mill_moor
+? act>=20
+: The first of Bodkin's mills. It is grinding, and somebody inside is singing to it, badly.
+? act>=16 | galewick_grey act<=13
+: The mill stands still. Behind the window, flour hangs in the air and doesn't come down.
+? act>=14
+: The sails go round with a long, soft *whup*. On the door: *Do not knock. Grinding everything.*
+? galeworks_done
+: The sails are going round. The whole wall hums under your hand, like a cat.
+?
+: The first of six mills, all standing still. On the door is a note: *Good morning!* It's meant for the mill.
+
+## talk flat_moor
+? act>=20
+: Crumbs, an apple core, and a chalk drawing of a bridge with a great deal of noise coming out of it.
+? act>=15
+: The grass around the rock lies flat, as if somebody were asleep on it.
+?
+: A flat rock, just the right height for sitting down on.
+cob: And for not getting up again. Walk on, girl.
+
+// act 4 and 5; the kettle is Hesper's (her letter to Tamsin: the third one in post_thornwick)
+## talk tamsin_arrow
+?
+: An old snare, long sprung. Three sticks beside it make an arrow, pointing west.
+: A strip of paper is tied to the last one: *Kettle's on.*
+nell: That's Tamsin's knot.
+cob: That's not Tamsin's *writing*.
+
+## talk sign_galepass
+?
+: *HOT WATER THIS WAY. COLD WIND EVERY OTHER WAY.*
+
+// every time she walks up without the boots; no Cob, because he may be away
+## scene gale_pass
+> sfx wind_gust
+> go nell pass_foot fast
+> face nell u
+: The wind comes down the pass like a cart without a brake. You'd need something heavy on your feet.
+
+## talk sign_valeback
+?
+: *SUNDER VALE, by the back way.* The gate is barred, from the other side.

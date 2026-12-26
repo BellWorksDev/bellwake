@@ -174,7 +174,7 @@ cob: As far as we know.
 tamsin: Good.
 > face tamsin nell
 tamsin: The road north's over the ravine. There's no bridge now. But you've a line.
-tamsin: Zip to the post on the far side. Then Highmoor, and Galewick. The next bell's in the mills.
+tamsin: Zip to the post on the far side. Then the moor, and Galewick. The next bell's in the mills.
 tamsin: I'll bring him home first. Then I'll be behind you. You won't hear me.
 > set tamsin_joined
 > set wren_grey
