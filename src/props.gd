@@ -64,7 +64,7 @@ class Thing extends Actor:
 		if b:
 			solid = true
 			hw = b[0]; bh = b[1]
-		if d.has("flat"): z_index = -1
+		if d.has("flat") or e.get("flat", "0") == "1": z_index = -1
 		if e.get("over", "0") == "1":        # on the table of the same cell: drawn after it, on its top
 			p.y += 0.5
 			z = 11
@@ -228,7 +228,7 @@ class Person extends Thing:
 		var a := "idle_" + ("r" if dir == "l" else dir)
 		if e.has("anim") and Art.has_anim(sheet, e.anim): a = e.anim
 		if not Art.has_anim(sheet, a): a = "idle" if Art.has_anim(sheet, "idle") else an
-		play(a, dir == "l", 0 if grey else -1)
+		play(a, dir == "l", 0 if grey and not a.begins_with("sleep") else -1)      # whoever sleeps goes on breathing
 	func coloured() -> bool: return not grey
 	func can_use() -> bool: return not away
 	func use() -> void:

@@ -5,7 +5,7 @@
 //   act 14       five bells and rain (rain="act>=14 act<15" on the map line as soon as main has built it)
 //   act 15 on    the garden is open, the people rest in rows;  act>=20 = after the ending: tea, brushes, stacked chairs
 //   never needed before its act: everything north of the ridge
-@map old_road unit=20x12 theme=town music=oldroad title="Old Road" grey="act>=16 act<20"
+@map old_road unit=20x12 theme=town music=oldroad title="Old Road" grey="act>=16 act<20" rain="act>=14 act<15"
 @room road at=0,0 size=2x3
 %%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%::%%%%%%%%%%%%%%%%%%%%%
@@ -56,16 +56,15 @@
 + 22,12 sign mile_4 look=milestone:vane
 + 20,6 sign mile_5 look=milestone:vane
 // ---- the checkpoint in the ridge ----
-+ 23,15 prop fence anim=h solid=16x8 if="!road_pass act<14"
-+ 24,15 prop fence anim=h solid=16x8 if="!road_pass act<14"
-+ 22,16 prop fence anim=v solid=6x14 if="road_pass"
-+ 22,16 prop fence anim=v solid=6x14 if="!road_pass act>=14"
++ 23,15 gate look=barrier:shut solid=32x8 open="road_pass | act>=14"
 + 27,17 prop table anim=book solid=28x12 if="act<14"
 + 27,17 sign road_table look=table:idle if="act>=14 act<20"
-+ 27,17 sign road_table look=table:food if="act>=20"
++ 27,17 sign road_table look=tea_table if="act>=20"
 + 25,17 npc verger_road dir=d if="act<14"
-+ 25,17 npc verger_tea dir=d if="act>=20"
++ 21,16 prop tea_stall solid=44x12 if="act>=20"
++ 21,17 npc verger_tea dir=d if="act>=20"
 + 29,17 npc verger_mum dir=l if="act>=20"
++ 17,18 prop brush_bucket solid=12x8 if="act>=20"
 + 18,18 npc verger_wash dir=r if="act>=20"
 + 21,17 sign sign_checkpoint if="act<14"
 + 19,18 sign poster_oldroad look=poster_post:bell if="act<9"
@@ -79,34 +78,21 @@
 + 11,11 npc crake_step dir=d if="act>=16 act<20"
 + 12,8 bush
 // the garden: "people are resting"
-+ 3,4 prop chair anim=down if="act>=15 act<20"
-+ 3,4 npc rest_1 dir=d if="act>=15 act<20"
-+ 3,4 prop blanket off=0,1 if="act>=15 act<20"
-+ 5,4 prop chair anim=down if="act>=15 act<20"
-+ 5,4 npc rest_2 dir=d if="act>=15 act<20"
-+ 5,4 prop blanket off=0,1 if="act>=15 act<20"
-+ 13,4 prop chair anim=down if="act>=15 act<20"
-+ 13,4 npc rest_3 dir=d if="act>=15 act<20"
-+ 13,4 prop blanket off=0,1 if="act>=15 act<20"
-+ 3,6 prop chair anim=down if="act>=15 act<20"
-+ 3,6 npc rest_4 dir=d if="act>=15 act<20"
-+ 3,6 prop blanket off=0,1 if="act>=15 act<20"
-+ 5,6 prop chair anim=down if="act>=15 act<20"
-+ 5,6 npc rest_5 dir=d if="act>=15 act<20"
-+ 5,6 prop blanket off=0,1 if="act>=15 act<20"
-+ 13,6 prop chair anim=down if="act>=15 act<20"
-+ 13,6 npc rest_6 dir=d if="act>=15 act<20"
-+ 13,6 prop blanket off=0,1 if="act>=15 act<20"
++ 3,4 npc rest_1 look=deck_chair:sleep_1 if="act>=15 act<20"
++ 5,4 npc rest_2 look=deck_chair:sleep_2 if="act>=15 act<20"
++ 13,4 npc rest_3 look=deck_chair:sleep_3 if="act>=15 act<20"
++ 3,6 npc rest_4 look=deck_chair:sleep_4 if="act>=15 act<20"
++ 5,6 npc rest_5 look=deck_chair:sleep_5 if="act>=15 act<20"
++ 13,6 npc rest_6 look=deck_chair:sleep_6 if="act>=15 act<20"
 + 4,5 sign garden_line look=clothes if="act>=20"
-+ 13,5 sign garden_chairs look=chair:side if="act>=20"
-+ 13,5 prop chair anim=side off=0,-7 if="act>=20"
-+ 13,5 prop chair anim=side off=0,-14 if="act>=20"
++ 13,5 sign garden_chairs look=deck_chair:stack if="act>=20"
 // ---- the old cutting: over the pit with the Moorline ----
 + 26,5 post
 + 33,5 post
 + 35,5 chest brass:50 id=cutting_chest
 + 25,8 sign sign_cutting
 // ---- the culvert: swim in ----
++ 33,22 prop culvert solid=0
 + 33,20 chest specs id=culvert_chest
 + 32,21 pot
 + 29,26 sign culvert look=none
@@ -130,6 +116,8 @@
 + 35,30 crackwall id=quarry_rock set=quarry_open
 + 33,29 sign rockfall if="!quarry_open"
 // ---- carts from Kilnmarket, and what fell off one ----
++ 15,22 prop cart_track anim=glass flat=1 off=0,-1 if="act>=11 !road_shard"
++ 15,22 prop cart_track anim=idle flat=1 off=0,-1 if="act<11 | road_shard"
 + 15,22 sign road_shard look=none if="act>=11 !road_shard"
 // ---- foes: off the first steps and away from the stones ----
 + 29,12 foe thimble if="act<10 | act>=14 act<16"
