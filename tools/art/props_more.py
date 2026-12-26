@@ -451,6 +451,228 @@ def poster_post(k):
     p.rows(9, 24, ['.d', 'd', '.d']); p.rows(5, 28, ['..m...n..', '.mn...mn.', 'nmnm.nmnm']); p.tidy().edge('k'); im = p.out(); im.blit(poster(k), 2, 3); return im
 
 
+def barrier(t=0.):
+    """40x46, the Vergers' road barrier across a gap of 32 px (x 4..36): a striped boom on a turning post, a round plate with Vane's moon, a forked rest. t: 0 shut .. 1 raised"""
+    p = Pic(40, 46, dict(a='#f4ecd8', b='#d8c8b8', c='#a898a0', e='#8c78c8', f='#6450a0', g='#40346c', s='#a8a8b8', t='#787890', u='#505068', y='#f8e0a0', k='#181028', m='#88b050', n='#507840'), {'m': 'n'})
+    # forked rest on the right
+    p.fill('t', '31.6,44! 32,30! 36,30! 36.4,44!'); p.fill('u', '34.6,30! 36,30! 36.4,44! 34.6,44!'); p.stroke('s', '32.6,31 32.3,43', .7, .7)
+    p.rows(30, 26, ['st...tu', 'st...tu', 'stt.ttu', '.sttuu.']); p.rows(31, 42, ['sttttu', 'tttuuu'])
+    # turning post on the left: a stout pillar on a stone foot
+    p.fill('t', '4,44! 4.4,24! 12,24! 12.4,44!'); p.fill('u', '10,24! 12,24! 12.4,44! 10,44!'); p.stroke('s', '5.2,25 5,43', .9, .9)
+    p.rows(3, 21, ['.ssssssttu', 'sssssttttuu', 'uuuuuuuuuuu']); p.rows(3, 41, ['sstttttttuu', 'stttttttuuu', 'uuuuuuuuuuu'])
+    # the boom, turned about its bolt
+    an = t * 1.42; c, s = np.cos(an), np.sin(an); ox, oy = 8.5, 30.5
+    for y in range(46):
+        for x in range(40):
+            dx, dy = x - ox, oy - y; u, v = dx * c + dy * s, -dx * s + dy * c
+            if -6.5 <= u <= -2 and abs(v) <= 3.6: p.a[y, x] = 's' if v > 1.6 else 'u' if v < -1.6 or u > -3 else 't'
+            elif -2 < u <= 29 and abs(v) <= 2.9 - (u > 28): p.a[y, x] = ('abc' if (u + v + 41) % 8 < 4 else 'efg')[0 if v > 1 else 1 if v > -1.6 else 2]
+    p.rows(7, 29, ['.st.', 'stuu', 'tuuu', '.uu.'])
+    # the plate with the moon
+    cx, cy = ox + 14 * c, oy - 14 * s
+    for y in range(46):
+        for x in range(40):
+            r = np.hypot(x - cx, y - cy)
+            if r <= 5.3: p.a[y, x] = 'k' if r > 4.6 else 'g'
+    p.rows(round(cx - 2), round(cy - 3), ['.yy..', 'yy...', 'yy...', 'yyy.y', '.yyyy', '..yy.'])
+    p.rows(2, 40, ['m...........', '.m........mn', 'mnm.n...nmnm']); p.rows(30, 41, ['.m......', 'mnn...nm', 'nmnm.mnmn'[:8]])
+    p.tidy().edge('k'); return p.out()
+
+
+def culvert():
+    """32x30, the mouth of an old drain in a rock wall, seen from the front: a ring of cut stones about a dark hole 16 px wide; below y 20 the hole is left open, so the water of the map shows"""
+    p = Pic(32, 30, dict(a='#d0d0c8', b='#a0a0a8', c='#747488', d='#4c4c64', q='#0c0a1c', r='#1c2040', k='#181028', m='#88b050', n='#507840', y='#d8b870'), {'m': 'n'})
+    cx, cy = 15.5, 14.
+    joints = [np.radians(j) for j in (18, 48, 76, 104, 132, 162)]
+    for y in range(30):
+        for x in range(32):
+            dx, dy = x - cx, cy - y; r = np.hypot(dx, dy); ax = abs(dx)
+            if y <= cy:
+                if r > 13.6: continue
+                if r < 8: p.a[y, x] = 'r' if r > 6.6 and dx > 0 else 'q'; continue
+                an = np.arctan2(dy, dx); j = min(abs(an - q) for q in joints) * r
+                li = dx * -.5 + dy * .8
+                p.a[y, x] = 'd' if j < .55 or r < 8.8 else 'a' if r > 12 and li > 2 else 'c' if r < 10 or li < -2 else 'b'
+            else:
+                if ax > 13.6: continue
+                if ax < 8:
+                    if y < 20: p.a[y, x] = 'r' if dx > 6.6 else 'q'
+                    continue
+                k = (y - 15) % 6
+                p.a[y, x] = 'd' if k == 5 or ax < 8.8 else 'a' if k == 0 and dx < 0 or -13.6 < dx < -12.4 else 'c' if dx > 11 or k == 4 else 'b'
+    # keystone with a worn bell
+    p.rows(11, 0, ['daaaaaaabd', 'daaaaaabbd', 'daabdbabbd', '.dabdbbbd.', '.dadddbbd.', '.ddddddbd.', '..bbdbbcd.', '..dcccccd.'])
+    # a wet edge where the water stands, moss, ivy
+    p.rows(3, 27, ['ccddd', 'ddddd', 'ddddd']); p.rows(24, 27, ['ddddd', 'ddddd', 'ddddd'])
+    p.rows(22, 1, ['mm....', 'nmmm..', '..nmmm', '...mnm', '....mn', '...nmm', '....nm', '...mm.', '...nmn', '....m.'])
+    p.rows(2, 22, ['m...', 'mm..', 'nmm.', 'nmnm']); p.rows(8, 7, ['.m', 'mn', 'n.'])
+    p.tidy().edge('k'); return p.out()
+
+
+def cart_track(glint=-1, shard=True):
+    """28x30, flat on the road: two deep ruts that go north, and in the left one a long splinter of blue glass. glint 0..2: a spark on it; shard False: only the ruts"""
+    p = Pic(28, 30, dict(e='#a07c50', d='#80603c', c='#604630', l='#d8b880', g='#58a8d8', G='#a8e0f8', h='#306898', w='#ffffff', k='#181028'))
+    for s, x0 in enumerate((6, 21)):
+        for y in range(30):
+            x = x0 + round(.9 * np.sin(y * .23 + s * .6)); n = (y * 7 + s * 3) % 11
+            if y in (0, 29) or y in (1, 28) and n < 5: continue
+            for i, q in enumerate('eccdl'): p.a[y, x - 2 + i] = q
+            if n == 2: p.a[y, x - 3] = 'e'
+            if n == 5: p.a[y, x + 3] = 'l'
+            if y % 4 == 1: p.a[y, x] = 'd'          # marks of the wheel's nails
+            if y < 4 or y > 25: p.a[y, x - 2] = ' ' if n % 2 else 'e'; p.a[y, x + 2] = ' ' if n % 2 else 'l'
+    # hoof marks between
+    for x, y in ((11, 5), (15, 12), (11, 20), (15, 26)): p.rows(x, y, ['d.d', 'd.d', '.e.'])
+    if shard:
+        p.rows(3, 9, ['.....kk', '....kGk', '...kGgk', '...kGhk', '..kGgk.', '..kGhk.', '.kGghk.', '.kGgk..', 'kwghk..', 'kGhk...', '.kk....'])
+        if glint == 0: p.rows(6, 11, ['w'])
+        if glint == 1: p.rows(4, 9, ['..w..', '..w..', 'wwwww', '..w..', '..w..'])
+        if glint == 2: p.rows(5, 10, ['w.w', '.w.', 'w.w'])
+    return p.out()
+
+
+DECK = dict(a='#e0b078', b='#b07840', c='#805030', d='#583428', p='#f4ecd8', P='#d0c0b8', v='#9080c8', V='#6858a0', k='#181028', q='#88a8d0', r='#5878a8', s='#405888', t='#304068', w='#ffffff', W='#d8d0d8', f='#f8c8a0', F='#d89878', x='#a8a0b0', m='#88b050', n='#507840')
+
+
+def deck_chair(k='empty'):
+    """24x34, a wooden deck chair of the Quiet House seen from the front, the sling in Vane's violet and cream: empty; back = seen from behind; folded = shut, as it lies on a stack (24x9)"""
+    if k == 'folded':
+        p = Pic(24, 9, DECK); p.fill('b', '0,2! 23,2! 23,7! 0,7!'); p.rows(1, 2, ['a' * 22]); p.rows(1, 6, ['c' * 22])
+        p.rows(4, 3, ['pvvppvvppvvppvv', 'pvvppvvppvvppvv', 'PVVPPVVPPVVPPVV']); p.rows(1, 3, ['bd', 'db', 'cd']); p.rows(20, 3, ['db', 'bd', 'dc']); return p.edge('k').out()
+    p = Pic(24, 34, DECK)
+    def rail(x, y0, y1, w=2):
+        for y in range(y0, y1): p.rows(x, y, [('ab' if w == 2 else 'abc')])
+        p.rows(x, y1, ['cd' if w == 2 else 'cdd'])
+    if k == 'back':
+        rail(2, 7, 30); rail(20, 7, 30)
+        p.rows(2, 6, ['a' * 20, 'b' * 20, 'c' * 20])
+        for y in range(9, 23): p.rows(4, y, ['PVVVPPVVVPPVVVPP' if y < 11 or y > 20 else 'pvvvppvvvppvvvpp'])
+        p.rows(4, 23, ['bbbbbbbbbbbbbbbb', 'dddddddddddddddd'])
+        for i in range(6): p.rows(5 + i // 2, 25 + i, ['bc']); p.rows(17 - i // 2, 25 + i, ['bc'])
+        return p.tidy().edge('k').out()
+    # hind legs, rails, top bar
+    p.rows(4, 25, ['cd', 'cd', 'cd', 'cd']); p.rows(18, 25, ['cd', 'cd', 'cd', 'cd'])
+    rail(3, 3, 24); rail(19, 3, 24); p.rows(3, 2, ['a' * 18, 'b' * 18, 'c' * 18])
+    # the sling hangs through: dark in the deep of the seat, light again to the front bar
+    for y in range(5, 28):
+        dark = 14 <= y <= 19 or y == 5
+        p.rows(5, y, ['PVVPPVVPPVVPPV' if dark else 'pvvppvvppvvppv'])
+    # arms, front bar, front legs
+    for x in (1, 19): p.rows(x, 15, ['aaab', 'aabb', 'abbb', 'cccc', 'dbcd']); p.rows(x + 1, 20, ['bc'] * 11 + ['dd'])
+    p.rows(2, 27, ['a' * 20, 'b' * 20, 'd' * 20]); return p.tidy().edge('k').out()
+
+
+def sleeper(who, f=0):
+    """24x34, a sleeper in a deck chair under the blanket of the house, everyone with the same slip. who 1..6 = the talks rest_1 .. rest_6; f 1: breathed in, the blanket is a pixel higher.
+    1 the slip shows on top; 3 hands one upon the other; 4 lips pursed; 5 one stripe of the blanket worn away; 6 seen from behind, the chair faces the wall"""
+    import people as P
+    L = P.look(**P.PEOPLE[('granny', 'farmwife', 'gramps', 'sailor', 'fisher2', 'miller')[who - 1]])
+    im = Canvas(24, 34)
+    if who == 6:
+        h = P.person(L, 'u').a; top = np.nonzero(h[..., 3])[0].min(); hd = Canvas(24, 9); hd.a[:] = h[top:top + 9]; im.blit(hd, 0, 0)
+        im.blit(deck_chair('back'), 0, 0); return im
+    im.blit(deck_chair(), 0, 0)
+    h = P.person(L, 'd', blink=True).a; top = np.nonzero(h[..., 3])[0].min(); hd = Canvas(24, 17); hd.a[:] = h[top:top + 17]; im.blit(hd, 0, 0)
+    if who == 4: im.rect(11, 12, 2, 1, '#a04850')
+    p = Pic(24, 34, DECK); y0 = 15 - f
+    for y in range(y0, 31):
+        u = y - y0; w = 8 if u < 2 else 9 if y < 26 else 8 if y < 29 else 7
+        for x in range(12 - w, 12 + w):
+            e = x - (12 - w); q = 'q' if u == 1 else 'r'
+            if x in (6, 7) or x in (16, 17) and who != 5: q = 'p' if e and x < 17 else 'P'
+            if x > 18 or y > 28: q = {'r': 's', 'q': 'r', 'p': 'P'}.get(q, q)
+            if y == 24 + (abs(x - 12) > 5): q = {'r': 's', 'p': 'P'}.get(q, q)
+            p.a[y, x] = q
+    p.rows(5, y0, ['pppppppppppppp', 'PPPPPPPPPPPPPP'])                       # the sheet turned down over it
+    for i, x in enumerate((10, 9, 9, 10, 10, 11)): p.rows(x, 19 + i, ['s' if i % 5 else 'r'])      # folds: over the arm, between the legs
+    for y in range(22, 30): p.rows(12, y, ['t'])
+    p.rows(7, 26, ['.qqq..qqq.', 'qqrrsqqrrs', 'qrrsttrrst', 'rsstt.ssstt'[:10]])      # the feet
+    if who == 3: p.rows(8, y0 + 4, ['..ffff..', 'xffFffFx', '.FffffF.'])
+    y = y0 + (3 if who != 3 else 8); x = 11 if who != 2 else 9; p.rows(x, y, ['wwwwW', 'wxxxW', 'wwwwW'])
+    im.blit(p.edge('k').out(), 0, 0); return im
+
+
+def chair_stack():
+    """24x34, three deck chairs folded and stacked, a slip on top"""
+    im = Canvas(24, 34)
+    for i, (x, y) in enumerate(((0, 24), (1, 17), (-1, 10))): im.blit(deck_chair('folded'), x, y)
+    p = Pic(24, 34, DECK); p.rows(8, 8, ['wwwwwww', 'wxxxxwW', 'wxxxwwW', 'wwwwwWW']); im.blit(p.edge('k').out(), 0, 0); return im
+
+
+def brush_bucket(f=0):
+    """22x18, a bucket of soap water with a scrubbing brush leaning on it, for washing the posters off; f 0, 1: the foam and a bubble"""
+    p = Pic(22, 18, dict(a='#c8d0d8', b='#98a0b0', c='#687088', d='#444860', w='#ffffff', W='#c8e8f8', q='#88c0e0', e='#e0b078', f='#b07840', g='#805030', h='#f0e0a0', i='#c8a868', k='#181028'))
+    p.fill('b', '2,6! 15,6! 13.4,17! 3.6,17!'); p.fill('c', '11.6,6! 15,6! 13.4,17! 10.6,17!'); p.fill('a', '3.2,7! 5,7! 5.8,16! 4.4,16!')
+    p.rows(3, 9, ['cccccccccccc']); p.rows(4, 14, ['cccccccccc']); p.rows(4, 16, ['dddddddddd'])
+    p.rows(2, 3, ['...ww.wWw....', '.wwwwWwwwwW..', 'wwwWwwwwwWwwW', 'WqwwwWWwwqWWq'] if not f else ['....wwW.ww...', '.wwwwwwwwWwW.', 'wWwwwWwwwwwwW', 'WwwqWwwwWwwWq'])
+    p.rows(1, 8, ['d', 'd', 'd', 'cd'][:3]); p.rows(15, 8, ['d', 'd', 'c'])
+    p.stroke('d', '2,8 4,12 9,13.4 13.4,12 15,8', .8, .8)                        # the handle hangs down in front
+    # brush, its back to the bucket
+    p.rows(15, 7, ['.eef', '.eef', '.effh', 'eefhi', 'eefhi', 'eefih', 'effhi', 'effhi', 'effi.', 'ffg..', 'fg...'][:11])
+    im = p.edge('k').out(); im.rect(8 if f else 5, 0 if f else 1, 2, 2, '#c8e8f8'); im.put(8 if f else 5, 0 if f else 1, '#ffffff'); return im
+
+
+TEA = dict(a='#fff8ec', b='#e8dcd0', c='#c0b0b8', d='#8c7c94', r='#d86858', R='#a84050', t='#58a098', T='#387078', u='#a0d8c8', y='#f0c860', Y='#b88838', o='#c07848', O='#804830', p='#f0a0a8', e='#e0b078', f='#b07840', g='#805030', h='#583428', s='#c8d0d8', S='#8890a8', z='#505870', w='#ffffff', k='#181028', m='#88b050', n='#507840')
+TEAPOT = ['...t....', '..uttT..', '.utttTtt', 'tuttttT.', 'T.ttttT.', '.tttTTT.', '..TTTT..']
+CUP = ['waaaa', 'aobcb.'[:5], '.bbc.']
+
+
+def tea_cake():
+    return ['...pp.pppp..', '..pppp.pppp.', '.pppp..ooppp', 'bpppp.poOobb', 'oobbbppoOooo', 'ooooooooOooO', '.OOOOOOOOOO.']
+
+
+def steam(p, x, y, f):
+    p.rows(x, y, [['.w.', 'w..', '.w.', '..w', '.w.'], ['..w', '.w.', 'w..', '.w.', '..w'], ['.w.', '..w', '.w.', 'w..', '.w.']][f])
+
+
+def tea_table(f=0):
+    """34x30, the checkpoint table after the ending: a cloth, a teapot, two cups, a cake with one slice gone, a form pinned to the cloth; f 0..2: steam"""
+    p = Pic(34, 30, TEA)
+    for x in (4, 27): p.rows(x, 24, ['fgh', 'fgh', 'fgh', 'fgh', 'ghh'])
+    p.fill('a', '2,10! 32,10! 33,17! 1,17!'); p.rows(1, 17, ['c' * 32])
+    for i in range(32):                                                          # the hanging cloth: checked hem, folds
+        n = 7 + (i % 8 in (2, 3, 4, 5))
+        for j in range(n): p.a[18 + j, 1 + i] = 'r' if j == n - 2 and i % 4 < 2 or j == n - 3 and i % 4 > 1 else 'c' if i % 8 == 7 or j == n - 1 else 'b'
+    p.rows(3, 7, ['....']); p.rows(5, 5, TEAPOT); p.rows(13, 12, CUP)
+    p.rows(19, 5, tea_cake()); p.rows(18, 12, ['cbbbbbbbbbbbbc', '.cccccccccccc.']); p.rows(5, 13, CUP)
+    p.rows(14, 18, ['aawaaa', 'addddb', 'adddab', 'aaaaab', 'abbbbb']); p.rows(16, 18, ['Rr'])
+    p.edge('k'); steam(p, 14, 6, f); return p.out()
+
+
+def tea_stall(f=0):
+    """52x58, the tea stall on the Old Road after the ending: a hand cart with a striped awning, urn, cups, a cake under glass, a sign with a cup; f 0..2: steam, the sign swings"""
+    p = Pic(52, 58, TEA, )
+    # back posts, back wall in the shade with a shelf of cups and tins
+    p.fill('h', '6,14! 46,14! 46,36! 6,36!'); p.rows(8, 24, ['g' * 36, 'O' * 36])
+    for i, x in enumerate((9, 15, 21)): p.rows(x, 21, ['bbbb', 'bccb', '.cc.'])
+    p.rows(28, 18, ['yyyY', 'yRRY', 'yRRY', 'yyyY', 'YYYY', 'YYYY']); p.rows(34, 19, ['tttT', 'taaT', 'taaT', 'tttT', 'TTTT']); p.rows(40, 20, ['rrR', 'ryR', 'rrR', 'RRR'])
+    for x in (4, 45): p.rows(x, 13, ['efg'] * 24)
+    # urn, cake under glass, cups on the counter
+    p.rows(9, 25, ['...zz...', '..sSSz..', '.wsSSSz.', '.wssSSz.', '.wssSSz.', '.wssSSz.', '.wssSSzz', '.sssSSz.', '..zyYz..', '.zzzzzz.'])
+    p.rows(33, 28, tea_cake()); p.rows(22, 32, CUP); p.rows(27, 32, CUP)
+    # counter, front boards
+    p.rows(2, 35, ['e' * 48, 'e' * 47 + 'f', 'g' * 48]); p.fill('f', '4,38! 48,38! 48,50! 4,50!')
+    for y in (41, 45, 49): p.rows(4, y, ['g' * 44])
+    p.rows(4, 38, ['g' * 44]); p.rows(46, 38, ['g', 'g', 'g', 'h'] * 3)
+    p.rows(17, 39, ['aaaaaaaaaaaaaaaaaa', 'aRRR.RR..RR..aaaab'.replace('.', 'a'), 'aaRaaRaaRaaRataaTb', 'aaRaaRRaRRRRattTTb', 'aaRaaRaaRaaRattTab', 'aaRaaRRaRaaRaaaaab', 'abbbbbbbbbbbbbbbbb'])
+    # wheel, prop leg, handles
+    for y in range(42, 57):
+        for x in range(6, 21):
+            r = np.hypot(x - 13, y - 49)
+            if 5.2 < r <= 7.3: p.a[y, x] = 'e' if x - 13 + y - 49 < -4 else 'f' if x + y < 66 else 'g'
+            elif r <= 1.7: p.a[y, x] = 'y'
+            elif r <= 5.2: p.a[y, x] = 'f' if x == 13 or y == 49 else 'h'
+    p.rows(42, 50, ['fgh', 'fgh', 'fgh', 'fgh', 'fgh', 'ghh'])
+    # awning: stripes of six, a scalloped edge
+    for x in range(1, 51):
+        s = (x - 1) // 5 % 2; top = 3 if 4 < x < 47 else 5
+        for y in range(top, 15): p.a[y, x] = ('a' if y < 11 else 'b') if s else ('r' if y < 11 else 'R')
+        for y in range(15, 18 - ((x - 1) % 5 in (0, 4))): p.a[y, x] = 'c' if s else 'R'
+        p.a[11, x] = 'c' if s else 'R'
+        if x % 5: p.a[top, x] = 'w' if s else 'p'
+    p.edge('k'); steam(p, 23, 26, f); return p.out()
+
+
 def pale_crab(k='idle', f=0, legs=0, flip=False):
     """20x14, a very small pale crab, no bigger than Nell's boot. k: idle (f = claws and eyes a little higher), wave (f = claw 0..1), sit (legs folded),
     up (sits, seen from behind), side (sits, looks right; flip = left). legs 0..2 = steps of the walk"""
@@ -1147,6 +1369,13 @@ def build():
     S('milestone', 9, 23, **{k: milestone(k) for k in ('bell', 'vane', 'mossy', 'broken')}); S('milestone_top', 8, 8, idle=fallen_top())
     S('dead_lamp', 7, 40, dead=dead_lamp('dead'), catch=dead_lamp('catch'), lit=(2, [dead_lamp('lit'), dead_lamp('lit', 1)]))
     S('poster_post', 10, 30, **{k: poster_post(k) for k in ('bell', 'moustache', 'over', 'thanks', 'torn', 'vane')}, ivy=poster_ivy())
+    S('barrier', 20, 44, shut=barrier(), opening=(10, [barrier(.15), barrier(.45), barrier(.75), barrier(1.04), barrier(.97)]), open=barrier(1))
+    S('culvert', 16, 29, idle=culvert())
+    S('cart_track', 14, 15, glass=(8, [cart_track(0), cart_track(1), cart_track(2)] + [cart_track()] * 13), idle=cart_track(shard=False))
+    S('deck_chair', 12, 31, empty=deck_chair(), back=deck_chair('back'), stack=chair_stack(), **{'sleep_%d' % i: (1, [sleeper(i), sleeper(i, 1)]) for i in range(1, 7)})
+    S('brush_bucket', 9, 16, idle=(2, [brush_bucket(), brush_bucket(1)]))
+    S('tea_table', 17, 27, idle=(4, [tea_table(i) for i in range(3)]))
+    S('tea_stall', 26, 54, idle=(4, [tea_stall(i) for i in range(3)]))
     # the Sea Cave
     pc = pale_crab; walk = lambda: (9, [pc(legs=1), pc(), pc(legs=2), pc()])
     S('pale_crab', 10, 13, idle=(2, [pc(), pc(f=1)]), walk=walk(), wave=(4, [pc('wave'), pc('wave', 1)]), sit=pc('sit'), sit_u=pc('up'), sit_r=pc('side'), sit_l=pc('side', flip=True))

@@ -530,6 +530,7 @@ class Burrback extends Foe:
 	var turns := 0                # bounces left
 	var hers := false             # she knocked it away
 	var met := {}                 # foes the ball has struck
+	var free := 0                 # ticks since the last wall: on open ground the ball runs out before it leaves the view
 	var rest := 30
 	func think() -> void:
 		if rest > 0: rest -= 1
@@ -548,6 +549,7 @@ class Burrback extends Foe:
 				if sn >= 30:
 					pic.x = 0
 					turns = BOUNCES
+					free = 0
 					hers = false
 					Snd.sfx("slide", -6.0)
 					to("roll")
@@ -567,10 +569,12 @@ class Burrback extends Foe:
 			w.puff("fx", "clang", mid())
 			if hers or turns <= 0: stun(-goal); return
 			turns -= 1
+			free = 0
 			if hit.x != 0: goal.x = -goal.x
 			if hit.y != 0: goal.y = -goal.y
 			dir = goal
-		if sn >= 170 or (hers and sn >= 60): stun(Vector2.ZERO)
+		free += 1
+		if sn >= 170 or free >= 70 or (hers and sn >= 60): stun(Vector2.ZERO)
 	func _bowl() -> void:             # ninepins
 		for a in w.acts.duplicate():
 			if a is Foe and a != self and a.st != "die" and not met.has(a) and a.z < 14 and a.box().grow(2).intersects(box()):
@@ -597,6 +601,7 @@ class Burrback extends Foe:
 			goal = h.dir.normalized() if h.dir != Vector2.ZERO else -goal
 			dir = goal
 			hers = true
+			free = 0
 			met = {}
 			touch = false
 			to("roll")
