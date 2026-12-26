@@ -13,6 +13,7 @@ func play() -> void:
 	if want("snarefern"): await snarefern()
 	if want("draftmoth"): await draftmoth()
 	if want("hushling"): await hushling()
+	if want("gust"): await gust()
 
 func state(f: Foes.Foe, s: String, most := 400) -> bool:
 	return await until(func() -> bool: return f.st == s, most)
@@ -339,3 +340,28 @@ func hushling() -> void:
 	await wait(12)
 	await pic("hush_die")
 	ok(await until(func() -> bool: return f.gone, 60), "and it is gone")
+
+func gust() -> void:
+	## the Bellows on every foe: shoved the way it blows, no health lost
+	var n := {}
+	for k in ["brinelurk", "murmur", "gloomgull", "thimble", "burrback", "clatterbat", "draftmoth", "hushling", "barnaclod", "snarefern"]:
+		var f: Foes.Foe = await fresh_foe(k, Vector2(40, 0))
+		await wait(3)
+		var x := f.p.x
+		var hp := f.hp
+		var was := f.st
+		n[k] = w.blow(Rect2(f.p - Vector2(30, 60), Vector2(60, 80)), Vector2.RIGHT, pl)
+		await wait(12)
+		var still_there: bool = k in ["barnaclod", "snarefern"] or (k == "brinelurk" and n[k] == 0)
+		ok(f.hp == hp and not f.gone and (absf(f.p.x - x) < 2 if still_there else f.p.x - x > 6), "gust: %s from %s went %d px, now %s" % [k, was, f.p.x - x, f.st])
+		if k in ["clatterbat", "gloomgull"]: await pic("gust_" + k)
+	var b: Foes.Foe = await fresh_foe("burrback", Vector2(40, 0))
+	b.to("curl")
+	w.blow(Rect2(b.p - Vector2(20, 30), Vector2(40, 40)), Vector2.RIGHT, pl)
+	ok(b.st == "roll" and b.hers and b.dir == Vector2.RIGHT, "gust: a curled Burrback rolls off")
+	b = await fresh_foe("murmur", Vector2(90, 0))
+	var o := Foes.Shot.fire(b, "spit", Vector2.LEFT, 1.5)
+	await wait(2)
+	w.blow(Rect2(o.p - Vector2(20, 30), Vector2(40, 40)), Vector2.RIGHT, pl)
+	ok(o.team == 1 and o.vel.x > 1.9, "gust: a shot turns round, speed %.2f" % o.vel.x)
+	ok(not o.on_gust(Vector2.LEFT) and o.vel.x > 1.9, "and not a second time")

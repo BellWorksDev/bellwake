@@ -353,7 +353,7 @@ func blow(area: Rect2, d: Vector2, by: Actor, seen := {}) -> int:
 	## a gust: no blow, nothing breaks from it. Each thing in the area answers once (`seen`); returns how many did
 	var n := 0
 	for a in acts.duplicate():
-		if a == by or a.gone or seen.has(a) or not area.intersects(a.body()): continue
+		if a == by or a.gone or seen.has(a) or not (area.intersects(a.body()) or area.intersects(a.box())): continue
 		seen[a] = true
 		if a.on_gust(d): n += 1
 	return n

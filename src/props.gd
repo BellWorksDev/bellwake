@@ -435,8 +435,8 @@ class Wind extends Actor:
 		if gale < RISE / 2: return
 		var o := w.pl
 		var n := deep(o)
-		if n > 0 and not o.busy() and not o.st in FREE:
-			var k: float = DASH[f] if o.st == "hop" and o.kv.dot(d) < 0 else WALK[f]
+		if n > 0 and not o.busy() and not o.st in FREE and not (f == 0 and o.st == "kick"):
+			var k: float = DASH[f] if o.st in ["hop", "kick"] and o.kv.dot(d) < 0 else WALK[f]
 			o.blown = w.t
 			o.move(d * minf(k, n))
 			if at % 80 == 1: Snd.sfx("wind_gust", -10.0 if f == 0 else -5.0)

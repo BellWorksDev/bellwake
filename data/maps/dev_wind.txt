@@ -94,3 +94,5 @@ S: start dir=u
 ##................##
 ####################
 ####################
++ 6,2 wind size=10x4 dir=l force=1 open="leap_weak" id=l_weak
++ 6,2 wind size=10x4 dir=l force=2 open="leap_strong" id=l_strong

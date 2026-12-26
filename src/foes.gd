@@ -139,6 +139,14 @@ class Foe extends Actor:
 		numb = 60
 		kv = (p - from).normalized() * 1.5
 
+	func on_gust(way: Vector2) -> bool:
+		## the Bellows: shoved off, out of step for a moment, not hurt
+		if st in ["die", "hurt"]: return false
+		numb = maxi(numb, 20)
+		pic.x = 0
+		kv = way * 4.0
+		return true
+
 	func die() -> void:
 		to("die")
 		touch = false
@@ -241,6 +249,13 @@ class Shot extends Actor:
 		return true
 	func on_toll(_from: Vector2) -> void:
 		if team == 2: burst()
+	func on_gust(way: Vector2) -> bool:       # turned round, as by the clapper but slower
+		if team != 2: return false
+		team = 1
+		age = 0
+		var back := (by.p - p).normalized() if is_instance_valid(by) and not by.gone else way
+		vel = (back if back.dot(way) > 0.3 else way) * vel.length() * 1.3
+		return true
 	func burst() -> void:
 		if gone: return
 		w.puff("fx", "puff", mid())
@@ -288,6 +303,10 @@ class Brinelurk extends Foe:
 		z = 0
 		touch = true
 		super()
+	func on_gust(way: Vector2) -> bool:       # goes over it while it is in the ground
+		if st in ["sink", "glide", "aim"] or not super(way): return false
+		if st == "spring": z = 0; touch = false; to("tired")
+		return true
 	func on_toll(from: Vector2) -> void:      # the ring drives it up out of the ground
 		super(from)
 		if st in ["sink", "glide", "aim"]:
@@ -342,6 +361,12 @@ class Murmur extends Foe:
 		touch = true
 		rest = 50
 		to("drift")
+	func on_gust(way: Vector2) -> bool:       # light: flies further and hangs there longer
+		if not super(way): return false
+		on_toll(p - way)
+		numb = 45
+		kv = way * 5.0
+		return true
 	func on_toll(from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		super(from)
@@ -379,6 +404,7 @@ class Barnaclod extends Foe:
 		var r := super(h)
 		kv = Vector2.ZERO         # nothing moves it
 		return r
+	func on_gust(_way: Vector2) -> bool: return false      # rooted
 	func on_toll(_from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		numb = 80
@@ -443,6 +469,12 @@ class Gloomgull extends Foe:
 		if z > 14 and h.kind == "clapper": return false      # out of reach
 		pic.y = 0
 		return super(h)
+	func on_gust(way: Vector2) -> bool:       # out of the air
+		if st in ["die", "hurt"]: return false
+		if z == 0: return super(way)
+		on_toll(p - way * 8)
+		kv = way * 3.0
+		return true
 	func on_toll(from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		super(from)
@@ -608,6 +640,8 @@ class Burrback extends Foe:
 			to("roll")
 			return true
 		return super(h)
+	func on_gust(way: Vector2) -> bool:       # rolled up it is sent off, else shoved
+		return on_hit(Hit.new("gust", 0, way, 0.0, w.pl)) if st in ["curl", "roll"] else super(way)
 	func on_toll(_from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		stun(Vector2.ZERO)            # it uncurls
@@ -687,6 +721,12 @@ class Clatterbat extends Foe:
 			to("slip")
 			return false
 		return super(h)
+	func on_gust(way: Vector2) -> bool:       # out of the air
+		if st in ["die", "hurt"]: return false
+		if st == "low": return super(way)
+		on_toll(p - way * 8)
+		kv = way * 3.0
+		return true
 	func on_toll(from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		pic.x = 0
@@ -774,6 +814,7 @@ class Snarefern extends Foe:
 		kv = Vector2.ZERO         # it has roots
 		pic = Vector2.ZERO
 		return got
+	func on_gust(_way: Vector2) -> bool: return false      # rooted
 	func on_toll(_from: Vector2) -> void:
 		if st in ["die", "hurt", "stuck", "snap"]: return
 		goal = _away()
@@ -852,6 +893,12 @@ class Draftmoth extends Foe:
 			if st == "gust": queue_redraw()
 			return false
 		return super(h)
+	func on_gust(way: Vector2) -> bool:       # out of the air
+		if st in ["die", "hurt"]: return false
+		if st == "tired": return super(way)
+		on_toll(p - way * 8)
+		kv = way * 3.0
+		return true
 	func on_toll(from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		kv = (p - from).normalized() * 1.5
@@ -912,6 +959,12 @@ class Hushling extends Foe:
 			return false
 		spr.modulate.a = 1.0
 		return super(h)
+	func on_gust(way: Vector2) -> bool:       # out of the air
+		if st in ["die", "hurt"]: return false
+		if st == "after": return super(way)
+		on_toll(p - way * 8)
+		kv = way * 3.0
+		return true
 	func on_toll(from: Vector2) -> void:
 		if st in ["die", "hurt"]: return
 		pic = Vector2.ZERO

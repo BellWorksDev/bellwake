@@ -9,7 +9,7 @@ const HOP_END := 1.25
 const SWING_T := 13
 const CHARGE_T := 40
 
-var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land cob (waits for Cob)
+var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land blow kick cob (waits for Cob)
 var sn := 0                           # ticks in this state
 var blown := -9                       # the last tick a Wind moved her
 var face := Vector2.DOWN
@@ -21,6 +21,7 @@ var pushing := 0
 var shove := 0                        # ticks a crate still slides before her hands
 var cool := 0
 var kv := Vector2.ZERO
+var air := 0                      # ticks a kick of the Bellows lasts
 var goal := Vector2.INF               # where she stops after coming out of a door
 var seen := {}
 var moved := false
@@ -63,6 +64,7 @@ func tick() -> void:
 		"charge": _charge()
 		"hop": _hop()
 		"blow": _blow()
+		"kick": _kick()
 		"ring":
 			pose("ring")
 			if sn >= 20: to("walk")
@@ -76,7 +78,7 @@ func tick() -> void:
 		"door": _door()
 		"land": _landing()
 	if st in ["walk", "swing", "charge", "ring", "hurt", "swim", "cob", "line", "blow"]: _floor()
-	visible = inv == 0 or st in ["hop", "held", "zip"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
+	visible = inv == 0 or st in ["hop", "held", "zip", "kick"] or (inv / 3) % 2 == 0      # held: this very tick may have begun a talk
 	arm.z_index = 0 if face == Vector2.UP else 1
 	arm.queue_redraw()
 
@@ -85,7 +87,7 @@ func turn(d: Vector2) -> void:
 	if d == Vector2.ZERO or (d.x != 0 and d.x == face.x) or (d.y != 0 and d.y == face.y): return
 	face = Vector2(d.x, 0) if d.x != 0 else Vector2(0, d.y)
 
-func weight() -> int: return 1 if z <= 0 and st not in ["hop", "fall", "sink", "zip"] else 0
+func weight() -> int: return 1 if z <= 0 and st not in ["hop", "fall", "sink", "zip", "kick"] else 0
 
 func step(d: Vector2, v: float) -> void:
 	moved = d != Vector2.ZERO
@@ -236,6 +238,30 @@ func _blow() -> void:
 	if sn > 8 and Ctl.just.r and cool == 0: hop(Ctl.dir() if Ctl.dir() != Vector2.ZERO else face); return
 	if sn >= Bellows.BREATH: to("walk")
 
+func kick(q: Vector2) -> void:
+	## the Bellows blown at the ground: she is thrown over a gap to q (`Bellows.leap`)
+	to("kick")
+	air = ceili(p.distance_to(q) / Bellows.FLY)
+	kv = (q - p) / air
+	inv = maxi(inv, air)
+	Snd.sfx("bellows_jump")
+	for k in 2:
+		var f := Fx.Dust.new()
+		f.dir = -kv.normalized()
+		w.add(f, p + kv * k)
+
+func _kick() -> void:
+	move(kv)
+	z = sin(PI * sn / air) * clampf(air * 0.85, 8, 18)
+	pose("hop", 0 if sn <= 2 else (1 if sn < air - 2 else 2))
+	if sn >= air:
+		z = 0
+		cool = 6
+		to("walk")
+		if w.over(p - Vector2(0, 3)) == 0:
+			Snd.sfx("land")
+			w.puff("fx", "puff", p)
+
 func swing() -> void:
 	to("swing")
 	combo = combo % 3 + 1
@@ -294,11 +320,11 @@ func _floor() -> void:
 		play("fall")
 		Snd.sfx("fall" if k == 2 else "lava_hiss")
 
-func _land(q: Vector2) -> bool: return free_at(q) and w.over(q) == 0 and w.over(q - Vector2(0, 3)) == 0
+func lands(q: Vector2) -> bool: return free_at(q) and w.over(q) == 0 and w.over(q - Vector2(0, 3)) == 0
 
 func dry(q: Vector2) -> Vector2:
 	## the safe spot, or if the tide has taken it the nearest free cell; the search never passes a wall
-	if _land(q): return q
+	if lands(q): return q
 	var c0 := Vector2i((q - Vector2(0, 4)) / 16)
 	var seen := {c0: true}
 	var todo: Array[Vector2i] = [c0]
@@ -307,7 +333,7 @@ func dry(q: Vector2) -> Vector2:
 		var c := todo[i]
 		i += 1
 		var x := Vector2(c * 16) + Vector2(8, 12)
-		if _land(x) and w.bounds.has_point(x): return x
+		if lands(x) and w.bounds.has_point(x): return x
 		for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
 			var e := c + d
 			if not seen.has(e) and w.grid.inside(e.x, e.y) and not w.grid.wall(e.x, e.y):

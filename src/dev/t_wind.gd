@@ -243,6 +243,56 @@ func gaps() -> void:
 		await wait(40)
 		ok(pl.st == "walk" and absf(pl.p.x - one.x) > 20, "a dash crosses a hole of one cell, %s, %.1f px" % [pl.st, absf(pl.p.x - one.x)])
 
+func kick_at(what: String, cell: Vector2, off: Vector2, d: Vector2, crosses: bool, shot := "") -> void:
+	## stands at `cell` moved by `off`, faces d, presses B
+	await at("leap", 3, 5)
+	var from := Vector2(w.room.rect.position * 16) + cell * 16 + off
+	pl.p = from
+	pl.face = d
+	await wait(2)
+	await press("b")
+	var first := pl.st
+	var top := 0.0
+	for i in 40:
+		await wait(1)
+		top = maxf(top, pl.z)
+		if shot != "" and i in [1, 8, 15, 20]: await pic("%s_%d" % [shot, i])
+	var far := (pl.p - from).dot(d)
+	print("%s: %s, %.1f px, %.1f high, then %s" % [what, first, far, top, pl.st])
+	if crosses: ok(first == "kick" and pl.st == "walk" and far > 16 and pl.z == 0 and pl.lands(pl.p), what)
+	else: ok(first == "blow" and pl.st == "walk" and absf(far) < 1, what + ": only a gust")
+
+func kicks() -> void:
+	## the kick of the Bellows over a gap
+	Game.s.items = ["bellows"]
+	Game.s.item = "bellows"
+	await kick_at("two cells to the right", Vector2(10, 4), Vector2(-0.5, 8), Vector2.RIGHT, true, "kick_r")
+	await kick_at("two cells, 9 px from the edge", Vector2(10, 4), Vector2(-9, 8), Vector2.RIGHT, true)
+	await kick_at("two cells to the left", Vector2(12, 4), Vector2(0, 8), Vector2.LEFT, true)
+	await kick_at("two cells down", Vector2(11, 3), Vector2(0, 2), Vector2.DOWN, true, "kick_d")
+	await kick_at("two cells up", Vector2(11, 5), Vector2(0, 3), Vector2.UP, true, "kick_u")
+	await kick_at("one cell", Vector2(5, 4), Vector2(-0.5, 8), Vector2.RIGHT, true)
+	await kick_at("too far from the edge", Vector2(9, 4), Vector2(2, 8), Vector2.RIGHT, false)
+	await kick_at("a wall behind the gap", Vector2(5, 8), Vector2(-0.5, 8), Vector2.RIGHT, false)
+	await kick_at("three cells", Vector2(11, 8), Vector2(-0.5, 8), Vector2.RIGHT, false)
+	Game.s.gear.append("storm_bellows")
+	await kick_at("three cells with the Storm Bellows", Vector2(11, 8), Vector2(-0.5, 8), Vector2.RIGHT, true)
+	Game.s.gear.erase("storm_bellows")
+	for f in ["weak", "strong"]:
+		Game.put("leap_" + f)
+		await at("leap", 3, 5)
+		await wait(80)                        # the wind has to rise
+		var from := Vector2(w.room.rect.position * 16) + Vector2(159.5, 72)
+		pl.p = from
+		pl.face = Vector2.RIGHT
+		await press("b")
+		var first := pl.st
+		await walk("right", 30)      # she walks on, as a player would
+		print("kick against the %s wind: %s, %.1f px, then %s" % [f, first, pl.p.x - from.x, pl.st])
+		ok(first == "kick" and (pl.st == "walk" and pl.p.x - from.x > 32) == (f == "weak"), "a kick against the %s wind" % f)
+		await wait(80)
+		Game.drop("leap_" + f)
+
 func play() -> void:
 	await begin()
 	await vanes()
@@ -251,3 +301,4 @@ func play() -> void:
 	await fires()
 	await breath()
 	await gaps()
+	await kicks()
