@@ -1,0 +1,118 @@
+// The wreck of the Ismere (dungeon 3), texts in 06_strand.txt. FIRST PART: 5 of 10 rooms. The door on the Strand stays shut (a // line there) until the rest is built.
+// One idea: the ship leans. The wheel turns the lean over (flag hull_lean, lever at 9,3 of `steering`), and the bilge water runs to the low side in every room.
+// So a way that is dry at one lean is deep at the other. Later she finds the Eelskin and may swim: then the lean moves other things (slides, belts).
+//   gangway  the way in, calm                                         passage  the middle: water before the east door (taught)
+//   steering the wheel; the hatchway to the chart room                chart    the two Vergers; a gate in the middle, opened from the galley
+//   galley   lever for the gate (leaning), key (not leaning: she must come round through the chart room) (used)
+// Way: gangway, passage, steering: turn the wheel; passage east, galley: lever; north through the chart room to steering: turn it back;
+// chart room, galley from the north: the key. She can never be shut in: the ways west and north of the passage are dry at both leans, and in the galley
+// one door is dry at each lean (west when leaning; north always, once the lever is pulled, and without it she can only be there while it leans).
+// STILL TO COME: a lock for the key (south wall of the passage, 9 and 10), bunks with the shoe, saloon (Barnking), locker (Eelskin), flooded deck, bridge.
+@map wreck unit=20x12 theme=hull music=ismere title="The Ismere"
+
+@room gangway at=0,1
+####################
+####################
+##................##
+##..,,........,,..##
+##..,,........,,..##
+##..................
+##..................
+##................##
+##......::::......##
+#######..::..#######
+#########::#########
+#########::#########
++ 9,11 door strand/wreck id=out dir=d how=edge size=2x1
++ 9,10 start dir=u
++ 9,8 zone hull_enter size=2x2
++ 12,2 sign hull_list
++ 5,1 sign hull_porthole look=none
++ 3,3 prop barrel
++ 16,8 pot
++ 3,8 pot drop=brass:1
+
+// deep water stands before the east door until the ship leans the other way; then it lies in the south-west corner
+@room passage at=1,1
+#########..#########
+#########..#########
+##...........~~~..##
+##...........~~~..##
+##...........~~~..##
+.............~~~....
+.............~~~....
+##...........~~~..##
+##...........~~~..##
+##...........~~~..##
+####################
+####################
++ 13,2 swap . open="hull_lean" size=3x8
++ 2,7 swap ~ open="hull_lean" size=4x3
++ 6,1 sign hull_letters look=none
++ 17,9 pot drop=heart
++ 10,7 foe brinelurk
+
+// the wheel: a lever stands in for its picture
+@room steering at=1,0
+####################
+####################
+##................##
+##................##
+##..................
+##..................
+##................##
+##......,,,,......##
+##......,,,,......##
+##................##
+#########..#########
+#########..#########
++ 9,3 lever set=hull_lean id=hull_wheel
++ 10,3 sign hull_wheel look=none
++ 7,2 zone hull_tilt size=6x5 if="hull_lean !hull_tilted"
++ 3,2 prop barrel
++ 4,2 prop barrel
++ 16,9 pot
+
+// north part from the steering room, south part from the galley
+@room chart at=2,0
+####################
+####################
+##................##
+##................##
+..................##
+..................##
+#########..#########
+#########..#########
+##................##
+##................##
+#########..#########
+#########..#########
++ 9,7 gate open="hull_hatch" id=hull_gate keep=1
++ 5,3 zone hull_vergers size=2x3
++ 13,3 mark chart_door
++ 15,3 mark chart_window
++ 9,2 prop table anim=book
++ 14,2 zone hull_torn size=2x3 if="log_read"
++ 3,9 pot drop=heart
++ 16,9 pot drop=brass:5
+
+@room galley at=2,1
+#########..#########
+#########..#########
+##~~~.............##
+##~~~.............##
+##~~~.............##
+..~~~.............##
+..~~~.............##
+##~~~.............##
+##~~~.............##
+##~~~.............##
+####################
+####################
++ 2,2 swap . open="hull_lean" size=3x8
++ 13,2 swap ~ open="hull_lean" size=3x8
++ 7,2 prop stove
++ 12,1 sign hull_galley look=none
++ 7,8 lever set=hull_hatch
++ 16,5 chest key id=galley_key
++ 10,8 foe barnaclod

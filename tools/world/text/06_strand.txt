@@ -310,7 +310,6 @@ again
 : The ship's wheel. She'll lean to port or to starboard. She has no other opinions.
 ?
 : The ship's wheel. It turns more easily than it ought to.
-> call hull_tilt
 
 ## talk hull_saloon
 ?
