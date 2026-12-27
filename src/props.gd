@@ -1016,15 +1016,18 @@ class Lock extends Thing:
 class Hollow extends Actor:
 	## closed, its cell is a wall of the place itself (taken from beside it) with fine cracks on it. It answers a Toll with a hollow knock,
 	## only the big third blow breaks it. `Grid.was` is not used: the open cell is what the map has there
+	var wreck := false           # broken open, and its pieces are still lying there
 	func face() -> String: return "hollow"
 	func opens(h: Hit) -> bool: return h.kind == "clapper" and h.big
 	func setup() -> void:
 		var g := w.grid
 		var i: int = e.y * g.w + e.x
+		wide = 8; tall = 16
+		p = Vector2(e.x * World.T + 8, e.y * World.T + 16)
 		if recall():
 			if g.wl[i]: g.wl[i] = 0; g.redo(e.x, e.y)
 			send(true)
-			remove()
+			rest()
 			return
 		var k := 0
 		for c: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
@@ -1033,18 +1036,27 @@ class Hollow extends Actor:
 			if k == 0 and g.inside(x, y): k = g._wall(x, y)
 		if k == 0: k = Maps.look_up("#", Maps.TH[room.o.get("theme", "town")], {})[1]
 		if g.wl[i] == 0: g.wl[i] = k; g.redo(e.x, e.y)
-		wide = 8; tall = 16
-		p = Vector2(e.x * World.T + 8, e.y * World.T + 16)
 		if face() == "hollow" and Grid.wtree[g.wl[i]]:                  # in a row of trees: a dead, split trunk
 			skin("hollow_tree")
 			return
 		pic = Vector2(0, -8)                     # the picture has its middle in the middle of the cell
 		skin(face(), "top" if g._mode(e.x, e.y) == 2 else "idle")
+	func rest() -> void:
+		## open: a sheet with the picture `open` stays, flat under everybody; any other is gone
+		if not Art.S[face()].a.has("open"):
+			remove()
+			return
+		wreck = true
+		z_index = -1
+		pic = Vector2(0, -8)
+		skin(face(), "open")
 	func on_toll(_from: Vector2) -> void:
+		if wreck: return
 		Snd.sfx("bump", 0.0, 0.6)
 		w.shake(3)
 		_chips(2)
 	func on_hit(h: Hit) -> bool:
+		if wreck: return false
 		if not opens(h):
 			if h.kind != "clapper": return false
 			Snd.sfx("bump", -2.0, 0.8)
@@ -1059,7 +1071,7 @@ class Hollow extends Actor:
 		w.grid.redo(e.x, e.y)
 		remember()
 		send(true)
-		remove()
+		rest()
 		return true
 	func _chips(n: int) -> void:
 		for q in n:
@@ -1136,8 +1148,8 @@ class Pot extends Thing:
 		elif k < chime + 0.25: Foes.Drop.give(w, "brass", p)
 
 class Crackwall extends Hollow:
-	## a wall with a gap in it, rubble at its foot: only a blast (a hit of the kind "burst", from the burstfish) opens it, for good
-	func face() -> String: return "crackwall"
+	## a wall with a gap in it, rubble at its foot: only a blast (a hit of the kind "burst", from the burstfish) opens it, for good. look=SHEET: another picture
+	func face() -> String: return e.get("look", "crackwall").get_slice(":", 0)
 	func opens(h: Hit) -> bool: return h.kind == "burst"
 
 

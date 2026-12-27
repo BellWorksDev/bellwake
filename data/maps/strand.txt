@@ -1,0 +1,240 @@
+// The Strand: long beach east of Saltry. Plan: docs/handoff/world.md "THE STRAND: plan of the ground"
+// t = flats (wet sand at low tide, deep at high), f = pontoon (planks at high tide only)
+@map strand unit=20x12 theme=coast music=strand title="The Strand" grey="act>=16 act<20"
+@room beach at=0,0 size=4x3
+##%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%::%%%%%###
+##%%%%%%%%%%%%%%%%%%%%%%%%%%##############%%%%%%%%%%%%%%%%%%%%%%%###,,::,,,#####
+##%%%%%%%%%%%%%%%%%%%%%%%%%%##############%%%%%%%%%%%%%%%%%%%%%%%###,,::,,,#####
+##%%%%%%%%%%###################;;;;##;;#####%%%%%#########%%%%%%%###,,,,,,,#####
+###############################;;;;##;;#########################################
+############;;;;;;;;;;;;;;;;#########;;###;;#####;;;;;;;;;######################
+###,,,,,;;;;;;;;;;;;;;;;;;;;#########;;###;;;;;;;;;;;;;;;;;;;;;;;###############
+##,,wwww,;;;;;,,,,,,,;;;;,,,;;;;;;;;;;;;;;,,,,;;;;;;,,,,,;;;;;;;;;;;;;;;;;;;####
+##;,,,,,;;;;;,,,wwww,,;;,,wwww,;;;;;;;,,,wwwww,;;;;,,wwww,;;;,,,,,;;;;;;;;;;;###
+##;;;;;;;*;;;;,,,,,,,;;;;,,,,,;;;;;;;;;,,,,,,,;;;;;;,,,,,;;;,,wwww,;;;;;;;;;;###
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;,,,,,;;;;#,,,#;;###
+##;*;;;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;#,,,#;;###
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;;*;;;;;;;;;;;#####;;###
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;###
+##;;;;;;;;;;*;;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;*;;;;;;;;;;###
+##;;;;;;;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;;;;;;*;;###
+##;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;##
+##;;;;;;;;tttttttttttttttttttttttttttttttttttttttt;;;;;;;;;;;;;ttttttttttttttt##
+##ttttttttttttttttttttttttttttttttttttttttt##ttttttttttttttttttttttttttttttttt##
+##ttttttttttttttttttttttttttttttttttttttttt##tttttttttttttttttttttt-tttttt##t###
+###tt---tttttttttttttt-ttttt-----##ttttt---ttttt##ttttttttttttttt-----tttt##t###
+###t-----ttttttttttt-----tttt---t##tttt-----tttt##ttttttttttttttttt-ttttttttt###
+###tt---t##ttttttttttt-tttt##ttttttttttt---tttttttttttttttttttttt##tttt---tttt##
+##ttttttt##t---ttttttttttttttttttt---tttttttttt-ttttt-------ttttt###tt-----ttt##
+##tttttttt-------ttttttttttttttt------##tttttt---tt--ttttttt--tttt##ttt---tttt##
+##tt##tttttt---ttttttttttttttttttt---t##ttttttt-tt---ttttttt---ttttttttttttttt##
+##tt##ttttttttttttttttttt------tttttttttttttttttttt--ttttttt----ttttt##ttttttt##
+##ttttttttttttttttttttt--~~~~~~--tttttttttttttttttttt--------~~~----t##ttttttt##
+##ttttttt----ttttttt---~~~~~~~~~~~ttt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~------------
+---------~~~~-------~~~~~~~~~~~~~~;;;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#;;;;;;~~~~~~~~~;;##~~~~~~~~~~~~~~~~~##~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#;;;;;ffffffff;;;;###~~~~~~~~~~~~~~~~;;;~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;;;;;#;~~~~~~~;;;;;;;~~~~~~~~~~~~~~~;;;;;~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;;;~~~~~~~~~;;;;;;;~~~~~~~~~~~~~~~~;;;~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~;;##~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
++ 3,13 start
+// ways in and out
++ 0,12 door saltry/east id=west dir=l how=edge size=1x2
+// waits for the map of the wreck: + 56,26 door wreck/out id=wreck dir=u how=hole if="act>=7 tide:low"
++ 2,12 zone strand_arrive size=1x3 if="!strand_seen"
+// people
++ 6,11 sign sign_strand
++ 13,9 prop boat solid=40x14
++ 12,11 prop campfire anim=lit if="act<16 | act>=20"
++ 12,11 prop campfire anim=out if="act>=16 act<20"
++ 9,9 prop crate
++ 10,9 prop barrel
++ 16,10 prop nets
++ 10,11 npc tarry
++ 22,15 npc dab
++ 18,15 tidestone id=tidestone
++ 18,15 sign tide_stone look=none
+// Dab's left boots at the line of weed: three, seven, eleven, and the right one at the end
++ 20,16 prop boots anim=one solid=0 if="act>=7"
++ 19,16 prop boots anim=one solid=0 if="act>=7"
++ 21,16 prop boots anim=one solid=0 if="act>=7"
++ 16,16 prop boots anim=one solid=0 if="act>=8"
++ 15,16 prop boots anim=one solid=0 if="act>=8"
++ 14,16 prop boots anim=one solid=0 if="act>=8"
++ 17,16 prop boots anim=one solid=0 if="act>=8"
++ 12,16 prop boots anim=one solid=0 if="act>=9"
++ 11,16 prop boots anim=one solid=0 if="act>=9"
++ 10,16 prop boots anim=one solid=0 if="act>=9"
++ 13,16 prop boots anim=one solid=0 if="act>=9"
++ 22,16 prop boots anim=one solid=0 if="act>=20"
+// Madge and her crabs
++ 27,14 npc madge if="act>=7"
++ 28,14 mark race_madge
++ 30,14 prop crab_nip anim=idle solid=20x10 if="act>=7 !crab_paid"
++ 33,14 prop crab_thunder anim=idle solid=40x12 if="act>=7"
++ 37,14 prop crab_widow anim=idle solid=28x12 if="act>=7"
++ 39,14 prop crab_nip anim=idle solid=20x10 if="act>=7 crab_paid"
+// the crab race: ropes stand only while a race is on; the gaps are the short ways only Cob takes
++ 25,18 mark race_cob
++ 26,18 mark race_rival
++ 46,18 mark race_flag
++ 26,24 mark race0_1
++ 32,24 mark race0_2
++ 32,18 mark race0_3
++ 37,18 mark race0_4
++ 41,18 mark race0_5
++ 41,24 mark race0_6
++ 46,24 mark race0_7
++ 46,18 mark race0_8
++ 26,23 mark race1_1
++ 32,23 mark race1_2
++ 32,19 mark race1_3
++ 38,19 mark race1_4
++ 41,23 mark race1_5
++ 45,23 mark race1_6
++ 46,18 mark race1_7
++ 26,24 mark race2_1
++ 35,23 mark race2_2
++ 35,19 mark race2_3
++ 38,18 mark race2_4
++ 41,23 mark race2_5
++ 45,23 mark race2_6
++ 46,18 mark race2_7
++ 23,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 23,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 24,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 24,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 25,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 25,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 26,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 26,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 27,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 27,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 28,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 28,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 29,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 29,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 30,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 30,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 31,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 31,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 32,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 32,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 33,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 33,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 34,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 34,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 35,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 35,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 36,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 36,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 37,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 37,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 38,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 38,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 39,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 39,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 40,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 40,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 41,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 41,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 42,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 42,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 43,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 43,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 44,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 44,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 45,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 45,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 46,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 46,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 47,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 47,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 48,16 prop fence anim=h solid=16x10 if="race_out>=1"
++ 48,26 prop fence anim=h solid=16x10 if="race_out>=1"
++ 23,17 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,17 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,18 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,18 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,19 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,19 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,20 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,21 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,22 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,22 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,23 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,23 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,24 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,24 prop fence anim=v solid=10x16 if="race_out>=1"
++ 23,25 prop fence anim=v solid=10x16 if="race_out>=1"
++ 48,25 prop fence anim=v solid=10x16 if="race_out>=1"
++ 30,17 prop fence anim=v solid=10x16 if="race_out>=1"
++ 30,18 prop fence anim=v solid=10x16 if="race_out>=1"
++ 30,19 prop fence anim=v solid=10x16 if="race_out>=1"
++ 30,20 prop fence anim=v solid=10x16 if="race_out>=1 !races=0"
++ 30,21 prop fence anim=v solid=10x16 if="race_out>=1"
++ 30,22 prop fence anim=v solid=10x16 if="race_out>=1"
++ 37,20 prop fence anim=v solid=10x16 if="race_out>=1"
++ 37,21 prop fence anim=v solid=10x16 if="race_out>=1"
++ 37,22 prop fence anim=v solid=10x16 if="race_out>=1"
++ 37,23 prop fence anim=v solid=10x16 if="race_out>=1 !races=1"
++ 37,24 prop fence anim=v solid=10x16 if="race_out>=1"
++ 37,25 prop fence anim=v solid=10x16 if="race_out>=1"
++ 43,17 prop fence anim=v solid=10x16 if="race_out>=1"
++ 43,20 prop fence anim=v solid=10x16 if="race_out>=1 !races=2"
++ 43,21 prop fence anim=v solid=10x16 if="race_out>=1"
++ 43,22 prop fence anim=v solid=10x16 if="race_out>=1"
+// the wreck
++ 56,25 prop wreck solid=112x36 if="tide:low"
++ 56,24 prop buoy if="tide:high"
++ 60,25 sign strand_figurehead look=none if="tide:low"
++ 60,25 prop scarf anim=across solid=0 if="act>=8 act<20 tide:low"
++ 53,27 sign sign_wreck if="tide:low"
+// the beacon
++ 72,12 sign strand_beacon look=none
++ 72,11 prop campfire anim=lit if="act>=14 act<16 | act>=20"
++ 72,11 prop campfire anim=out if="act<14 | act>=16 act<20"
+// Cob's way through the cliff, and the hidden place beside it
++ 32,7 crabhole id=cubby_a to=cubby_b
++ 32,4 crabhole id=cubby_b to=cubby_a
++ 34,4 lever set=strand_cubby
++ 37,6 gate open="strand_cubby" keep=1
++ 37,4 chest brass:100 id=strand_cubby_chest
+// the ledge above the beach
++ 70,8 post
++ 70,3 post
++ 73,2 chest brass:50 id=strand_ledge
+// waits for the map of the Barrows: + 70,0 door barrows/strand id=north dir=u how=edge size=2x1
+// the skerry and the reef: walk out at low tide, raise the sea, cross the pontoons, come back and lower it
++ 35,31 tidestone id=skerry_stone
++ 35,31 sign tide_stone look=none
++ 50,31 chest brass:100 id=strand_reef
+// the islet in deep water, only for a swimmer
++ 70,32 chest brass:100 id=strand_islet if="act>=8"
+// foes
++ 6,21 foe brinelurk if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 13,24 foe brinelurk if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 18,22 foe barnaclod if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 8,26 foe barnaclod if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 52,20 foe barnaclod if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 63,21 foe murmur if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 68,20 foe brinelurk if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 74,24 foe brinelurk if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 64,24 foe barnaclod if="act>=7 act<16 tide:low | act>=20 tide:low"
++ 48,33 foe gloomgull if="act<16 | act>=20"
++ 66,9 foe gloomgull if="act<16 | act>=20"
++ 46,9 foe gloomgull if="act<16 | act>=20"
+// small things
++ 4,17 prop seaweed solid=0
++ 9,18 prop seaweed solid=0
++ 24,16 prop seaweed solid=0
++ 33,16 prop seaweed solid=0
++ 41,17 prop seaweed solid=0
++ 52,17 prop seaweed solid=0
++ 58,16 prop seaweed solid=0
++ 66,17 prop seaweed solid=0
++ 73,17 prop seaweed solid=0
++ 50,9 prop flat_rock solid=36x10
++ 65,13 prop flat_rock solid=36x10
++ 76,12 prop flat_rock solid=36x10

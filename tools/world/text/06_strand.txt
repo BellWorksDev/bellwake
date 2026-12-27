@@ -471,6 +471,13 @@ again
 self: Mind, when the tide's in, she's got forty foot of water over her. In at the low, out at the low.
 
 ## talk strand_beacon
+? act>=20
+: The Strand beacon, lit. *Lit at low water, so that ships may know there is no water.*
+: Somebody has shooed the gulls out.
+? act>=16
+: The Strand beacon. The coals are cold, and the gulls haven't come back to it.
+? act>=14
+: The Strand beacon is burning. Somebody has climbed all that way with a sack of coal.
 ? act>=7
 : The Strand beacon. *Lit at low water, so that ships may know there is no water.* It hasn't been lit for a while.
 ?

@@ -23,11 +23,11 @@
 ##..ccccccccccccccccccccccccccccccccccc#
 #;;;;;;;;;;;;;;;;~||||~;;;;;;;;;;;;;;;;;
 #;;;;;;;;;;;;;;;;~||||~;;;;;;;;;;;;;;;;;
-#;tttttttttttttt-~||||~-tttttttttttttttt
-~;tttttttttttttt-~||||~-tttttttttttttttt
-~~---tttttttt---~~||||~-tttttttttttttttt
-~~~~~--------~~~~~||||~~----tttttttttttt
-~~~~~~~~~~~~~~~~~~||||~~~~~~------------
+#;tttttttttttttt-~||||~-ttttttttttttttt#
+~;tttttttttttttt-~||||~-ttttttttttttttt#
+~~---tttttttt---~~||||~-ttttttttttttttt#
+~~~~~--------~~~~~||||~~----ttttttttttt#
+~~~~~~~~~~~~~~~~~~||||~~~~~~-----------#
 ~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~||||~~~~~~~~~~~~~~~~~~
@@ -147,7 +147,7 @@ K: tile g=sand f=solid
 + 19,20 mark maud_pier
 + 34,24 mark strand_view
 + 38,24 mark strand_wreck
-// + 39,21 door strand/west id=east dir=r how=edge size=1x5
++ 39,21 door strand/west id=east dir=r how=edge size=1x2
 // small things that come and go
 + 18,8 prop stools_stacked solid=14x8 if="osk_taken act<14"
 + 10,8 prop boots anim=pair solid=0 if="act<9"
