@@ -8,6 +8,7 @@ const HOP_V := 3.7
 const HOP_END := 1.25
 const SWING_T := 13
 const CHARGE_T := 40
+const MOSS_T := 180             # with the Moss ribbon: standing still this long gives a quarter of a chime
 
 var st := "walk"                      # walk swing charge hop fall sink hurt swim dead held ring door land blow kick cob (waits for Cob)
 var sn := 0                           # ticks in this state
@@ -20,6 +21,7 @@ var link := 0                         # ticks left to go on with the combo
 var pushing := 0
 var shove := 0                        # ticks a crate still slides before her hands
 var cool := 0
+var rest := 0                         # ticks stood still, for the Moss ribbon
 var kv := Vector2.ZERO
 var air := 0                      # ticks a kick of the Bellows lasts
 var goal := Vector2.INF               # where she stops after coming out of a door
@@ -115,8 +117,17 @@ func step(d: Vector2, v: float) -> void:
 		for a in w.acts:
 			if a != self and a.solid and a.box().intersects(b): a.on_push(d)
 
+func _moss(d: Vector2) -> void:
+	## the Moss ribbon: she heals slowly while she stands and does nothing
+	if st != "walk" or d != Vector2.ZERO or not Game.worn("moss") or Game.s.hp <= 0 or Game.s.hp >= Game.s.max: rest = 0; return
+	rest = 0 if sn <= 1 else rest + 1
+	if rest < MOSS_T: return
+	rest = 0
+	Game.heal(1)
+
 func _walk() -> void:
 	var d := Ctl.dir()
+	_moss(d)
 	turn(d)
 	step(d, WALK * (0.75 if st == "swim" else 1.0))
 	if st == "swim":
@@ -287,16 +298,18 @@ func _swing() -> void:
 		link = 14
 		to("charge" if Ctl.held.a else "walk")
 
+func full() -> int: return CHARGE_T / (2 if Game.worn("heron") else 1)      # ticks until the Toll is ready
+
 func _charge() -> void:
 	var d := Ctl.dir()
 	step(d, WALK * 0.55)
 	pose("charge")
-	if sn == 6: Snd.sfx("toll_charge")
-	if sn == CHARGE_T:
+	if sn == 6: Snd.sfx("toll_charge", 0.0, float(CHARGE_T) / full())
+	if sn == full():
 		Snd.sfx("bell_small")
 		w.puff("fx", "hit", p + Vector2(0, -20))
 	if not Ctl.held.a:
-		if sn >= CHARGE_T:
+		if sn >= full():
 			Snd.sfx("toll")
 			w.toll(p - Vector2(0, 4), 76.0)
 			w.shake(5)
@@ -378,7 +391,7 @@ func _arm() -> void:
 	## the clapper and its streak; her own frames only move the arm
 	if st == "charge":
 		var q := Vector2(0, -20) if face != Vector2.UP else Vector2(0, -24)
-		var on := sn >= CHARGE_T and (sn / 4) % 2 == 0
+		var on := sn >= full() and (sn / 4) % 2 == 0
 		_clap(q, Vector2(face.x * 0.7, -0.8).normalized(), on)
 	if st == "blow":                 # squeezed at once, drawn open again slowly
 		if face == Vector2.LEFT: arm.draw_set_transform(Vector2.ZERO, 0, Vector2(-1, 1))

@@ -3,6 +3,7 @@ extends Node
 
 const VER := 1
 const SLOTS := 3
+const RIBBONS := 2                 # so many can be worn at once
 const ITEMS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
 const NEW := {"ver": VER, "act": 0, "time": 0, "hp": 16, "max": 16, "brass": 0, "shards": 0, "clapper": 1, "item": "",
 	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "bag": {}, "tin": [], "heard": {}, "mem": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
@@ -115,6 +116,12 @@ func hand(step := 0) -> String:
 	return can[step % can.size()] if can else ""
 func gear(k: String) -> bool: return k in s.gear
 func worn(k: String) -> bool: return k in s.worn
+func tie(k: String) -> bool:
+	## a ribbon on or off again; true = it is on now
+	if worn(k): s.worn.erase(k)
+	elif k in s.ribbons and s.worn.size() < RIBBONS: s.worn.append(k)
+	changed.emit()
+	return worn(k)
 
 func heal(n: int) -> void:
 	s.hp = clampi(s.hp + n, 0, s.max)
@@ -133,6 +140,14 @@ func eat(id: String) -> bool:
 func brass(n: int) -> void:
 	s.brass = clampi(s.brass + n, 0, 9999)
 	changed.emit()
+
+func found(n: int) -> void:
+	## brass that lay about: with the Magpie ribbon every fourth one counts twice
+	if worn("magpie"):
+		var q: int = int(s.get("odd", 0)) + n
+		s.odd = q % 4
+		n += q / 4
+	brass(n)
 
 func gain(kind: String, id: String, k := 1) -> bool:
 	## the one way to get anything. False if she has it already. Things and shards are flags (`map`, `shard_pim`), four shards make a chime.

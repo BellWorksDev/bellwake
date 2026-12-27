@@ -168,7 +168,8 @@ class Foe extends Actor:
 		elif k < 0.75: Drop.give(w, "silver" if Game.r(0, 1) < 0.12 else "brass", p)
 
 class Drop extends Actor:
-	## lies about for ten seconds; taken by touching it or with the clapper
+	## lies about for ten seconds; taken by touching it or with the clapper. With the Magpie ribbon it flies to her from nearby
+	const NEAR := 80.0
 	const WORTH := {"brass": 1, "silver": 5, "gold": 20}
 	var kind := "brass"
 	var vz := 2.4
@@ -191,7 +192,7 @@ class Drop extends Actor:
 	func take() -> void:
 		if gone: return
 		if kind == "chime": Game.heal(4); Snd.sfx("pickup")
-		else: Game.brass(WORTH[kind]); Snd.vary("brass")
+		else: Game.found(WORTH[kind]); Snd.vary("brass")
 		remove()
 	func tick() -> void:
 		age += 1
@@ -202,6 +203,8 @@ class Drop extends Actor:
 			if z == 0 and vz < -1.2: vz = -vz * 0.4
 			elif z == 0: vz = 0
 		visible = age < 480 or (age / 4) % 2 == 0
+		if age > 30 and Game.worn("magpie") and room == w.room and w.pl.st != "dead" and p.distance_to(w.pl.p) < NEAR:
+			p = p.move_toward(w.pl.p, minf(0.5 + (age - 30) * 0.1, 3.5))
 		if age > 600: remove()
 		elif age > 12 and w.pl.st != "dead" and box().grow(3).intersects(w.pl.box()): take()
 

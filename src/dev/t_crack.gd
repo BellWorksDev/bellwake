@@ -13,6 +13,8 @@ func wall() -> Actor:
 		if a is Props.Crackwall and not a.gone and a.room == w.room: return a
 	return null
 
+func broken() -> bool: return wall() == null or wall().an == "open"      # of a mound the pieces stay lying there
+
 func hush() -> void:
 	for i in 30:
 		if not m.talk.busy: return
@@ -68,7 +70,7 @@ func play() -> void:
 		await wait(3)
 		await pic(n + "_break")
 		await wait(60)
-		ok(wall() == null and not shut(c), n + ": a blast opens it")
+		ok(broken() and not shut(c), n + ": a blast opens it")
 		await pic(n + "_open")
 		m.start_map(n)
 		await wait(5)
@@ -76,4 +78,4 @@ func play() -> void:
 		for x: Maps.Room in w.map.rooms:
 			if x.name == r.name: w.enter(x, false)
 		await wait(10)
-		ok(wall() == null and not shut(c), n + ": still open after coming back")
+		ok(broken() and not shut(c), n + ": still open after coming back")

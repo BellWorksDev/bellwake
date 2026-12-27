@@ -31,7 +31,7 @@ func play() -> void:
 	var t0: int = Game.s.time
 	ok(t0 > 3600 * 83, "time played is counted")
 	await to_page()
-	ok(pk.on and pk.PAGES[pk.page] == "save" and pk.rows.size() == 4 and pk.at.y == 0, "R turns to the save page: three slots and a new game")
+	ok(pk.on and pk.pages[pk.page] == "save" and pk.rows.size() == 4 and pk.at.y == 0, "R turns to the save page: three slots and a new game")
 	ok(pk.verb() == "Save", "an empty slot: save")
 	await pic("save_empty")
 	await tap(["a"])

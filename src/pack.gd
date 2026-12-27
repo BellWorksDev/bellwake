@@ -12,8 +12,7 @@ const PX := 22.0
 const PY := 21.0
 const Y0 := 18.0
 const BOX := Rect2(4, 103, 232, 55)          # name and words of the chosen thing
-const PAGES := ["pack", "save"]
-const TITLE := {"pack": "Pack", "save": "Save"}
+const TITLE := {"pack": "Pack", "finds": "Finds", "save": "Save"}
 const TOOLS := 6
 const BETTER := {"moorline": "iron_moorline", "bellows": "storm_bellows", "burstfish": "twin_burstfish"}      # in the place of the old one
 const THINGS := ["map", "dorrit_list", "wool", "down", "ismere_log", "key_galeworks"]                          # flags that are things in her pack
@@ -24,6 +23,7 @@ var on := false
 var off := false
 var n := 0
 var age := 0                   # ticks since the last press, for the cursor
+var pages: Array = ["pack", "save"]
 var page := 0
 var rows: Array = []           # {name, cells: [{kind id}], room: slots drawn, y}
 var at := Vector2i.ZERO        # cell, row
@@ -51,6 +51,7 @@ func open() -> void:
 	m.hold += 1
 	Ctl.eat("start")
 	Snd.sfx("menu_open", -6.0)
+	pages = ["pack", "finds", "save"] if Game.s.ribbons else ["pack", "save"]
 	page = 0
 	turn(0, false)
 	visible = true
@@ -61,13 +62,13 @@ func close() -> void:
 	Snd.sfx("menu_back")
 
 func turn(by: int, loud := true) -> void:
-	page = posmod(page + by, PAGES.size())
+	page = posmod(page + by, pages.size())
 	ask = {}
 	at = Vector2i.ZERO
 	build()
 	if page == 0 and rows:                   # begins on the tool in hand
 		at = Vector2i(maxi(0, rows[0].cells.find_custom(func(c: Dictionary) -> bool: return c.id == Game.hand())), 0)
-	if PAGES[page] == "save": at.y = clampi(Game.slot, 0, Game.SLOTS - 1)
+	if pages[page] == "save": at.y = clampi(Game.slot, 0, Game.SLOTS - 1)
 	_words()
 	if loud: Snd.sfx("menu_move")
 
@@ -75,7 +76,7 @@ func turn(by: int, loud := true) -> void:
 
 func build() -> void:
 	rows = []
-	match PAGES[page]:
+	match pages[page]:
 		"pack":
 			_row("Tools", "item", Game.s.items, TOOLS)
 			_row("Lunch", "food", Game.s.tin, Game.tin_places())
@@ -84,6 +85,7 @@ func build() -> void:
 			for id: String in Game.s.gear:
 				if not id in l and not id in BETTER.values() and not id in ["clapper", "songsteel", "tongue"]: l.append(id)
 			_row("Things", "gear", l + THINGS.filter(func(id: String) -> bool: return Game.flag(id)), 0)
+		"finds": _row("Ribbons", "ribbon", Game.s.ribbons, 0)
 		"save":
 			files = range(Game.SLOTS).map(Game.peek)
 			for i in Game.SLOTS + 1:
@@ -114,11 +116,12 @@ static func about(c: Dictionary) -> Dictionary: return Talk.data("items").get(be
 func _words() -> void:
 	var c := here()
 	told = c
-	if PAGES[page] == "save": _ask_words(); return
+	if pages[page] == "save": _ask_words(); return
 	if c.is_empty(): para.lay("Nothing in it yet but some lint and a button."); return
 	var d := about(c)
 	if c.kind == "item" and Game.away(c.id): para.lay("Not here. You are on your own.")
 	elif c.kind == "food": para.lay(d.short + ("" if Game.s.hp < Game.s.max else " You are well, so keep it for later."))
+	elif c.kind == "ribbon": para.lay(d.short + ("" if Game.worn(c.id) or Game.s.worn.size() < Game.RIBBONS else " You wear two already. Take one off first."))
 	else: para.lay(d.get("how", "") if d.get("how", "") else d.get("short", ""))
 
 func verb() -> String:
@@ -128,12 +131,13 @@ func verb() -> String:
 	if c.get("kind", "") == "new": return "Begin"
 	if c.get("kind", "") == "item" and not Game.away(c.id): return "" if c.id == Game.hand() else "Take in hand"
 	if c.get("kind", "") == "food" and Game.s.hp < Game.s.max: return "Eat"
+	if c.get("kind", "") == "ribbon": return "Take off" if Game.worn(c.id) else ("Tie on" if Game.s.worn.size() < Game.RIBBONS else "")
 	return ""
 
 func use() -> void:
 	var c := here()
 	if verb() == "": Snd.sfx("menu_no"); return
-	if PAGES[page] == "save": _chosen(); return
+	if pages[page] == "save": _chosen(); return
 	match c.kind:
 		"item":
 			Game.s.item = c.id
@@ -141,6 +145,8 @@ func use() -> void:
 		"food":
 			Game.eat(c.id)                   # the chimes fill one by one, with their sound (Hud)
 			Snd.sfx("menu_ok")
+		"ribbon":
+			Snd.sfx("menu_ok" if Game.tie(c.id) else "menu_back")
 	Game.changed.emit()
 	build(); _words()
 	if c.kind == "food":                     # what it was like, under its own name, until she looks at something else
@@ -229,7 +235,7 @@ func _keys() -> void:
 		return
 	if Ctl.just.start or Ctl.just.b: close(); return
 	if Ctl.just.a: age = 0; Ctl.eat("a"); use(); return
-	if PAGES.size() > 1 and (Ctl.just.l or Ctl.just.r):
+	if pages.size() > 1 and (Ctl.just.l or Ctl.just.r):
 		age = 0
 		turn(1 if Ctl.just.r else -1)
 		return
@@ -262,11 +268,11 @@ func _draw() -> void:
 	_tabs(b)
 	_hint(Vector2(SIZE.x - 6, 3), "start", "Close")
 	for y in rows.size():
-		if PAGES[page] == "save": _draw_slot(y, y == at.y, b)
+		if pages[page] == "save": _draw_slot(y, y == at.y, b)
 		else: _draw_row(rows[y], y == at.y, b)
 	b.frame(self, BOX, "talk")
 	var c := here()
-	if PAGES[page] == "save": _draw_ask(b)
+	if pages[page] == "save": _draw_ask(b)
 	elif told: Art.text(self, BOX.position + Vector2(10, 6), about(told).get("name", told.id), TalkBox.HI)
 	if ask: pass
 	elif verb(): _hint(BOX.position + Vector2(BOX.size.x - 9, 5), "a", verb())
@@ -280,9 +286,9 @@ func _tabs(b: TalkBox) -> void:
 	var p := Vector2(6, 4)
 	b.cap(self, p, TalkBox.key("l"))
 	p.x += Art.width(TalkBox.key("l")) + 12
-	for i in PAGES.size():
-		Art.text(self, p, TITLE[PAGES[i]], TalkBox.HI if i == page else Color(TalkBox.INK, 0.55))
-		p.x += Art.width(TITLE[PAGES[i]]) + 10
+	for i in pages.size():
+		Art.text(self, p, TITLE[pages[i]], TalkBox.HI if i == page else Color(TalkBox.INK, 0.55))
+		p.x += Art.width(TITLE[pages[i]]) + 10
 	b.cap(self, p, TalkBox.key("r"))
 
 func _draw_slot(i: int, me: bool, b: TalkBox) -> void:
@@ -318,7 +324,7 @@ func _draw_row(r: Dictionary, me: bool, b: TalkBox) -> void:
 	for x in maxi(r.cells.size(), r.room):
 		var p := Vector2(X0 + x * PX, r.y)
 		var c: Dictionary = r.cells[x] if x < r.cells.size() else {}
-		b.frame(self, Rect2(p, Vector2(20, 20)), "slotb" if c and c.kind == "item" and c.id == Game.hand() else "slot")
+		b.frame(self, Rect2(p, Vector2(20, 20)), "slotb" if c and (c.kind == "item" and c.id == Game.hand() or c.kind == "ribbon" and Game.worn(c.id)) else "slot")
 		if c.is_empty(): continue
 		var gone: bool = c.kind == "item" and Game.away(c.id)
 		Art.draw(self, "icon", _icon(c), 0, p + Vector2(2, 2), Color(0.5, 0.5, 0.6, 0.5) if gone else Color.WHITE)

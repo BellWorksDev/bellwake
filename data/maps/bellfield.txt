@@ -171,7 +171,7 @@ H: tile g=grass f=solid
 + 31,12 hollow id=bellfield_hollow keep=1
 + 31,11 chest brass:30 id=bellfield_hollow_chest
 // the cracked mound (Burstfish)
-+ 70,8 crackwall id=bellfield_mound
++ 70,8 crackwall id=bellfield_mound look=mound
 + 70,6 chest brass:100 id=bellfield_mound_chest
 + 69,5 pot drop=brass:1
 + 71,5 pot drop=brass:5
