@@ -92,7 +92,9 @@ func note() -> void:
 	came = pl.p
 	came_face = pl.face
 	Game.s.map = map.id
+	Game.s.place = str(room.o.get("title", map.o.get("title", map.id)))
 	Game.s.at = [int(pl.p.x), int(pl.p.y)]
+	Game.s.face = [int(signf(pl.face.x)), int(signf(pl.face.y))]
 
 func living(k: String) -> Actor:
 	## the first living thing of this kind in the room she is in

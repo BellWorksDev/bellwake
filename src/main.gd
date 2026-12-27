@@ -81,7 +81,22 @@ func _ready() -> void:
 		bot.name = "Bot"
 		add_child(bot)
 		return
-	new_game()
+	begin()
+
+func begin() -> void:
+	## the program has started: on with the game played last, or a new one
+	var n := Game.newest()
+	if n < 0 or not go_on(n): new_game(maxi(n, 0))
+
+func go_on(slot: int) -> bool:
+	## a saved game: in the room it was saved in, at the spot where she came into it (blocks and foes stand anew there)
+	if not Game.load_slot(slot): return false
+	if not FileAccess.file_exists("res://data/maps/%s.txt" % Game.s.map): return false
+	post.set_shader_parameter("fade_col", Color.BLACK)
+	post.set_shader_parameter("fade", 1.0)
+	start_map(Game.s.map, "", Vector2(Game.s.at[0], Game.s.at[1]), Vector2(Game.s.face[0], Game.s.face[1]))
+	fade(0.0, 24)
+	return true
 
 func new_game(slot := 0) -> void:
 	## black at once, the bedroom underneath (a scene needs a map), then the story; `start` begins by itself from its zone at the bed
@@ -161,7 +176,9 @@ func _physics_process(_d: float) -> void:
 func tick() -> void:
 	t += 1
 	Ctl.poll()
-	if world and hold == 0: world.tick()
+	if world:
+		Game.s.time += 1
+		if hold == 0: world.tick()
 	ticked.emit()
 
 func _process(_d: float) -> void:

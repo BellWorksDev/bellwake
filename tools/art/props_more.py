@@ -1013,6 +1013,74 @@ def flat_rock():
     p.tidy().edge('k'); return p.out()
 
 
+def mound(k='idle'):
+    """28x26, a grassy hump of earth in the place of a wall (the cell is x 6..21, y 10..25). idle: whole, with a crack a blast can open; open: blown apart,
+    a bank left and right, clods on the ground, the middle free to walk. No bones, no gravestone"""
+    p = Pic(28, 26, dict(a='#b8e070', b='#80c050', c='#509848', d='#306848', e='#d8a068', f='#a87048', g='#704830', h='#442838', s='#b8c0c0', t='#707890', k='#181028'), {'s': 't'})
+    if k == 'idle':
+        m = p.fill('c', '0.6,25! 0.4,20 2.4,13.6 6,8.6 11,5.4 16,5 21,7.6 25.4,13 27.6,20 27.4,25!')
+        p.fill('b', '2.4,18 5,12.6 9,8.4 14,6 19,7 20,9.6 15,11 9,13.6 5,18.6', m); p.fill('a', '6.4,11.6 10,8 15,6.6 17.6,7.6 13.6,9.4 9,11.6', m)
+        p.fill('d', '23,10.6 27.8,18 27.8,26! 20.4,26! 23.6,18', m)
+        p.fill('f', '0,21.4! 2,20.6! 4,21.6! 6,20.4! 9,21.8! 12,20.8! 16,21.8! 19,20.6! 22,21.8! 25,20.8! 28,21.8! 28,26! 0,26!', m); p.fill('g', '0,24 9,23.6 19,24 28,23.2 28,26! 0,26!', m)
+        p.stroke('g', '15.6,6 13.6,9 15.8,12 12.6,15.6 14.8,19 13.4,25', 2.2, 3, m, mid=2.6); p.stroke('h', '15,7.4 13.6,9.4 15.4,12 12.8,15.6 14.8,19.4 13.6,25', .8, 1.6, m, mid=1.3)
+        p.stroke('h', '15.6,12 19,12.6 21,15 24,15.4', 1.2, .6, m, mid=.9); p.stroke('h', '13,15.6 9,15 7,17.4 4.6,17.6', 1.2, .6, m, mid=.9); p.stroke('e', '12,9.4 13.8,12 11,15', .5, .5, m, mid=.6)
+        p.rows(3, 21, ['.ss.', 'sstt', '.tt.']); p.rows(21, 21, ['ss.', 'stt', '.t.']); p.rows(8, 23, ['.e.', 'eff']); p.rows(17, 23, ['ee', 'fg'])
+        for x, y in ((5, 14), (18, 9), (9, 18), (18, 17)): p.rows(x, y, ['a.a', '.a.'] if x < 18 or y < 10 else ['b.b', '.b.'])
+        for x, y in ((3, 20), (10, 21), (17, 21), (24, 21)): p.rows(x, y, ['c'])
+    else:
+        l = p.fill('c', '0.4,25! 0.4,20 1.6,15 4,12 6,13! 6.6,16! 8,19! 7.4,22! 9,25!'); r = p.fill('c', '27.6,25! 27.6,19 26,14 23.4,11.4 21.6,12.6! 21,16! 19.6,19! 20.4,22! 18.8,25!')
+        p.fill('b', '1,20 2.4,15.6 4.4,13 5.4,14 3.6,18 2,21', l); p.fill('d', '25,14 27.8,19 27.8,26! 25,26!', r); p.stroke('a', '2.4,16 4.6,13.4', .5, .5, l, mid=1); p.stroke('b', '22.4,13 24.6,13.6', .5, .5, r, mid=1)
+        p.fill('f', '6,12.6! 5,16! 5.6,19! 3,21.6! 0,22.4! 0,26! 10,26! 9,18!', l); p.fill('g', '21.4,12! 22.6,16! 22,19! 25,21.4! 28,22! 28,26! 18,26! 19,18!', r)
+        p.stroke('e', '5.6,14 6,18 7.4,20 6.4,23', .5, .5, l, mid=1); p.fill('g', '0,24.4! 9,24! 10,26! 0,26!', l); p.stroke('f', '22,14 21,18 21.6,22', .5, .5, r, mid=1)
+        p.rows(1, 21, ['.ss', 'stt', '.t.']); p.rows(23, 21, ['.ss.', 'sstt', '.tt.']); p.rows(9, 23, ['.e.', 'eff']); p.rows(17, 22, ['.e', 'fg', 'gg'])
+    p.tidy().edge('k'); return p.out()
+
+
+def old_stone(k='still', f=0, broad=False):
+    """40x52, a rough old standing stone, foot in the grass (origin 20,48). k: still, hum (its carving glows and it trembles the air), lit (an answered
+    stone: a small light on its head), blank (the carving is gone), frost (rime on its head and its far side). broad: a lower, wider one"""
+    p = Pic(30, 46, dict(a='#d0c8b8', b='#a8a498', c='#807c80', d='#585468', e='#383450', m='#90a858', n='#587048', g='#f8f0a0', h='#e0b050', w='#f0f8ff', q='#a8c8e0', k='#181028'), {'m': 'n', 'w': 'q'})
+    if broad:
+        st = p.fill('b', '3.6,42! 3,32 4.4,22 8,17.6 13,18.6! 17,15.6 22.6,17 25.4,23 26.6,33 26,42!')
+        p.fill('c', '19,16! 23,17 25.4,23 26.8,42! 19,43! 20.4,32 18.6,24', st); p.fill('d', '23.4,18! 27,26 27,43! 23,43! 24.6,32', st); p.fill('a', '4,30 5.4,22.4 8.6,18.6 12.6,19.6 9,23 6.4,30', st)
+        p.fill('d', '3,39.4! 12,41 26,39! 27,44! 3,44!', st); p.stroke('c', '8,40 6.6,35 8.4,31', .6, .5, st, mid=.9); p.stroke('d', '17,16.6 15.6,20 17,22', .6, .4, st, mid=.9)
+        cut = ['....x....', '...xxx...', '..x...x..', '..x...x..', '.x.....x.', '.xxxxxxx.', '....x....', '.........', 'xx.xxx.xx', '.........', '.xxx.xx..']; cx, cy, top = 10, 25, (17, 14)
+    else:
+        st = p.fill('b', '6.6,42! 6.4,30 7.6,17 9.6,7.4 12.6,3.6! 16.6,2.4! 20.6,6 22,15 23,29 23.6,42!')
+        p.fill('c', '16,2! 20.6,6 22,15 23.8,42! 17.6,43! 18.6,30 17.6,15', st); p.fill('d', '20,5! 22.6,15 24,43! 21,43! 21.4,28 20.4,14', st); p.fill('a', '7,28 8.4,16 10.6,8 13,4.6 15.4,4 12,10 10,20 8.6,29', st)
+        p.fill('d', '6,39.6! 14,41 24,39! 24,44! 6,44!', st); p.stroke('c', '10,40 8.6,36 10,32', .6, .5, st, mid=.9); p.stroke('d', '17.6,3.6 16.4,7 18,10', .6, .4, st, mid=.9)
+        cut = ['...x...', '..xxx..', '.x...x.', '.x...x.', 'x.....x', 'xxxxxxx', '...x...', '.......', '.xx.xx.', '.......', 'xxx.xx.', '.......', '.x.xxx.']; cx, cy, top = 11, 13, (16, 1)
+    glow = k == 'hum'
+    if k != 'blank':
+        q = 'e' if not glow else ('h', 'g', 'g', 'h')[f % 4]
+        p.rows(cx, cy, [r.replace('x', q) for r in cut])
+        if glow and f % 4 in (1, 2): p.rows(cx, cy, [r.replace('x', 'w') for r in cut[:2]])
+    if k == 'frost':
+        if broad: p.stroke('w', '5,23 8.4,18.4 13,19.4 17,16.4 22.4,17.6 25,22', 2, 1, st, mid=2.4); p.rows(6, 22, ['w', 'w.w', '..w']); p.rows(20, 19, ['w.w', '..w']); p.stroke('q', '5,24.6 8.6,20.6 13,21.6', .5, .5, st, mid=.6)
+        else: p.stroke('w', '8.6,11 10.4,6.4 12.8,4 16.6,3 20,6 21.6,11', 1.6, 1, st, mid=2.6); p.rows(10, 8, ['w', 'w.w', '..w']); p.rows(18, 8, ['w.w', '..w']); p.stroke('q', '9.4,11 11.4,7 13.4,5.6 17,5', .5, .5, st, mid=.6)
+    elif broad: p.rows(5, 34, ['.mm.', 'mmnn', '.nn.']); p.rows(18, 19, ['mm.', 'mnn']); p.rows(23, 36, ['.m', 'mn', 'nn'])
+    else: p.rows(8, 32, ['.m.', 'mmn', 'mnn', '.n.']); p.rows(17, 5, ['mm.', 'mmn', '.nn']); p.rows(20, 35, ['.m', 'mn', 'nn'])
+    p.tidy().edge('k')
+    x0, x1 = (2, 27) if broad else (5, 24)                      # grass over the foot
+    p.rows(x0, 40, ['m...m', 'mm.mn', '.mmn.', '.nn..']); p.rows(x1 - 5, 40, ['...m.', 'm.mm.', 'mmmn.', '.nnn.']); p.rows(13, 41, ['m..m', 'mm.n', '.nnn'])
+    im = Canvas(40, 52); im.a[6:52, 5:35] = p.out().a
+
+    def put(x, y, rows):
+        for v, r in enumerate(rows):
+            for u, c in enumerate(r):
+                if c != '.': im.rect(x + u, y + v, 1, 1, dict(g='#f8f0a0', w='#f8f8f0', h='#e0b050')[c])
+    if k == 'lit':                                              # a small flame of light, standing free over the head
+        put(top[0] + 2, top[1] - 2, [['..g..', '..w..', '.gwg.', '.gwg.', '..h..'], ['.....', '..g..', '.gwg.', 'ggwgg', '..h..'], ['...g.', '..w..', '.gwg.', '.gwg.', '..h..'], ['.....', '..g..', '.gwg.', '.gwg.', '..h..']][f % 4])
+    if glow:
+        for i, d in enumerate((3, 6)):                          # arcs of sound to both sides, going outward
+            if (f + 3 - i) % 4 < 2:
+                l, r = (x0 + 6 - d, x1 + 4 + d) if broad else (x0 + 6 - d, x1 + 3 + d)
+                for y in range(-4, 5):
+                    b = 1 if abs(y) > 2 else 0
+                    for x in (l + b, r - b): put(x, cy + 9 + y, ['h' if i else 'g'])
+    return im
+
+
 def cob_bell(k='stand'):
     """20x18, Cob's cracked brass handbell without Cob: stand (the shape of `cob` hide, the crack larger), lie (on its side, mouth to the left)"""
     p = Pic(20, 18, dict(a='#f8f090', b='#f0c058', c='#b07820', d='#783810', e='#481000', k='#281018'), {q: 'k' for q in 'abcde'})
@@ -1766,7 +1834,8 @@ def build():
     # the Sea Cave
     pc = pale_crab; walk = lambda: (9, [pc(legs=1), pc(), pc(legs=2), pc()])
     S('pale_crab', 10, 13, idle=(2, [pc(), pc(f=1)]), walk=walk(), wave=(4, [pc('wave'), pc('wave', 1)]), sit=pc('sit'), sit_u=pc('up'), sit_r=pc('side'), sit_l=pc('side', flip=True))
-    S('flat_rock', 20, 21, idle=flat_rock()); S('cob_bell', 10, 17, stand=cob_bell(), lie=cob_bell('lie'))
+    S('flat_rock', 20, 21, idle=flat_rock()); S('mound', 14, 17, idle=mound(), top=mound(), open=mound('open')); [S(n, 20, 48, still=old_stone(broad=w), hum=(6, [old_stone('hum', f, w) for f in range(4)]), lit=(5, [old_stone('lit', f, w) for f in range(4)]), blank=old_stone('blank', 0, w), frost=old_stone('frost', 0, w)) for n, w in (('old_stone', False), ('old_stone_b', True))]
+    S('cob_bell', 10, 17, stand=cob_bell(), lie=cob_bell('lie'))
     S('osk_scarf', 12, 32, **{'idle_' + v: (1.4, [osk_scarf(v), osk_scarf(v, 1)]) for v in 'dur'})
 
 

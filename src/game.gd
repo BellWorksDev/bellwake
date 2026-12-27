@@ -2,10 +2,11 @@ extends Node
 ## What is saved: `s` is the running game (one of three slots), `set` the player's settings.
 
 const VER := 1
+const SLOTS := 3
 const ITEMS := ["cob", "moorline", "bellows", "burstfish", "brinesalt", "remembrancer"]
 const NEW := {"ver": VER, "act": 0, "time": 0, "hp": 16, "max": 16, "brass": 0, "shards": 0, "clapper": 1, "item": "",
 	"items": [], "gear": [], "ribbons": [], "worn": [], "keeps": [], "given": [], "flags": {}, "bag": {}, "tin": [], "heard": {}, "mem": {}, "keys": {}, "maps": {}, "bells": [], "roads": [],
-	"tide": true, "map": "", "at": [0, 0], "deaths": 0, "seen": {}}
+	"tide": true, "map": "", "place": "", "at": [0, 0], "face": [0, 1], "when": 0, "deaths": 0, "seen": {}}
 const SET0 := {"music": 0.8, "sfx": 0.9, "shake": true, "flash": true, "contrast": false, "text": 1, "easy": 1, "lcd": 0, "zoom": 0,
 	"touch": 1.0, "touch_a": 0.6, "full": true, "vibrate": true, "keys": {}, "pad": {}}
 
@@ -54,13 +55,46 @@ func load_slot(n: int) -> bool:
 	var d := peek(n)
 	if d.is_empty(): return false
 	fresh(n)
-	for k: String in d: s[k] = d[k]
-	for k: String in ["act", "time", "hp", "max", "brass", "shards", "clapper", "deaths"]: s[k] = int(s[k])
+	for k: String in d: s[k] = whole(d[k])
 	if s.act < 7: s.tide = true                           # nobody has turned the sea before that
-	for k: String in s.bag: s.bag[k] = int(s.bag[k])      # JSON makes every number a float
 	return true
 
-func save() -> bool: return _write(path(slot), s)
+func whole(v: Variant) -> Variant:
+	## JSON makes every number a float; here everything saved is a whole number, a word, a list or a table
+	if v is float and v == floorf(v): return int(v)
+	if v is Array: return v.map(whole)
+	if v is Dictionary:
+		for k: Variant in v: v[k] = whole(v[k])
+	return v
+
+func save() -> bool:
+	s.when = int(Time.get_unix_time_from_system())
+	return _write(path(slot), s)
+
+func save_in(n: int) -> bool:
+	## the game goes on in this slot; if it can't be written she stays with the old one
+	var was := slot
+	slot = n
+	if save(): return true
+	slot = was
+	return false
+
+func newest() -> int:
+	## the slot played last, -1 = none
+	var best := -1
+	var t := -1
+	for n in SLOTS:
+		var d := peek(n)
+		if d.is_empty() or str(d.get("map", "")) == "": continue
+		if int(d.get("when", 0)) > t:
+			t = int(d.get("when", 0))
+			best = n
+	return best
+
+func clock(ticks: int) -> String:
+	## time played, as hours and minutes
+	var mn := mini(ticks / 3600, 99 * 60 + 59)
+	return "%d:%02d" % [mn / 60, mn % 60]
 
 func flag(k: String) -> bool: return s.flags.has(k)
 func put(k: String) -> void:
